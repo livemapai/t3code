@@ -19,6 +19,8 @@ import { WS_METHODS } from "./rpc.ts";
 /** Incremental client enforcement; the server still authorizes every request. */
 export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.ariSubscribe]: AuthAriReadScope,
+  // Posts the person's own billiards time to the team board through their `ari` login.
+  [WS_METHODS.ariBilliardsRun]: AuthAriReadScope,
   [WS_METHODS.providerAuthRemoveMethod]: AuthProvidersManageScope,
   [WS_METHODS.previewClose]: AuthPreviewOperateScope,
   // Stopping a server signals its processes, as closing a terminal does.

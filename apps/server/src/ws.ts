@@ -1,4 +1,5 @@
 import * as AriState from "./ari/AriState.ts";
+import * as AriBilliards from "./ari/AriBilliards.ts";
 import * as AriInvites from "./ari/AriInvites.ts";
 import * as AriTeam from "./ari/AriTeam.ts";
 import { OrchestrationDispatchCommandError } from "@t3tools/contracts";
@@ -1443,6 +1444,7 @@ export const layerWsRpc = (
       const ariState = yield* AriState.AriState;
       const ariTeam = yield* AriTeam.AriTeam;
       const ariInvites = yield* AriInvites.AriInvites;
+      const ariBilliards = yield* AriBilliards.AriBilliards;
       const currentSessionId = currentSession.sessionId;
       const sql = yield* SqlClient.SqlClient;
       const threadManagement = yield* ThreadManagementService.ThreadManagementService;
@@ -3352,6 +3354,7 @@ export const layerWsRpc = (
             Effect.andThen(ariInvites.invite(input)),
           ),
         [WS_METHODS.ariUninvite]: (input) => ariInvites.uninvite(input),
+        [WS_METHODS.ariBilliardsRun]: (input) => ariBilliards.run(input),
         [WS_METHODS.subscribeServerConfig]: (input) =>
           Stream.unwrap(
             Effect.gen(function* () {
