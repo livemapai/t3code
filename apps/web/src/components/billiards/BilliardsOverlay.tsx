@@ -11,6 +11,7 @@ import { medalFor, nextMedal, type Medal } from "./billiardsRecords";
 import { GLOW_BALLS, GOLDEN_SHOTS } from "./billiardsRules";
 import { BilliardsSession, type BilliardsHud } from "./billiardsSession";
 import { SKINS, type Skin, type SkinId } from "./billiardsSkins";
+import { BilliardsTeamBoard } from "./BilliardsTeamBoard";
 import { snapshotThreads, threadAlerts, type ThreadAlert } from "./billiardsThreadAlerts";
 
 const MAX_ALERTS = 3;
@@ -416,6 +417,7 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
                   </ol>
                 </div>
               ) : null}
+              {result ? <BilliardsTeamBoard run={result.run} /> : null}
               <div className="mt-5 flex justify-center gap-2">
                 <button
                   type="button"

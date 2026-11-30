@@ -141,6 +141,31 @@ export class AriInviteError extends Schema.TaggedError<AriInviteError>()("AriInv
   }
 }
 
+/** The longest billiards race the team board takes, an hour; the server encodes it below this. */
+export const ARI_BILLIARDS_MAX_MS = 3_600_000;
+
+/** A cleared billiards table: the race time with penalties, and the run's id so a retry counts once. */
+export const AriBilliardsRunInput = Schema.Struct({
+  elapsedMs: Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: ARI_BILLIARDS_MAX_MS })),
+  runId: Schema.String.check(Schema.isPattern(/^[a-z0-9-]{1,64}$/)),
+});
+export type AriBilliardsRunInput = typeof AriBilliardsRunInput.Type;
+export const AriBilliardsEntry = Schema.Struct({
+  rank: Schema.Int,
+  /** The name the player shares on the Ari games boards; null when they share none. */
+  name: Schema.NullOr(Schema.String),
+  elapsedMs: Schema.Int,
+  isOwn: Schema.Boolean,
+});
+export type AriBilliardsEntry = typeof AriBilliardsEntry.Type;
+/** The team board after a run: `rank` is the player's best standing, null when it is not known. */
+export const AriBilliardsBoard = Schema.Struct({
+  state: AriGroupState,
+  rank: Schema.NullOr(Schema.Int),
+  entries: Schema.Array(AriBilliardsEntry),
+});
+export type AriBilliardsBoard = typeof AriBilliardsBoard.Type;
+
 /** Text markers are forgeable and confer no permissions. */
 export function ariMessageMarker(text: string): { from: string } | null {
   const marker =

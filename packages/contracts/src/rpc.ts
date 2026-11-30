@@ -1,4 +1,6 @@
 import {
+  AriBilliardsBoard,
+  AriBilliardsRunInput,
   AriInviteError,
   AriInviteInput,
   AriPeople,
@@ -681,6 +683,7 @@ export const WS_METHODS = {
   ariPeople: "ari.people",
   ariInvite: "ari.invite",
   ariUninvite: "ari.uninvite",
+  ariBilliardsRun: "ari.billiardsRun",
   subscribeServerConfig: "subscribeServerConfig",
   subscribeServerLifecycle: "subscribeServerLifecycle",
   subscribeAuthAccess: "subscribeAuthAccess",
@@ -2179,6 +2182,12 @@ const WsAriUninviteRpc = Rpc.make(WS_METHODS.ariUninvite, {
   error: Schema.Union([AriInviteError, EnvironmentAuthorizationError]),
 });
 
+const WsAriBilliardsRunRpc = Rpc.make(WS_METHODS.ariBilliardsRun, {
+  payload: AriBilliardsRunInput,
+  success: AriBilliardsBoard,
+  error: EnvironmentAuthorizationError,
+});
+
 export const WsSubscribeServerConfigRpc = Rpc.make(WS_METHODS.subscribeServerConfig, {
   payload: Schema.Struct({
     /** Opt-in protects older clients that reject unknown theme event types. */
@@ -2511,6 +2520,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsAriTeamRpc,
   WsAriPeopleRpc,
   WsAriInviteRpc,
+  WsAriBilliardsRunRpc,
   WsAriUninviteRpc,
   WsSubscribeServerConfigRpc,
   WsSubscribeServerLifecycleRpc,

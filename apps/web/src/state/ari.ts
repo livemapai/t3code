@@ -1,4 +1,5 @@
 import {
+  createAriBilliardsEnvironmentAtoms,
   createAriEnvironmentAtoms,
   createAriTeamEnvironmentAtoms,
 } from "@t3tools/client-runtime/state/ari";
@@ -36,3 +37,6 @@ export function useAriPeople(environmentId: EnvironmentId | null) {
       : null,
   );
 }
+
+/** The billiards table's team board, posted to through the person's own `ari` login. */
+export const ariBilliardsEnvironment = createAriBilliardsEnvironmentAtoms(connectionAtomRuntime);
