@@ -169,7 +169,9 @@ export function registerMenuAction(action: string, handler: MenuActionHandler): 
   const pendingAt = pendingMenuActions.get(action);
   if (pendingAt !== undefined) {
     pendingMenuActions.delete(action);
-    if (Date.now() - pendingAt <= PENDING_MENU_ACTION_MS) handler();
+    // After the registering commit, so an effect that re-runs (StrictMode) gets it once it stays.
+    if (Date.now() - pendingAt <= PENDING_MENU_ACTION_MS)
+      queueMicrotask(() => menuActionHandlers.get(action)?.at(-1)?.());
   }
   return () => {
     const index = handlers.lastIndexOf(handler);

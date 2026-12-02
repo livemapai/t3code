@@ -146,14 +146,17 @@ describe("command dispatcher", () => {
     expect(older).toHaveBeenCalledOnce();
   });
 
-  it("runs a menu action that arrived before its handler, once, when it registers", () => {
+  it("runs a menu action that arrived before its handler once, on the handler that stays", async () => {
+    const removed = vi.fn();
     const handler = vi.fn();
     using stack = new DisposableStack();
 
     dispatchMenuAction("early-action");
+    registerMenuAction("early-action", removed)();
     stack.defer(registerMenuAction("early-action", handler));
-    stack.defer(registerMenuAction("early-action", handler));
+    await Promise.resolve();
 
+    expect(removed).not.toHaveBeenCalled();
     expect(handler).toHaveBeenCalledOnce();
   });
 
