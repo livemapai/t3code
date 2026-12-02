@@ -61,6 +61,8 @@ export interface VoiceModePlatform {
   readonly createPeerConnection: () => VoicePeerConnection;
   /** Resolves an echo-cancelled microphone stream, prompting for permission if needed. */
   readonly getMicrophone: () => Promise<VoiceMediaStream>;
+  /** Android needs microphone permission before it can promote the call to a foreground service. */
+  readonly prepareBackgroundAudio?: () => Promise<void>;
   /** Plays the assistant's audio. Returns a disposer. */
   readonly playRemoteAudio: (stream: VoiceMediaStream) => () => void;
   /** Opens `provider.voice.session`. Returns a cancel function that ends the conversation. */
@@ -214,7 +216,11 @@ export class VoiceModeController {
 
   subscribeLevels = (listener: (levels: VoiceLevels) => void): (() => void) => {
     this.levelListeners.add(listener);
-    return () => this.levelListeners.delete(listener);
+    this.updateLevelTimer();
+    return () => {
+      this.levelListeners.delete(listener);
+      this.updateLevelTimer();
+    };
   };
 
   isActiveFor(target: VoiceSessionTarget): boolean {
@@ -276,6 +282,10 @@ export class VoiceModeController {
       );
       for (const track of microphone.getAudioTracks()) track.enabled = !this.state.muted;
 
+      if (this.platform.prepareBackgroundAudio) {
+        await this.platform.prepareBackgroundAudio();
+        if (this.session !== session) return;
+      }
       const peer = this.platform.createPeerConnection();
       session.peer = peer;
       peer.addEventListener(
@@ -394,8 +404,22 @@ export class VoiceModeController {
     if (!session.backendStarted || !session.peerConnected || this.state.phase === "active") return;
     if (session.connectTimer) clearTimeout(session.connectTimer);
     session.connectTimer = null;
-    session.levelTimer = setInterval(() => this.sampleLevels(session), LEVEL_SAMPLE_INTERVAL_MS);
     this.setState({ ...this.state, phase: "active" });
+    this.updateLevelTimer();
+  }
+
+  private updateLevelTimer(): void {
+    const session = this.session;
+    if (!session || this.state.phase !== "active") return;
+    if (this.levelListeners.size === 0) {
+      if (session.levelTimer !== null) clearInterval(session.levelTimer);
+      session.levelTimer = null;
+    } else {
+      session.levelTimer ??= setInterval(
+        () => this.sampleLevels(session),
+        LEVEL_SAMPLE_INTERVAL_MS,
+      );
+    }
   }
 
   private sampleLevels(session: ActiveSession): void {

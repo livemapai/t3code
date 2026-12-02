@@ -167,8 +167,11 @@ palette offers the same actions, and **Voice: Toggle Mute** can be bound in
 Choose the voice in **Settings > Providers > Codex > Voice**. The change applies
 to your next conversation.
 
-On mobile, the conversation stops when you leave the thread or the app. The mobile
-app needs an update that includes voice support.
+On mobile, start voice with the app open. Once it shows **Listening** or **Speaking**,
+you can lock the phone or switch apps and keep talking. Return to the thread to mute
+or end the conversation. On Android you can tap the ongoing notification to return.
+Leaving the thread ends the conversation. Background voice requires a mobile build
+that includes this feature.
 
 Voice needs a microphone and permission to use it. When you open T3 Code from
 another device, the page must be served over HTTPS for the browser to allow the

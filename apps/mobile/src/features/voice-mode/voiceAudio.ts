@@ -11,7 +11,7 @@ export async function setVoiceAudioActive(
   onCancel?: (error?: unknown) => void,
 ): Promise<void> {
   if (active) {
-    owner ??= acquireAudioSession("recording", onCancel);
+    owner ??= acquireAudioSession("conversation", onCancel);
     const current = owner;
     try {
       await activateAudioSession(current);

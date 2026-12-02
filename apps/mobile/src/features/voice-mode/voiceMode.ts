@@ -10,8 +10,8 @@ import {
 } from "@t3tools/client-runtime/voice-mode";
 import * as Effect from "effect/Effect";
 import { AtomRegistry } from "effect/reactivity";
-import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
-import { Alert, AppState, NativeModules } from "react-native";
+import { requireOptionalNativeModule } from "expo";
+import { Alert, AppState, NativeModules, Platform } from "react-native";
 import type * as WebRTC from "react-native-webrtc";
 
 import { connectionAtomRuntime } from "../../connection/runtime";
@@ -53,9 +53,21 @@ function createPeerConnection(): VoicePeerConnection {
   return new (loadWebRTC().RTCPeerConnection)() as unknown as VoicePeerConnection;
 }
 
+const androidCallService =
+  Platform.OS === "android"
+    ? requireOptionalNativeModule<{
+        start: (title: string, notificationText: string) => Promise<void>;
+        stop: () => Promise<void>;
+      }>("T3VoiceConversation")
+    : null;
+
 export const voiceMode = new VoiceModeController({
   resolveMessage: m,
   validateTarget: makeVoiceSessionValidator(runOnConnectionRuntime, m),
+  ...(androidCallService && {
+    prepareBackgroundAudio: () =>
+      androidCallService.start(m(msg("Voice")), m(msg("Return to chat"))),
+  }),
   createPeerConnection,
   getMicrophone: () => loadWebRTC().mediaDevices.getUserMedia({ audio: true }),
   // Native WebRTC plays remote audio tracks through its own audio device; there is nothing to attach.
@@ -63,10 +75,8 @@ export const voiceMode = new VoiceModeController({
   openSession: makeVoiceSessionOpener(runOnConnectionRuntime, m),
 });
 
-const KEEP_AWAKE_TAG = "voice-mode";
 let previousPhase: VoiceModePhase = "idle";
 let routedAudio = false;
-let keepAwake: Promise<void> | null = null;
 
 voiceMode.subscribe(({ phase }) => {
   if (phase === previousPhase) return;
@@ -83,27 +93,23 @@ voiceMode.subscribe(({ phase }) => {
         );
     }).catch(() => undefined);
   }
-  if (phase !== "idle" && !keepAwake) {
-    // A hands-free conversation must not auto-lock: backgrounding ends it.
-    keepAwake = activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => undefined);
-  }
   if (phase === "idle") {
+    void androidCallService?.stop().catch(() => undefined);
     if (routedAudio) {
       routedAudio = false;
       setVoiceAudioActive(false).catch(() => undefined);
     }
-    const activation = keepAwake;
-    keepAwake = null;
-    // Every conversation shares the tag, so a newer one must keep its lock.
-    activation
-      ?.then(() => (keepAwake === null ? deactivateKeepAwake(KEEP_AWAKE_TAG) : undefined))
-      .catch(() => undefined);
   }
 });
 
-// iOS cuts the microphone in the background (the app has no background audio
-// mode), and Android restricts background capture without a foreground
-// service. End the conversation rather than leave it silently deaf.
+// Permission and foreground-service setup must finish while the app is visible.
+// Older Android binaries keep their foreground-only behavior until updated.
 AppState.addEventListener("change", (state) => {
-  if (state === "background") voiceMode.stop();
+  if (state !== "background") return;
+  if (
+    voiceMode.getState().phase === "connecting" ||
+    (Platform.OS === "android" && !androidCallService)
+  ) {
+    voiceMode.stop();
+  }
 });

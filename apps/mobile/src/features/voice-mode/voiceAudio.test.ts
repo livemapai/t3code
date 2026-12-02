@@ -29,6 +29,7 @@ it("finishes an old release before activating its successor", async () => {
     currentMode = { ...currentMode, ...mode };
   });
   await setVoiceAudioActive(true);
+  expect(currentMode).toMatchObject({ allowsRecording: true, shouldPlayInBackground: true });
   const player = { play: vi.fn(), pause: vi.fn() };
   const playback = createAudioPlaybackSession(player);
   await playback.play();

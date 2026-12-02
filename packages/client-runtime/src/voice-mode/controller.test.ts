@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
   appendVoiceCaption,
@@ -106,6 +106,27 @@ describe("VoiceModeController", () => {
     expect(controller.getState().error).toContain("Send a message first.");
   });
 
+  it("releases the microphone when cancelled during foreground-service startup", async () => {
+    const fake = makeFakePlatform();
+    const startingService = Promise.withResolvers<void>();
+    const serviceReady = Promise.withResolvers<void>();
+    const controller = new VoiceModeController({
+      ...fake.platform,
+      prepareBackgroundAudio: () => {
+        startingService.resolve();
+        return serviceReady.promise;
+      },
+    });
+    const starting = controller.start(target);
+    await startingService.promise;
+    controller.stop();
+    expect(fake.track.stopped).toBe(true);
+    serviceReady.resolve();
+    await starting;
+    expect(fake.sessions).toHaveLength(0);
+    expect(controller.getState().phase).toBe("idle");
+  });
+
   it("negotiates WebRTC through the voice session and activates once both sides are up", async () => {
     const { controller, peer, session } = await startConversation();
     expect(peer.dataChannels).toEqual(["oai-events"]);
@@ -121,6 +142,29 @@ describe("VoiceModeController", () => {
     peer.connect();
     expect(controller.getState().phase).toBe("active");
     controller.stop();
+  });
+
+  it("suspends meter polling while the call controls are off screen", async () => {
+    vi.useFakeTimers();
+    try {
+      const { controller, peer, session } = await startConversation();
+      const stats = vi.spyOn(peer, "getStats");
+      session.handlers.onEvent({ type: "started" });
+      peer.connect();
+      const unsubscribe = controller.subscribeLevels(() => {});
+      await vi.advanceTimersByTimeAsync(100);
+      expect(stats).toHaveBeenCalledOnce();
+      unsubscribe();
+      expect(vi.getTimerCount()).toBe(0);
+      expect(controller.getState().phase).toBe("active");
+      const resubscribed = controller.subscribeLevels(() => {});
+      await vi.advanceTimersByTimeAsync(100);
+      expect(stats).toHaveBeenCalledTimes(2);
+      resubscribed();
+      controller.stop();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("keeps ephemeral captions and reports why Codex ended the conversation", async () => {

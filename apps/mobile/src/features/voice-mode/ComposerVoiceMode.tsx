@@ -12,6 +12,7 @@ import Animated, {
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
+import { useAppForeground } from "../../lib/appState";
 import { cn } from "../../lib/cn";
 import { useVoiceModeState } from "./useVoiceMode";
 import { voiceMode } from "./voiceMode";
@@ -103,6 +104,10 @@ function StripButton(props: {
  * Render only while this thread's conversation is connecting or active.
  */
 export function ComposerVoiceStrip() {
+  return useAppForeground() ? <VisibleVoiceStrip /> : null;
+}
+
+function VisibleVoiceStrip() {
   const gt = useGT();
   const m = useMessages();
   const state = useVoiceModeState();
