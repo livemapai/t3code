@@ -1,4 +1,5 @@
 import * as AriState from "./ari/AriState.ts";
+import * as AriBilliards from "./ari/AriBilliards.ts";
 import * as AriInvites from "./ari/AriInvites.ts";
 import * as AriTeam from "./ari/AriTeam.ts";
 import * as SecretResolver from "@t3tools/secret-provider-core/server/SecretResolver";
@@ -994,6 +995,7 @@ it.live.each([
         Layer.succeed(AriState.AriState, { subscribe: Stream.empty }),
         Layer.mock(AriTeam.AriTeam)({}),
         Layer.mock(AriInvites.AriInvites)({}),
+        Layer.mock(AriBilliards.AriBilliards)({}),
         ProviderInstallationGate.layer,
         FetchHttpClient.layer,
       );
@@ -1180,6 +1182,7 @@ it.effect.each([
             Layer.provide(Layer.succeed(AriState.AriState, { subscribe: Stream.empty })),
             Layer.provide(Layer.mock(AriTeam.AriTeam)({})),
             Layer.provide(Layer.mock(AriInvites.AriInvites)({})),
+            Layer.provide(Layer.mock(AriBilliards.AriBilliards)({})),
           ),
         ),
       );
@@ -1371,6 +1374,7 @@ it.effect("access changes made while the snapshot loads reach the client after i
               Layer.succeed(AriState.AriState, { subscribe: Stream.empty }),
               Layer.mock(AriTeam.AriTeam)({}),
               Layer.mock(AriInvites.AriInvites)({}),
+              Layer.mock(AriBilliards.AriBilliards)({}),
             ),
           ),
         ),
@@ -1559,6 +1563,7 @@ it.effect("on-demand clients get provider config without workspace snapshots", (
           Layer.provide(Layer.succeed(AriState.AriState, { subscribe: Stream.empty })),
           Layer.provide(Layer.mock(AriTeam.AriTeam)({})),
           Layer.provide(Layer.mock(AriInvites.AriInvites)({})),
+          Layer.provide(Layer.mock(AriBilliards.AriBilliards)({})),
         ),
       ),
     );
@@ -1925,6 +1930,7 @@ it.effect("a missing thread worktree gets its project's skills in the cwd snapsh
           Layer.provide(Layer.succeed(AriState.AriState, { subscribe: Stream.empty })),
           Layer.provide(Layer.mock(AriTeam.AriTeam)({})),
           Layer.provide(Layer.mock(AriInvites.AriInvites)({})),
+          Layer.provide(Layer.mock(AriBilliards.AriBilliards)({})),
         ),
       ),
     );
@@ -1989,6 +1995,7 @@ it.effect("a git action that fails partway still refreshes the repository status
       Layer.succeed(AriState.AriState, { subscribe: Stream.empty }),
       Layer.mock(AriTeam.AriTeam)({}),
       Layer.mock(AriInvites.AriInvites)({}),
+      Layer.mock(AriBilliards.AriBilliards)({}),
     );
     const server = yield* RpcServer.makeNoSerialization(WsRpcGroup, {
       ...WS_RPC_SERVER_OPTIONS,
@@ -2092,6 +2099,7 @@ it.effect("a publish whose push fails still refreshes the new remote", () =>
           Layer.provide(Layer.succeed(AriState.AriState, { subscribe: Stream.empty })),
           Layer.provide(Layer.mock(AriTeam.AriTeam)({})),
           Layer.provide(Layer.mock(AriInvites.AriInvites)({})),
+          Layer.provide(Layer.mock(AriBilliards.AriBilliards)({})),
           Layer.merge(RpcAuthorization.layer([AuthSourceControlWriteScope])),
         ),
       ),
@@ -2628,6 +2636,7 @@ it.effect("ACP session RPCs list a thread missing its history and repair it on i
           Layer.provide(Layer.succeed(AriState.AriState, { subscribe: Stream.empty })),
           Layer.provide(Layer.mock(AriTeam.AriTeam)({})),
           Layer.provide(Layer.mock(AriInvites.AriInvites)({})),
+          Layer.provide(Layer.mock(AriBilliards.AriBilliards)({})),
           Layer.merge(
             RpcAuthorization.layer([AuthOrchestrationReadScope, AuthOrchestrationOperateScope]),
           ),

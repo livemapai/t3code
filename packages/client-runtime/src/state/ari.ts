@@ -48,3 +48,15 @@ export function createAriTeamEnvironmentAtoms<R, E>(
     }),
   };
 }
+
+/** Posts a cleared billiards table to the team board; its answer is the board with the run on it. */
+export function createAriBilliardsEnvironmentAtoms<R, E>(
+  runtime: Atom.AtomRuntime<EnvironmentRegistry | R, E>,
+) {
+  return {
+    run: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:ari:billiards-run",
+      tag: WS_METHODS.ariBilliardsRun,
+    }),
+  };
+}

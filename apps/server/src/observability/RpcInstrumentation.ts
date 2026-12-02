@@ -271,6 +271,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.ariPeople]: "ari",
   [WS_METHODS.ariInvite]: "ari",
   [WS_METHODS.ariUninvite]: "ari",
+  [WS_METHODS.ariBilliardsRun]: "ari",
   [WS_METHODS.subscribeServerConfig]: "server",
   [WS_METHODS.subscribeServerLifecycle]: "server",
   [WS_METHODS.subscribeAuthAccess]: "auth",

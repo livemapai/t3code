@@ -1,4 +1,5 @@
 import * as AriState from "./ari/AriState.ts";
+import * as AriBilliards from "./ari/AriBilliards.ts";
 import * as AriClient from "./ari/AriClient.ts";
 import * as AriInvites from "./ari/AriInvites.ts";
 import * as AriTeam from "./ari/AriTeam.ts";
@@ -1421,9 +1422,11 @@ const layerMakeServer = Layer.unwrap(
       Layer.provide(CloudLink.layer.pipe(Layer.provideMerge(ConnectReachability.layer))),
       Layer.provideMerge(layerRuntimeServices),
       Layer.provide(
-        Layer.merge(AriState.layer.pipe(Layer.provide(layerServerEnvironment)), AriTeam.layer).pipe(
-          Layer.provide(AriClient.layer),
-        ),
+        Layer.mergeAll(
+          AriState.layer.pipe(Layer.provide(layerServerEnvironment)),
+          AriTeam.layer,
+          AriBilliards.layer.pipe(Layer.provide(AriTeam.layer)),
+        ).pipe(Layer.provide(AriClient.layer)),
       ),
       Layer.provideMerge(
         McpSessionRegistry.layer.pipe(
