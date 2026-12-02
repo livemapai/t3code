@@ -87,14 +87,13 @@ export function makeVoiceSessionValidator(
           const providerThread = projection.providerThreads.find(
             (thread) => thread.id === projection.thread.activeProviderThreadId,
           );
-          const session = projection.providerSessions.find(
-            (session) => session.id === providerThread?.providerSessionId,
-          );
-          if (!session || !["ready", "running", "waiting"].includes(session.status)) {
+          if (
+            !providerThread?.providerSessionId ||
+            !providerThread.nativeThreadRef?.nativeId ||
+            providerThread.providerInstanceId !== projection.thread.modelSelection.instanceId
+          ) {
             return yield* new VoiceSessionUnavailable({
-              message: resolveMessage(
-                msg("The provider session is no longer running. Send a message first."),
-              ),
+              message: resolveMessage(msg("Send a message before starting voice.")),
             });
           }
         }).pipe(

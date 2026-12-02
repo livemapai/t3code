@@ -67,6 +67,7 @@ import {
 } from "@t3tools/provider-core/server/subagentProjection";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
+import * as RuntimePolicy from "./RuntimePolicy.ts";
 
 const DEFAULT_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 const DEFAULT_MAX_IDLE_PIN_MS = 4 * 60 * 60 * 1000;
@@ -423,6 +424,7 @@ export const layerWithOptions = (
   | McpProviderSessions.McpProviderSessions
   | McpSessionRegistry.McpSessionRegistry
   | ProjectionStore.ProjectionStoreV2
+  | RuntimePolicy.RuntimePolicyV2
   | ProviderEventIngestor.ProviderEventIngestorV2
   | ProviderAdapterRegistry.ProviderAdapterRegistryV2
   | ProviderInstallationGate.ProviderInstallationGate
@@ -445,6 +447,7 @@ export const layerWithOptions = (
       const idAllocator = yield* IdAllocator.IdAllocatorV2;
       const providerEventIngestor = yield* ProviderEventIngestor.ProviderEventIngestorV2;
       const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
+      const runtimePolicy = yield* RuntimePolicy.RuntimePolicyV2;
       const agentScope = yield* AgentScope;
       const installationGate = yield* ProviderInstallationGate.ProviderInstallationGate;
       // Labs flag, read live: Codex per turn (its shared session outlives a toggle), Claude per query.
@@ -1848,7 +1851,10 @@ export const layerWithOptions = (
             const key = sessionKey(providerSessionId);
             const marked = yield* Ref.modify(sessions, (current) => {
               const entry = current.get(key);
-              if (entry === undefined || entry.runtime !== runtime) {
+              if (
+                entry === undefined ||
+                (entry.runtime !== runtime && entry.exposedRuntime !== runtime)
+              ) {
                 return [undefined, current] as const;
               }
               const updated = new Map(current);
@@ -2984,42 +2990,60 @@ export const layerWithOptions = (
       );
 
       let nextVoiceOrdinal = -1;
-      return ProviderSessionManagerV2.of({
+      const manager: ProviderSessionManagerV2Shape = {
         startVoiceSession: (input) =>
           Stream.unwrap(
             Effect.gen(function* () {
               const projection = yield* projectionStore.getThreadRecords(input.threadId, [
                 "providerThreads",
+                "providerSessions",
               ]);
               const providerThread = projection.providerThreads.find(
                 (thread) => thread.id === projection.thread.activeProviderThreadId,
               );
-              const entry = providerThread?.providerSessionId
-                ? (yield* Ref.get(sessions)).get(sessionKey(providerThread.providerSessionId))
-                : undefined;
-              const runtime = entry?.exposedRuntime;
-              if (!providerThread || !entry || !runtime)
+              const modelSelection = projection.thread.modelSelection;
+              if (
+                !providerThread?.providerSessionId ||
+                !providerThread.nativeThreadRef?.nativeId ||
+                providerThread.providerInstanceId !== modelSelection.instanceId
+              )
                 return yield* new ProviderVoiceSessionError({
                   threadId: input.threadId,
-                  detail: "The provider session is no longer running. Send a message first.",
+                  detail: "Send a message before starting voice.",
                 });
+              const providerSessionId = providerThread.providerSessionId;
+              const policy = yield* runtimePolicy.resolve({
+                thread: projection.thread,
+                modelSelection,
+              });
+              const persistedSession = projection.providerSessions.find(
+                (session) => session.id === providerSessionId,
+              );
+              const runtime = yield* manager.open({
+                threadId: input.threadId,
+                providerSessionId,
+                modelSelection,
+                runtimePolicy: policy,
+                initialNativeThreadId: providerThread.nativeThreadRef.nativeId,
+                ...(persistedSession === undefined ? {} : { resumeFromSession: persistedSession }),
+                ...(providerThread.nativeMetadata?.itemIdentityVersion === undefined
+                  ? {}
+                  : {
+                      initialProviderItemIdentityVersion:
+                        providerThread.nativeMetadata.itemIdentityVersion,
+                    }),
+              });
               if (!runtime.startVoiceSession)
                 return yield* new ProviderVoiceSessionError({
                   threadId: input.threadId,
                   detail: `Provider '${runtime.driver}' does not support voice conversations.`,
                 });
-              const providerSessionId = runtime.providerSessionId;
               const voiceOrdinal = nextVoiceOrdinal--;
-              yield* holdThreadLoaded({
-                providerSessionId,
-                threadId: input.threadId,
-                providerThread,
-              });
               yield* Effect.acquireRelease(
                 markBusy(
                   providerSessionId,
                   busyTurnKey(providerThread.id, voiceOrdinal),
-                  entry.runtime,
+                  runtime,
                 ).pipe(
                   Effect.flatMap((marked) =>
                     marked
@@ -3027,8 +3051,7 @@ export const layerWithOptions = (
                       : Effect.fail(
                           new ProviderVoiceSessionError({
                             threadId: input.threadId,
-                            detail:
-                              "The provider session was released while voice started. Send a message first.",
+                            detail: "The provider session changed. Try starting voice again.",
                           }),
                         ),
                   ),
@@ -3038,6 +3061,8 @@ export const layerWithOptions = (
               );
               const loadedThread = yield* runtime.resumeThread({
                 providerThread,
+                modelSelection,
+                runtimePolicy: policy,
                 threadId: input.threadId,
               });
               return runtime.startVoiceSession({
@@ -3052,9 +3077,7 @@ export const layerWithOptions = (
                 : new ProviderVoiceSessionError({
                     threadId: input.threadId,
                     detail:
-                      cause._tag === "ProviderAdapterProtocolError"
-                        ? cause.detail
-                        : "The voice conversation could not continue.",
+                      cause._tag === "ProviderAdapterProtocolError" ? cause.detail : cause.message,
                     cause,
                   }),
             ),
@@ -3536,7 +3559,8 @@ export const layerWithOptions = (
             ),
             Stream.changes,
           ),
-      } satisfies ProviderSessionManagerV2Shape);
+      };
+      return ProviderSessionManagerV2.of(manager);
     }),
   );
 

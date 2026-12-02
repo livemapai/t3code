@@ -53,6 +53,7 @@ import * as EventSink from "./EventSink.ts";
 import * as EventStore from "./EventStore.ts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ProjectionStore from "./ProjectionStore.ts";
+import * as RuntimePolicy from "./RuntimePolicy.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProviderEventIngestor from "./ProviderEventIngestor.ts";
 import * as ProviderInstallationGate from "../provider/ProviderInstallationGate.ts";
@@ -753,6 +754,7 @@ function layerTest(input: {
           layerConfiguredEventSink,
           IdAllocator.layer,
           layerProviderEventIngestorTest,
+          RuntimePolicy.layer,
           layerConfiguredMcpRegistry,
           layerTestStores,
           input.installationGateLayer ?? ProviderInstallationGate.layer,
@@ -5745,7 +5747,7 @@ it.effect("ProviderSessionManagerV2 gives a delegated child its project's device
 );
 
 it.effect(
-  "protects the provider session while voice streams and restores idle release after disconnect",
+  "reopens a released provider session for voice and restores idle release after the call disconnects",
   () =>
     Effect.gen(function* () {
       const state = yield* Ref.make(emptyState);
@@ -5780,18 +5782,20 @@ it.effect(
           ],
         });
         yield* manager.open({ threadId, providerSessionId, modelSelection, runtimePolicy });
+        yield* TestClock.adjust("2 seconds");
+        assert.isTrue(Option.isNone(yield* manager.get(providerSessionId)));
         const voice = yield* manager
           .startVoiceSession({ threadId, offerSdp: "offer" })
           .pipe(Stream.runDrain, Effect.forkChild);
-        yield* Deferred.await(started);
+        yield* Effect.raceFirst(Deferred.await(started), Fiber.join(voice));
         assert.equal((yield* Ref.get(state)).resumeCount, 1);
         yield* TestClock.adjust("2 seconds");
         assert.isTrue(Option.isSome(yield* manager.get(providerSessionId)));
-        assert.equal((yield* Ref.get(state)).closeCount, 0);
+        assert.equal((yield* Ref.get(state)).closeCount, 1);
         yield* Fiber.interrupt(voice);
         yield* TestClock.adjust("2 seconds");
         assert.isTrue(Option.isNone(yield* manager.get(providerSessionId)));
-        assert.equal((yield* Ref.get(state)).closeCount, 1);
+        assert.equal((yield* Ref.get(state)).closeCount, 2);
       }).pipe(
         Effect.provide(
           layerTest({

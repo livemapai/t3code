@@ -12121,7 +12121,7 @@
   "91ed2a58f11e1a25": "Microphone access was denied.",
   "2790ccdd22d4ae74": "No microphone was found.",
   "f0629e45d48ce196": "Voice conversation failed.",
-  "42c5bdf1d551212a": "The provider session is no longer running. Send a message first.",
+  "7de4aae7695b2fdf": "Send a message before starting voice.",
   "d394fce5a1b98ea8": "Start voice conversation",
   "c8064012b82f0849": "Stop voice conversation",
   "2bb4255e60242a94": "Unmute voice",

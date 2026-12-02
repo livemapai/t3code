@@ -155,7 +155,8 @@ with OpenAI support.
 
 A Codex thread can hold a spoken conversation. You talk with
 a voice model that hands coding requests to Codex and reads its answers back to
-you. Send at least one message in the thread first.
+you. Send one message to start a new thread. You can then return to it later
+and start voice directly, even after Codex has gone idle.
 
 Start or stop it with the waveform button in the composer. On web and desktop you
 can also send `/voice` or press `F8`. While it runs, the strip above the composer shows whether it is
