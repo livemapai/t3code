@@ -23,7 +23,6 @@ const Status = Schema.Struct({
   held: Schema.NullOr(Schema.Number),
   problems: Schema.Array(Schema.String),
 });
-const Account = Schema.Struct({ account: Schema.Struct({ name: Schema.String }) });
 // Fields older `ari` versions lack stay optional; such messages only count toward `held`.
 const Message = Schema.Struct({
   id: Schema.optional(Schema.String),
@@ -44,6 +43,17 @@ const Inbox = Schema.Struct({ messages: Schema.Array(Message) });
 const INBOX_KEPT = 20;
 const FAILURES_KEPT = 10;
 const FAILURE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Only the local desktop bootstrap session may request message bodies for its menu. */
+export function relaySnapshotForSession(
+  snapshot: Snapshot,
+  subject: string,
+  includeMessages = false,
+): Snapshot {
+  if (subject === "desktop-bootstrap" && includeMessages) return snapshot;
+  const { inbox: _inbox, failures: _failures, ...relay } = snapshot.relay;
+  return { ...snapshot, relay };
+}
 
 const newestFirst = (a: { readonly createdAt: string }, b: { readonly createdAt: string }) =>
   Date.parse(b.createdAt) - Date.parse(a.createdAt);
@@ -96,11 +106,14 @@ const failed = (messages: ReadonlyArray<Message>, now: number) =>
 
 /** Deliveries recorded here replace the same message still listed as pending by `ari`. */
 const withDeliveries = (
-  snapshot: Snapshot,
-  delivered: ReadonlyArray<AriRelayInboxItem>,
+  { snapshot, subject }: { snapshot: Snapshot; subject: string | null },
+  records: ReadonlyArray<AriDeliveries.Delivery>,
 ): Snapshot => {
   const listed = snapshot.relay.inbox;
   if (listed === undefined) return snapshot;
+  const delivered = records.flatMap(({ subject: recipient, ...item }) =>
+    recipient === subject ? [item] : [],
+  );
   const ids = new Set(delivered.map((item) => item.id));
   const inbox = [...delivered, ...listed.filter((item) => !ids.has(item.id))]
     .toSorted(newestFirst)
@@ -127,14 +140,15 @@ const make = Effect.gen(function* () {
   const deliveries = yield* AriDeliveries.AriDeliveries;
   const environment = yield* ServerEnvironment.ServerEnvironment;
   const environmentId = yield* environment.getEnvironmentId;
-  let cached: Snapshot | undefined;
+  let cached: { snapshot: Snapshot; subject: string | null } | undefined;
   let refreshedAt = -Infinity;
   const refresh = Effect.fn("AriState.refresh")(function* () {
     const now = yield* Clock.currentTimeMillis;
     if (cached && now - refreshedAt < 30_000) return cached;
     const previous = cached;
-    let version = previous?.version ?? null;
-    let accountName = previous?.account ?? null;
+    let version = previous?.snapshot.version ?? null;
+    let accountName: string | null = null;
+    let subject: string | null = null;
     const result = yield* Effect.gen(function* () {
       version = (yield* client.run(["--version"])).trim();
       const semver = /\b(\d+)\.(\d+)\.(\d+)\b/.exec(version);
@@ -146,10 +160,9 @@ const make = Effect.gen(function* () {
         return yield* new AriClient.AriReadError({ state: "unsupported", cause: version });
       }
       version = semver[0];
-      const account = yield* client
-        .run(["whoami"])
-        .pipe(Effect.flatMap((text) => decode(Account, text)));
-      accountName = account.account.name;
+      const account = yield* AriClient.readAccount(client);
+      accountName = account.name;
+      subject = account.sub ?? null;
       const status = yield* client
         .run(["relay", "status"])
         .pipe(Effect.flatMap((text) => decode(Status, text)));
@@ -173,7 +186,7 @@ const make = Effect.gen(function* () {
       return {
         host: NodeOS.hostname(),
         version,
-        account: account.account.name,
+        account: account.name,
         relay: {
           state: "ok",
           stale: false,
@@ -211,8 +224,8 @@ const make = Effect.gen(function* () {
             version,
             account: error.state === "signedOut" ? null : accountName,
             relay: {
-              ...(error.state === "unreachable" && previous
-                ? previous.relay
+              ...(error.state === "unreachable" && subject !== null && previous?.subject === subject
+                ? previous.snapshot.relay
                 : {
                     serviceInstalled: false,
                     serviceRunning: false,
@@ -237,9 +250,9 @@ const make = Effect.gen(function* () {
           }),
       }),
     );
-    cached = result;
+    cached = { snapshot: result, subject };
     refreshedAt = now;
-    return result;
+    return cached;
   });
   const subscribe = yield* Stream.zipLatestWith(
     Stream.fromEffectSchedule(refresh(), Schedule.spaced("30 seconds")),

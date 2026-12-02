@@ -42,7 +42,7 @@ const relayClient = (lists: {
       return args[0] === "--version"
         ? Effect.succeed("ari 0.36.1")
         : args[0] === "whoami"
-          ? Effect.succeed('{"account":{"name":"Host owner"}}')
+          ? Effect.succeed('{"account":{"name":"Host owner","sub":"host-1"}}')
           : args[1] === "status"
             ? Effect.succeed(
                 '{"service":{"installed":true,"running":true},"t3":{"expiresAt":"2027-01-01T00:00:00Z"},"listeningAt":"2026-11-03T12:00:00Z","held":1,"problems":[]}',
@@ -280,6 +280,15 @@ it.effect("lists the messages to this person and the sends that failed in the la
       },
     ]);
     expect(JSON.stringify(snapshot)).not.toContain("purged secret");
+    for (const [subject, includeMessages] of [
+      ["remote", true],
+      ["desktop-bootstrap", false],
+    ] as const) {
+      const relay = AriState.relaySnapshotForSession(snapshot, subject, includeMessages).relay;
+      expect(relay).not.toHaveProperty("inbox");
+      expect(relay).not.toHaveProperty("failures");
+    }
+    expect(AriState.relaySnapshotForSession(snapshot, "desktop-bootstrap", true)).toEqual(snapshot);
   }).pipe(
     Effect.provide(stateLayer),
     Effect.provideService(
@@ -373,7 +382,7 @@ it.effect("emits a delivery at once, in place of the message ari still lists", (
         createdAt: "2026-11-03T12:00:10.000Z",
       },
     ]);
-    expect(calls.length).toBe(polled);
+    expect(calls.slice(polled)).toEqual(["whoami"]);
   }).pipe(Effect.provide(stateLayer), Effect.provideService(AriClient.AriClient, client));
 });
 
@@ -413,4 +422,44 @@ it.effect("counts a listener the relay saw in the last 3 minutes as delivering",
         ),
       ),
   ),
+);
+
+it.effect(
+  "isolates delivered messages and stale snapshots when two accounts share a display name",
+  () => {
+    let subject = "first";
+    let reachable = true;
+    const { client } = relayClient({ held: [], pending: [], sent: [] });
+    return Effect.gen(function* () {
+      const service = yield* AriState.AriState;
+      const deliveries = yield* AriDeliveries.AriDeliveries;
+      const snapshots = yield* Queue.unbounded<Snapshot>();
+      yield* service.subscribe.pipe(
+        Stream.runForEach((snapshot) => Queue.offer(snapshots, snapshot)),
+        Effect.forkChild,
+      );
+      yield* Queue.take(snapshots);
+      yield* deliveries.record(`Relay message ${id(4)} from Ada.`, ThreadId.make("private-thread"));
+      expect((yield* Queue.take(snapshots)).relay.inbox?.[0]?.threadId).toBe("private-thread");
+      subject = "second";
+      reachable = false;
+      yield* TestClock.adjust("30 seconds");
+      const unavailable = yield* Queue.take(snapshots);
+      expect(unavailable.relay.state).toBe("unreachable");
+      expect(unavailable.relay.inbox).toBeUndefined();
+      reachable = true;
+      yield* TestClock.adjust("30 seconds");
+      expect((yield* Queue.take(snapshots)).relay.inbox).toEqual([]);
+    }).pipe(
+      Effect.provide(stateLayer),
+      Effect.provideService(AriClient.AriClient, {
+        run: (args) =>
+          args[0] === "whoami"
+            ? Effect.succeed(JSON.stringify({ account: { name: "Same name", sub: subject } }))
+            : args[1] === "status" && !reachable
+              ? Effect.fail(new AriClient.AriReadError({ state: "unreachable", cause: null }))
+              : client.run(args),
+      }),
+    );
+  },
 );

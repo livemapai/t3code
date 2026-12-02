@@ -31,6 +31,22 @@ export class AriClient extends Context.Service<
   }
 >()("t3/ari/AriClient") {}
 
+const Account = Schema.Struct({
+  account: Schema.Struct({ name: Schema.String, sub: Schema.optional(Schema.String) }),
+});
+
+const decodeAccount = Schema.decodeEffect(Schema.fromJsonString(Account));
+
+export const readAccount = (client: AriClient["Service"]) =>
+  client.run(["whoami"]).pipe(
+    Effect.flatMap((text) =>
+      decodeAccount(text).pipe(
+        Effect.mapError((cause) => new AriReadError({ state: "unsupported", cause })),
+      ),
+    ),
+    Effect.map((identity) => identity.account),
+  );
+
 const decodeJson = Schema.decodeEffect(Schema.fromJsonString(Schema.Unknown));
 
 const make = Effect.gen(function* () {

@@ -27,6 +27,7 @@ const native = vi.hoisted(() => ({
     options: { title: string; subtitle?: string; body: string };
     listeners: Map<string, () => void>;
   }>,
+  rendered: Promise.withResolvers<void>(),
   shown: Promise.withResolvers<void>(),
 }));
 
@@ -44,7 +45,7 @@ vi.mock("electron", () => {
       this.image = next;
     }
     setToolTip = vi.fn();
-    setContextMenu = vi.fn();
+    setContextMenu = () => native.rendered.resolve();
     destroy = vi.fn();
     constructor(initial: { path: string | null; template: boolean }) {
       this.image = initial;
@@ -91,6 +92,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   native.trays.length = 0;
   native.notifications.length = 0;
+  native.rendered = Promise.withResolvers<void>();
   native.shown = Promise.withResolvers<void>();
   native.register.mockReturnValue(true);
 });
@@ -239,44 +241,52 @@ it.effect("does nothing off macOS", () =>
   }).pipe(Effect.provide(layerTest({ platform: "linux" }))),
 );
 
-it.effect("notifies a new relay message, lights the dot and opens its thread on click", () =>
-  Effect.gen(function* () {
-    const updates = yield* Queue.unbounded<DesktopAriRelayFeed.AriRelayUpdate>();
-    const link = Promise.withResolvers<string>();
-    const message = {
-      id: "m1",
-      conversationId: "c1",
-      from: "Claudio",
-      preview: "Can you look at the tiles?",
-      status: "delivered" as const,
-      threadId: ThreadId.make("thread-1"),
-      createdAt: "2026-11-30T10:00:00Z",
-    };
-    yield* Effect.gen(function* () {
-      yield* (yield* DesktopMenuBar.DesktopMenuBar).start;
-      yield* Queue.offer(updates, { environmentId, state: relayState([]) });
-      yield* Queue.offer(updates, { environmentId, state: relayState([message]) });
-      yield* Effect.promise(() => native.shown.promise);
+it.effect(
+  "opens an earlier pending notification in the thread that later received the message",
+  () =>
+    Effect.gen(function* () {
+      const updates = yield* Queue.unbounded<DesktopAriRelayFeed.AriRelayUpdate>();
+      const link = Promise.withResolvers<string>();
+      const message = {
+        id: "m1",
+        conversationId: "c1",
+        from: "Claudio",
+        preview: "Can you look at the tiles?",
+        status: "delivered" as const,
+        threadId: ThreadId.make("thread-1"),
+        createdAt: "2026-11-30T10:00:00Z",
+      };
+      yield* Effect.gen(function* () {
+        yield* (yield* DesktopMenuBar.DesktopMenuBar).start;
+        yield* Queue.offer(updates, { environmentId, state: relayState([]) });
+        yield* Queue.offer(updates, {
+          environmentId,
+          state: relayState([{ ...message, status: "pending", threadId: null }]),
+        });
+        yield* Effect.promise(() => native.shown.promise);
 
-      expect(native.notifications.map((notification) => notification.options)).toEqual([
-        { title: "Claudio", subtitle: "Ari relay", body: "Can you look at the tiles?" },
-      ]);
-      expect(native.trays[0]!.image).toMatchObject({
-        path: "/resources/menuBar/ari-newMessages-dark.png",
-        template: false,
-      });
-      native.notifications[0]!.listeners.get("click")!();
-      expect(yield* Effect.promise(() => link.promise)).toBe("t3code://threads/env-1/thread-1");
-    }).pipe(
-      Effect.provide(
-        layerTest({
-          platform: "darwin",
-          updates: Stream.fromQueue(updates),
-          onLink: link.resolve,
-        }),
-      ),
-    );
-  }),
+        expect(native.notifications.map((notification) => notification.options)).toEqual([
+          { title: "Claudio", subtitle: "Ari relay", body: "Can you look at the tiles?" },
+        ]);
+        expect(native.trays[0]!.image).toMatchObject({
+          path: "/resources/menuBar/ari-newMessages-dark.png",
+          template: false,
+        });
+        native.rendered = Promise.withResolvers<void>();
+        yield* Queue.offer(updates, { environmentId, state: relayState([message]) });
+        yield* Effect.promise(() => native.rendered.promise);
+        native.notifications[0]!.listeners.get("click")!();
+        expect(yield* Effect.promise(() => link.promise)).toBe("t3code://threads/env-1/thread-1");
+      }).pipe(
+        Effect.provide(
+          layerTest({
+            platform: "darwin",
+            updates: Stream.fromQueue(updates),
+            onLink: link.resolve,
+          }),
+        ),
+      );
+    }),
 );
 
 it.effect("stays off when the saved setting turned it off", () =>

@@ -458,6 +458,7 @@ const make = Effect.gen(function* () {
     const notify = (event: MenuBarEvent, eventEnvironmentId: EnvironmentId | null) =>
       Effect.sync(() => {
         if (!Electron.Notification.isSupported()) return;
+        const account = model.state?.account;
         const notification = new Electron.Notification(notificationContent(event, appName));
         shown.add(notification);
         for (const old of shown) {
@@ -466,7 +467,27 @@ const make = Effect.gen(function* () {
         }
         notification.on("click", () => {
           shown.delete(notification);
-          runAction("open-notification", eventAction(event, eventEnvironmentId));
+          if (
+            event._tag !== "listener" &&
+            (eventEnvironmentId !== environmentId || account !== model.state?.account)
+          )
+            return;
+          const currentItem =
+            event._tag === "message"
+              ? model.state?.relay.inbox?.find((item) => item.id === event.item.id)
+              : undefined;
+          if (event._tag === "message" && !currentItem) return;
+          if (
+            event._tag === "failure" &&
+            !model.state?.relay.failures?.some((failure) => failure.id === event.failure.id)
+          )
+            return;
+          runAction(
+            "open-notification",
+            currentItem
+              ? openInboxItem(currentItem, environmentId)
+              : eventAction(event, eventEnvironmentId),
+          );
         });
         notification.on("close", () => shown.delete(notification));
         // macOS refuses notifications from builds that are not code-signed, and says so only here.
@@ -477,9 +498,24 @@ const make = Effect.gen(function* () {
         notification.show();
       });
 
-    const onUpdate = (update: DesktopAriRelayFeed.AriRelayUpdate) =>
+    const onUpdate = (update: DesktopAriRelayFeed.AriRelayUpdate | null) =>
       sessionMutex.withPermits(1)(
         Effect.gen(function* () {
+          if (update === null) {
+            const problem = { kind: "unreachable", fixCommand: null } as const;
+            const announce = model.announcedProblem !== problem.kind;
+            model = {
+              ...model,
+              state: null,
+              problem,
+              unreachableSeen: true,
+              announcedProblem: problem.kind,
+            };
+            environmentId = null;
+            yield* render;
+            if (announce) yield* notify({ _tag: "listener", problem }, null);
+            return;
+          }
           const result = applySnapshot(model, update.state);
           model = result.model;
           environmentId = update.environmentId;

@@ -44,6 +44,7 @@ import * as GitVcsDriver from "../../../vcs/GitVcsDriver.ts";
 import * as VcsProcess from "../../../vcs/VcsProcess.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
+import * as AriClient from "../../../ari/AriClient.ts";
 import * as AriDeliveries from "../../../ari/AriDeliveries.ts";
 import * as ProjectHandlers from "./handlers.ts";
 import { ProjectToolkit } from "./tools.ts";
@@ -492,7 +493,12 @@ it.effect("a launch that carries an ari relay message tags its thread", () =>
     expect(yield* deliveries.changes.pipe(Stream.runHead)).toMatchObject({
       value: [{ id, from: "Ada", status: "delivered", threadId: launched[0]?.threadId }],
     });
-  }).pipe(Effect.provide(AriDeliveries.layer)),
+  }).pipe(
+    Effect.provide(AriDeliveries.layer),
+    Effect.provideService(AriClient.AriClient, {
+      run: () => Effect.succeed('{"account":{"name":"Tomas","sub":"tomas-1"}}'),
+    }),
+  ),
 );
 
 it.effect("a launch key of any length or content gives a short id and never a defect", () =>

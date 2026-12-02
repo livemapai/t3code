@@ -49,7 +49,7 @@ export class DesktopAriRelayFeed extends Context.Service<
   DesktopAriRelayFeed,
   {
     /** The primary local server's Ari state. Reconnects with backoff until interrupted. */
-    readonly updates: Stream.Stream<AriRelayUpdate>;
+    readonly updates: Stream.Stream<AriRelayUpdate | null>;
   }
 >()("@t3tools/desktop/menuBar/DesktopAriRelayFeed") {}
 
@@ -109,30 +109,43 @@ const make = Effect.gen(function* () {
       ),
     );
     const client = yield* RpcClient.make(WsRpcGroup).pipe(Effect.provide(protocol));
-    return client[WS_METHODS.ariSubscribe]({}).pipe(
+    return client[WS_METHODS.ariSubscribe]({ includeMessages: true }).pipe(
       Stream.map((state): AriRelayUpdate => ({ environmentId: descriptor.environmentId, state })),
       Stream.mapError((cause) => new DesktopAriRelayFeedError({ stage: "subscribe", cause })),
     );
   });
 
-  const updates = Stream.unwrap(connect).pipe(
-    // A subscription that ends means the server went away; connect again.
-    Stream.concat(Stream.fail(new DesktopAriRelayFeedError({ stage: "subscribe" }))),
-    Stream.catchCause((cause) =>
-      Cause.hasInterruptsOnly(cause)
-        ? Stream.failCause(cause)
-        : Stream.fail(
-            Option.getOrElse(
-              Cause.findErrorOption(cause),
-              () =>
-                new DesktopAriRelayFeedError({ stage: "subscribe", cause: Cause.squash(cause) }),
+  const updates = Stream.suspend(() => {
+    let disconnected = false;
+    return Stream.unwrap(connect).pipe(
+      Stream.tap(() =>
+        Effect.sync(() => {
+          disconnected = false;
+        }),
+      ),
+      // A subscription that ends means the server went away; connect again.
+      Stream.concat(Stream.fail(new DesktopAriRelayFeedError({ stage: "subscribe" }))),
+      Stream.catchCause((cause) =>
+        Cause.hasInterruptsOnly(cause)
+          ? Stream.failCause(cause)
+          : Stream.fail(
+              Option.getOrElse(
+                Cause.findErrorOption(cause),
+                () =>
+                  new DesktopAriRelayFeedError({ stage: "subscribe", cause: Cause.squash(cause) }),
+              ),
             ),
-          ),
-    ),
-    Stream.tapError((error) => logWarning("Ari relay feed disconnected", { error })),
-    Stream.retry(RECONNECT_SCHEDULE),
-    Stream.orDie,
-  );
+      ),
+      Stream.tapError((error) => logWarning("Ari relay feed disconnected", { error })),
+      Stream.catch((error) => {
+        if (disconnected) return Stream.fail(error);
+        disconnected = true;
+        return Stream.make(null).pipe(Stream.concat(Stream.fail(error)));
+      }),
+      Stream.retry(RECONNECT_SCHEDULE),
+      Stream.orDie,
+    );
+  });
 
   return DesktopAriRelayFeed.of({ updates });
 });
