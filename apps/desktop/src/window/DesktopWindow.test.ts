@@ -73,6 +73,10 @@ function makeFakeBrowserWindow() {
   const webContentsListeners = new Map<string, (...args: readonly unknown[]) => void>();
   let zoomLevel = 0;
   const webContents = {
+    session: {
+      setPermissionCheckHandler: vi.fn(),
+      setPermissionRequestHandler: vi.fn(),
+    },
     copyImageAt: vi.fn(),
     focus: vi.fn(),
     isDestroyed: vi.fn(() => false),
@@ -1527,6 +1531,43 @@ describe("DesktopWindow", () => {
 
         assert.isTrue(prevented);
         assert.deepEqual(openedExternalUrls, ["https://accounts.microsoft.com/oauth"]);
+      }).pipe(Effect.provide(layer));
+    }),
+  );
+
+  it.effect("installs microphone permission handlers for the application origin", () =>
+    Effect.gen(function* () {
+      const fakeWindow = makeFakeBrowserWindow();
+      const layer = layerTest({
+        window: fakeWindow.window,
+        createCount: yield* Ref.make(0),
+        mainWindow: yield* Ref.make<Option.Option<Electron.BrowserWindow>>(Option.none()),
+      });
+
+      yield* Effect.gen(function* () {
+        const desktopWindow = yield* DesktopWindow.DesktopWindow;
+        yield* desktopWindow.handleBackendReady(new URL("http://127.0.0.1:3773"));
+
+        const requestHandlers = vi.mocked(
+          fakeWindow.window.webContents.session.setPermissionRequestHandler,
+        ).mock;
+        assert.lengthOf(requestHandlers.calls, 1);
+        const answerPermission = requestHandlers.lastCall?.[0];
+        if (!answerPermission) {
+          return yield* Effect.die("permission request handler was not registered");
+        }
+        for (const [permission, requestingUrl, allowed] of [
+          ["openExternal", "t3code-dev://app/", false],
+          ["media", "https://example.com/frame", false],
+          ["media", "t3code-dev://app/", true],
+        ] as const) {
+          const callback = vi.fn();
+          answerPermission(fakeWindow.window.webContents, permission, callback, {
+            isMainFrame: true,
+            requestingUrl,
+          });
+          assert.deepEqual(callback.mock.calls, [[allowed]]);
+        }
       }).pipe(Effect.provide(layer));
     }),
   );
