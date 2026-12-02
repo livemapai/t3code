@@ -102,23 +102,23 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands the canvas game its words in the reader's language
   useEffect(() => {
     const labels: BilliardsLabels = {
-      scratch: gt("Scratch"),
-      miss: gt("No ball hit"),
-      freeMiss: gt("Free this once"),
-      early8: gt("8 too early"),
-      wrong8: gt("Wrong pocket"),
-      scratch8: gt("Scratch on the 8"),
-      wand: gt("Wand"),
-      golden: gt("Golden cue"),
-      glow: gt("Glow cue"),
-      wandHint: gt("The first ball you hit drops"),
-      goldenHint: gt("Full sight for {count} shots", { count: GOLDEN_SHOTS }),
-      glowHint: gt("Bursts through {count} balls", { count: GLOW_BALLS }),
-      callPocket: gt("Click a pocket to call the 8"),
-      callFirst: gt("Call a pocket first"),
-      breakHint: gt("Hold to charge, release to shoot"),
-      controlsHint: gt("Shift for fine aim, Esc to close"),
-      penalty: (seconds) => gt("+{seconds} s", { seconds }),
+      scratch: gt`Scratch`,
+      miss: gt`No ball hit`,
+      freeMiss: gt`Free this once`,
+      early8: gt`8 too early`,
+      wrong8: gt`Wrong pocket`,
+      scratch8: gt`Scratch on the 8`,
+      wand: gt`Wand`,
+      golden: gt`Golden cue`,
+      glow: gt`Glow cue`,
+      wandHint: gt`The first ball you hit drops`,
+      goldenHint: gt`Full sight for ${{ count: GOLDEN_SHOTS }} shots`,
+      glowHint: gt`Bursts through ${{ count: GLOW_BALLS }} balls`,
+      callPocket: gt`Click a pocket to call the 8`,
+      callFirst: gt`Call a pocket first`,
+      breakHint: gt`Hold to charge, release to shoot`,
+      controlsHint: gt`Shift for fine aim, Esc to close`,
+      penalty: (seconds) => gt`+${{ seconds }} s`,
     };
     sessionRef.current?.setLabels(labels);
   }, [gt]);
@@ -153,16 +153,16 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
   const skinName = (id: SkinId) => {
     switch (id) {
       case "classic":
-        return gt("Classic", { $context: "billiards cue skin" });
+        return gt({ context: "billiards cue skin" })`Classic`;
       case "ari":
         // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
         return "Ari";
       case "copper":
-        return gt("Copper", { $context: "billiards cue skin" });
+        return gt({ context: "billiards cue skin" })`Copper`;
       case "chrome":
-        return gt("Chrome", { $context: "billiards cue skin" });
+        return gt({ context: "billiards cue skin" })`Chrome`;
       case "ember":
-        return gt("Ember", { $context: "billiards cue skin" });
+        return gt({ context: "billiards cue skin" })`Ember`;
     }
   };
   const unlockHint = (skin: Skin) => {
@@ -170,30 +170,26 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
       case null:
         return "";
       case "clear":
-        return gt("Clear a table");
+        return gt`Clear a table`;
       case "bronze":
-        return gt("Win a bronze medal");
+        return gt`Win a bronze medal`;
       case "silver":
-        return gt("Win a silver medal");
+        return gt`Win a silver medal`;
       case "gold":
-        return gt("Win a gold medal");
+        return gt`Win a gold medal`;
     }
   };
   const medalLabel = (medal: Medal) =>
-    medal === "gold"
-      ? gt("Gold medal")
-      : medal === "silver"
-        ? gt("Silver medal")
-        : gt("Bronze medal");
+    medal === "gold" ? gt`Gold medal` : medal === "silver" ? gt`Silver medal` : gt`Bronze medal`;
   const nextMedalText = (totalMs: number) => {
     const next = nextMedal(totalMs);
     if (!next) return null;
     const time = formatClock(next[1]);
     return next[0] === "gold"
-      ? gt("Next: gold under {time}", { time })
+      ? gt`Next: gold under ${{ time }}`
       : next[0] === "silver"
-        ? gt("Next: silver under {time}", { time })
-        : gt("Next: bronze under {time}", { time });
+        ? gt`Next: silver under ${{ time }}`
+        : gt`Next: bronze under ${{ time }}`;
   };
 
   const result = hud?.phase === "cleared" ? hud.result : null;
@@ -203,7 +199,7 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label={gt("Billiards")}
+      aria-label={gt`Billiards`}
       tabIndex={-1}
       className="fixed inset-0 z-[200] flex items-center justify-center bg-black/85 outline-none backdrop-blur-sm [-webkit-app-region:no-drag]"
     >
@@ -214,7 +210,7 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
         <div className="absolute top-2.5 right-2.5 flex gap-1.5">
           <button
             type="button"
-            aria-label={gt("Choose a stick")}
+            aria-label={gt`Choose a stick`}
             aria-expanded={pickerOpen}
             onClick={() => setPickerOpen(!pickerOpen)}
             className="flex size-7 items-center justify-center rounded-full transition-transform hover:scale-110 active:scale-95"
@@ -224,7 +220,7 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
           </button>
           <button
             type="button"
-            aria-label={gt("Close")}
+            aria-label={gt`Close`}
             onClick={onClose}
             className="flex size-7 items-center justify-center rounded-full transition-transform hover:scale-110 active:scale-95"
             style={BRASS_KNOB}
@@ -239,7 +235,7 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
             style={WOOD_DRAWER}
           >
             <p className="px-2 pt-1 pb-1.5 font-semibold" style={{ color: CHALK_DIM }}>
-              {gt("Stick")}
+              {gt`Stick`}
             </p>
             {SKINS.map((skin) => {
               const unlocked = hud.unlockedSkins.has(skin.id);
@@ -302,8 +298,8 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
                 />
                 <p className="font-semibold">
                   {alert.kind === "done"
-                    ? gt("Done", { $context: "a thread finished" })
-                    : gt("Needs you")}
+                    ? gt({ context: "a thread finished" })`Done`
+                    : gt`Needs you`}
                 </p>
                 <p className="mt-0.5 line-clamp-2 leading-snug opacity-80">{alert.thread.title}</p>
                 <div className="mt-2 flex items-center justify-end gap-1.5">
@@ -312,7 +308,7 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
                     onClick={() => setDismissed(new Set([...dismissed, alertId(alert)]))}
                     className="rounded px-2 py-0.5 opacity-60 hover:opacity-100"
                   >
-                    {gt("Later")}
+                    {gt`Later`}
                   </button>
                   <button
                     type="button"
@@ -320,7 +316,7 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
                     className="rounded px-2.5 py-0.5 font-semibold"
                     style={{ background: "#2b2114", color: "#fbf3dc" }}
                   >
-                    {gt("Open")}
+                    {gt`Open`}
                   </button>
                 </div>
               </div>
@@ -335,20 +331,18 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
               style={{ ...CHALKBOARD, animation: "ari-billiards-board-in 0.45s ease-out both" }}
             >
               <p className="text-sm font-semibold tracking-wide" style={{ color: CHALK_DIM }}>
-                {gt("Table cleared")}
+                {gt`Table cleared`}
               </p>
               <p className="mt-1 font-mono text-5xl font-semibold tabular-nums">
                 {formatClock(result?.run.totalMs ?? hud.totalMs, true)}
               </p>
               <p className="mt-1 text-xs tabular-nums" style={{ color: CHALK_DIM }}>
-                {gt("{clock} played, +{seconds} s penalties, {shots} shots", {
+                {gt`${{
                   clock: formatClock(
                     (result?.run.totalMs ?? hud.totalMs) - hud.penaltySeconds * 1000,
                     true,
                   ),
-                  seconds: hud.penaltySeconds,
-                  shots: hud.shots,
-                })}
+                }} played, +${{ seconds: hud.penaltySeconds }} s penalties, ${{ shots: hud.shots }} shots`}
               </p>
               {result?.medal ? (
                 <p
@@ -361,13 +355,13 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
               ) : null}
               {result?.rankToday === 1 ? (
                 <p className="mt-1 text-sm font-semibold" style={{ color: CHALK_YELLOW }}>
-                  {gt("New best today!")}
+                  {gt`New best today!`}
                 </p>
               ) : null}
               {result?.newSkins.map((id) => (
                 <p key={id} className="mt-1 flex items-center justify-center gap-1.5 text-xs">
                   <GiftIcon aria-hidden className="size-3.5" style={{ color: CHALK_YELLOW }} />
-                  {gt("New stick unlocked: {name}", { name: skinName(id) })}
+                  {gt`New stick unlocked: ${{ name: skinName(id) }}`}
                 </p>
               ))}
               {result && result.medal !== "gold" ? (
@@ -381,7 +375,7 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
                   style={{ borderTop: "1px dashed rgba(236,233,222,0.3)" }}
                 >
                   <p className="text-xs font-semibold" style={{ color: CHALK_DIM }}>
-                    {gt("Today on this computer")}
+                    {gt`Today on this computer`}
                   </p>
                   <ol className="mt-1.5 space-y-0.5 font-mono text-xs tabular-nums">
                     {hud.todayRuns.slice(0, 5).map((run, index) => {
@@ -399,7 +393,7 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
                           <span className="flex-1">{formatClock(run.totalMs, true)}</span>
                           {run.penaltySeconds > 0 ? (
                             <span style={{ color: "#ff9a80" }}>
-                              {gt("+{seconds} s", { seconds: run.penaltySeconds })}
+                              {gt`+${{ seconds: run.penaltySeconds }} s`}
                             </span>
                           ) : null}
                           {medal ? (
@@ -425,7 +419,7 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
                   className="rounded-md px-4 py-1.5 text-sm font-semibold transition-transform hover:scale-105"
                   style={{ background: CHALK, color: "#1d2823", textShadow: "none" }}
                 >
-                  {gt("Play again")}
+                  {gt`Play again`}
                 </button>
                 <button
                   type="button"
@@ -433,7 +427,7 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
                   className="rounded-md px-4 py-1.5 text-sm font-semibold hover:bg-white/10"
                   style={{ border: `1.5px solid ${CHALK_DIM}` }}
                 >
-                  {gt("Close")}
+                  {gt`Close`}
                 </button>
               </div>
             </div>

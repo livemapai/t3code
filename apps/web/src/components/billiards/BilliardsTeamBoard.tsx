@@ -98,23 +98,23 @@ function PostedBoard({
         className="flex items-baseline justify-between text-xs font-semibold"
         style={{ color: CHALK_DIM }}
       >
-        <span>{gt("Team board")}</span>
+        <span>{gt`Team board`}</span>
         {board?.rank ? (
-          <span style={{ color: CHALK_YELLOW }}>{gt("You: #{rank}", { rank: board.rank })}</span>
+          <span style={{ color: CHALK_YELLOW }}>{gt`You: #${{ rank: board.rank }}`}</span>
         ) : null}
       </p>
       {board === null
-        ? note(gt("Posting your time…"))
+        ? note(gt`Posting your time…`)
         : board.state === "signedOut"
-          ? note(gt("Sign in to Ari to join the team board."))
+          ? note(gt`Sign in to Ari to join the team board.`)
           : board.state === "unavailable"
-            ? note(gt("Install Ari to join the team board."))
+            ? note(gt`Install Ari to join the team board.`)
             : board.state === "unreachable"
-              ? note(gt("The team board could not be reached."))
+              ? note(gt`The team board could not be reached.`)
               : board.state !== "ok"
-                ? note(gt("The team board is not open yet. Update Ari and try again later."))
+                ? note(gt`The team board is not open yet. Update Ari and try again later.`)
                 : board.entries.length === 0
-                  ? note(gt("Your time is in. The board will show it soon."))
+                  ? note(gt`Your time is in. The board will show it soon.`)
                   : null}
       {board && board.entries.length > 0 ? (
         <ol className="mt-1.5 space-y-0.5 font-mono text-xs tabular-nums">
@@ -130,7 +130,7 @@ function PostedBoard({
                   {entry.rank}
                 </span>
                 <span className="min-w-0 flex-1 truncate font-sans">
-                  {entry.name ?? gt("Name not shared")}
+                  {entry.name ?? gt`Name not shared`}
                 </span>
                 <span>{formatClock(entry.elapsedMs, true)}</span>
               </li>
