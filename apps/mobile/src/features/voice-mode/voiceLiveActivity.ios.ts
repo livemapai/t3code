@@ -7,18 +7,24 @@ import { m } from "../../i18n/messages";
 import type { VoiceConversationProps } from "../../widgets/VoiceConversation";
 
 export async function observeVoiceLiveActivity(
-  voice: Pick<VoiceModeController, "subscribe" | "getState">,
+  voice: Pick<VoiceModeController, "subscribe" | "getState" | "setMuted" | "stop">,
 ): Promise<void> {
   if (Constants.expoConfig?.extra?.iosPersonalTeamBuild === true) return;
   // Some binaries have no widget extension. Its availability must not affect audio.
-  await import("../../widgets/VoiceConversation")
-    .then(({ default: factory }) => {
+  await Promise.all([import("../../widgets/VoiceConversation"), import("expo-widgets")])
+    .then(([{ default: factory }, { addUserInteractionListener }]) => {
       factory.dismissEnded();
       for (const previous of factory.getInstances()) {
         void previous.end("immediate").catch(() => undefined);
       }
 
       let activity: LiveActivity<VoiceConversationProps> | null = null;
+      addUserInteractionListener(({ source, target }) => {
+        if (!activity || source !== activity.getId() || voice.getState().phase !== "active") return;
+        if (target === "mute") voice.setMuted(true);
+        if (target === "unmute") voice.setMuted(false);
+        if (target === "end") voice.stop();
+      });
       let lastMuted: boolean | null = null;
       let pending = Promise.resolve();
       const sync = (state: VoiceModeState) => {
@@ -34,6 +40,8 @@ export async function observeVoiceLiveActivity(
         const props = {
           muted,
           title: m(msg("Voice")),
+          muteLabel: muted ? m(msg("Unmute")) : m(msg("Mute")),
+          endLabel: m(msg("End call")),
           status: muted ? m(msg("Muted")) : m(msg("Listening")),
         };
         if (!wasActive) {

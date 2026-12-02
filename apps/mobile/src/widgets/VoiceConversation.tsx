@@ -1,7 +1,9 @@
-import { HStack, Image, Spacer, Text } from "@expo/ui/swift-ui";
+import { Button, Capsule, HStack, Image, Spacer, Text } from "@expo/ui/swift-ui";
 import {
   accessibilityElement,
   accessibilityLabel,
+  buttonStyle,
+  tint,
   font,
   foregroundStyle,
   frame,
@@ -13,6 +15,8 @@ import { createLiveActivity, type LiveActivityLayout } from "expo-widgets";
 
 export interface VoiceConversationProps {
   readonly muted: boolean;
+  readonly muteLabel: string;
+  readonly endLabel: string;
   readonly title: string;
   readonly status: string;
 }
@@ -20,16 +24,38 @@ export interface VoiceConversationProps {
 function VoiceConversation(props: VoiceConversationProps): LiveActivityLayout {
   "widget";
 
-  const mic = (
+  const ink = props.muted ? "#EDB779" : "#91DCD8";
+  const wave = (
     <HStack
+      spacing={2}
       modifiers={[
-        frame({ width: 15, height: 16 }),
-        foregroundStyle(props.muted ? "#FFB340" : "#52DC90"),
+        frame({ width: 23, height: 18 }),
         accessibilityElement("ignore"),
         accessibilityLabel(props.status),
       ]}
     >
-      <Image systemName={props.muted ? "mic.slash.fill" : "mic.fill"} modifiers={[resizable()]} />
+      {[6, 12, 17, 9, 5].map((height) => (
+        <Capsule
+          key={height}
+          modifiers={[foregroundStyle(ink), frame({ width: 3, height: props.muted ? 3 : height })]}
+        />
+      ))}
+    </HStack>
+  );
+  const controls = (
+    <HStack spacing={10}>
+      <Button
+        target={props.muted ? "unmute" : "mute"}
+        label={props.muteLabel}
+        systemImage={props.muted ? "mic.fill" : "mic.slash.fill"}
+        modifiers={[buttonStyle("bordered"), tint(ink)]}
+      />
+      <Button
+        target="end"
+        label={props.endLabel}
+        systemImage="phone.down.fill"
+        modifiers={[buttonStyle("bordered"), tint("#FF9A97")]}
+      />
     </HStack>
   );
   const logo = (
@@ -44,7 +70,7 @@ function VoiceConversation(props: VoiceConversationProps): LiveActivityLayout {
       {logo}
       {title}
       <Spacer minLength={4} />
-      {mic}
+      {wave}
       {status}
     </HStack>
   );
@@ -52,8 +78,8 @@ function VoiceConversation(props: VoiceConversationProps): LiveActivityLayout {
     banner,
     bannerSmall: banner,
     compactLeading: logo,
-    compactTrailing: mic,
-    minimal: mic,
+    compactTrailing: wave,
+    minimal: wave,
     expandedLeading: (
       <HStack spacing={8}>
         {logo}
@@ -62,12 +88,12 @@ function VoiceConversation(props: VoiceConversationProps): LiveActivityLayout {
     ),
     expandedTrailing: (
       <HStack spacing={6}>
-        {mic}
+        {wave}
         {status}
       </HStack>
     ),
     expandedCenter: null,
-    expandedBottom: null,
+    expandedBottom: controls,
   };
 }
 

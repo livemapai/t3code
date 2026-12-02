@@ -168,12 +168,14 @@ Choose the voice in **Settings > Providers > Codex > Voice**. The change applies
 to your next conversation.
 
 On mobile, start voice with the app open. Once it shows **Listening** or **Speaking**,
-you can lock the phone or switch apps and keep talking. Return to the thread to mute
-or end the conversation. On iPhone, a Live Activity shows the microphone status in
-the Dynamic Island and on the Lock Screen. Tap it to return to the call. On Android
-you can tap the ongoing notification to return.
-Leaving the thread ends the conversation. Background voice requires a mobile build
-that includes this feature.
+you can lock the phone or switch apps and keep talking. On iPhone, a wave in the
+Dynamic Island shows the microphone is open. It flattens to dots when you mute.
+Touch and hold the Island to mute, unmute, or end the call. Tap it to return to T3.
+The Lock Screen also shows the microphone status. On Android, the ongoing
+notification takes you back to the call. Leaving the thread ends the conversation.
+Background voice requires a mobile build that includes this feature.
+
+![Expanded Dynamic Island with Mute and End call controls](./images/voice-island-controls.png)
 
 Voice needs a microphone and permission to use it. When you open T3 Code from
 another device, the page must be served over HTTPS for the browser to allow the
