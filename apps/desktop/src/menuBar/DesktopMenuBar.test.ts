@@ -85,7 +85,7 @@ import * as ElectronShell from "../electron/ElectronShell.ts";
 import * as ElectronTheme from "../electron/ElectronTheme.ts";
 import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
 import * as DesktopWindow from "../window/DesktopWindow.ts";
-import * as DesktopAriRelayFeed from "./DesktopAriRelayFeed.ts";
+import * as DesktopMenuBarFeed from "./DesktopMenuBarFeed.ts";
 import * as DesktopMenuBar from "./DesktopMenuBar.ts";
 
 beforeEach(() => {
@@ -127,7 +127,7 @@ const environmentId = EnvironmentId.make("env-1");
 
 const layerTest = (input: {
   readonly platform: NodeJS.Platform;
-  readonly updates?: Stream.Stream<DesktopAriRelayFeed.AriRelayUpdate>;
+  readonly updates?: Stream.Stream<DesktopMenuBarFeed.MenuBarFeedUpdate>;
   readonly saved?: Option.Option<ClientSettings>;
   readonly onLink?: (url: string) => void;
 }) =>
@@ -151,8 +151,8 @@ const layerTest = (input: {
           }),
         ),
         Layer.succeed(
-          DesktopAriRelayFeed.DesktopAriRelayFeed,
-          DesktopAriRelayFeed.DesktopAriRelayFeed.of({ updates: input.updates ?? Stream.never }),
+          DesktopMenuBarFeed.DesktopMenuBarFeed,
+          DesktopMenuBarFeed.DesktopMenuBarFeed.of({ updates: input.updates ?? Stream.never }),
         ),
         Layer.succeed(
           DesktopAssets.DesktopAssets,
@@ -245,7 +245,7 @@ it.effect(
   "opens an earlier pending notification in the thread that later received the message",
   () =>
     Effect.gen(function* () {
-      const updates = yield* Queue.unbounded<DesktopAriRelayFeed.AriRelayUpdate>();
+      const updates = yield* Queue.unbounded<DesktopMenuBarFeed.MenuBarFeedUpdate>();
       const link = Promise.withResolvers<string>();
       const message = {
         id: "m1",
@@ -258,8 +258,9 @@ it.effect(
       };
       yield* Effect.gen(function* () {
         yield* (yield* DesktopMenuBar.DesktopMenuBar).start;
-        yield* Queue.offer(updates, { environmentId, state: relayState([]) });
+        yield* Queue.offer(updates, { _tag: "ari", environmentId, state: relayState([]) });
         yield* Queue.offer(updates, {
+          _tag: "ari",
           environmentId,
           state: relayState([{ ...message, status: "pending", threadId: null }]),
         });
@@ -273,7 +274,7 @@ it.effect(
           template: false,
         });
         native.rendered = Promise.withResolvers<void>();
-        yield* Queue.offer(updates, { environmentId, state: relayState([message]) });
+        yield* Queue.offer(updates, { _tag: "ari", environmentId, state: relayState([message]) });
         yield* Effect.promise(() => native.rendered.promise);
         native.notifications[0]!.listeners.get("click")!();
         expect(yield* Effect.promise(() => link.promise)).toBe("t3code://threads/env-1/thread-1");
