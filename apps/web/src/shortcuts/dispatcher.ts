@@ -139,13 +139,18 @@ export function registerCommands(
 type MenuActionHandler = () => void;
 const menuActionHandlers = new Map<string, MenuActionHandler[]>();
 let menuActionInstalled = false;
+// A window opened for a menu action receives it before the app shell registers its handlers.
+const PENDING_MENU_ACTION_MS = 30_000;
+const pendingMenuActions = new Map<string, number>();
 
 export function dispatchMenuAction(action: string): void {
-  const handlers = menuActionHandlers.get(action);
-  handlers?.at(-1)?.();
+  const handler = menuActionHandlers.get(action)?.at(-1);
+  if (handler) handler();
+  else pendingMenuActions.set(action, Date.now());
 }
 
-function ensureMenuActionListener() {
+/** Listens for desktop menu actions from startup, so none arrive before the listener. */
+export function installMenuActionListener(): void {
   if (menuActionInstalled || typeof window === "undefined") return;
   const bridge = window.desktopBridge;
   if (typeof bridge?.onMenuAction !== "function") return;
@@ -153,12 +158,19 @@ function ensureMenuActionListener() {
   bridge.onMenuAction(dispatchMenuAction);
 }
 
-/** Desktop menu actions; the newest handler for an action wins. */
+/**
+ * Desktop menu actions; the newest handler for an action wins. An action that arrived
+ * without a handler shortly before runs once its first handler registers.
+ */
 export function registerMenuAction(action: string, handler: MenuActionHandler): () => void {
-  ensureMenuActionListener();
   const handlers = menuActionHandlers.get(action) ?? [];
   handlers.push(handler);
   menuActionHandlers.set(action, handlers);
+  const pendingAt = pendingMenuActions.get(action);
+  if (pendingAt !== undefined) {
+    pendingMenuActions.delete(action);
+    if (Date.now() - pendingAt <= PENDING_MENU_ACTION_MS) handler();
+  }
   return () => {
     const index = handlers.lastIndexOf(handler);
     if (index !== -1) handlers.splice(index, 1);
