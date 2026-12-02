@@ -5545,7 +5545,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         case "thread.pull-request.link":
         case "thread.pull-request.unlink":
         case "thread.pull-request-link.sync": {
-          const key = normalizeThreadPullRequestKey(command);
+          // A sync's url is the host's address for the link it names, not part of that key.
+          const key = normalizeThreadPullRequestKey(
+            command.type === "thread.pull-request-link.sync"
+              ? { host: command.host, repository: command.repository, number: command.number }
+              : command,
+          );
           const links = threadPullRequestsOf(thread);
           const existing = links.find((link) => threadPullRequestKeysEqual(link, key));
           let pullRequests = links;
@@ -5555,18 +5560,26 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               command.source !== "stack" &&
               command.source !== "stack-dismissed";
             if (existing && !undismisses) return thread;
+            // A synced link carries the host's URL, whose path can give another key for the
+            // same pull request (a forge served under a subpath).
+            const url = canonicalizeGitCafePullRequestUrl(command.url);
+            if (
+              !existing &&
+              links.some((link) => link.source !== "stack-dismissed" && link.url === url)
+            )
+              return thread;
             const link = existing
               ? {
                   ...existing,
                   source: command.source,
-                  url: canonicalizeGitCafePullRequestUrl(command.url),
+                  url,
                   ...(command.repositoryWebUrl !== undefined && {
                     repositoryWebUrl: command.repositoryWebUrl,
                   }),
                 }
               : {
                   ...key,
-                  url: canonicalizeGitCafePullRequestUrl(command.url),
+                  url,
                   ...(command.repositoryWebUrl !== undefined && {
                     repositoryWebUrl: command.repositoryWebUrl,
                   }),
@@ -5637,7 +5650,14 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             if (!existing) return thread;
             pullRequests = links.map((link) =>
               link === existing
-                ? { ...link, snapshot: command.snapshot, stack: command.stack }
+                ? {
+                    ...link,
+                    ...(command.url !== undefined && {
+                      url: canonicalizeGitCafePullRequestUrl(command.url),
+                    }),
+                    snapshot: command.snapshot,
+                    stack: command.stack,
+                  }
                 : link,
             );
           }
@@ -5708,6 +5728,17 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           const visible = (link: ThreadPullRequestLink) =>
             link.source !== "stack-dismissed" && threadPullRequestKeysEqual(link, key);
           const dismissed = linked.find((link) => threadPullRequestKeysEqual(link, key));
+          const current = linked.find(visible);
+          if (
+            command.type === "thread.pull-request.watch" &&
+            command.watching &&
+            command.expectedEndedWatch !== undefined &&
+            current !== undefined &&
+            current.watch === undefined &&
+            (current.endedWatch?.startedAt ?? null) !== command.expectedEndedWatch
+          ) {
+            return thread;
+          }
           const links =
             command.type === "thread.pull-request.watch" &&
             command.watching &&
@@ -5888,7 +5919,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     ) {
       if (updatedThread === thread) return;
       const link = threadPullRequestsOf(updatedThread).find((candidate) =>
-        threadPullRequestKeysEqual(candidate, normalizeThreadPullRequestKey(command)),
+        threadPullRequestKeysEqual(candidate, {
+          host: command.host,
+          repository: command.repository,
+          number: command.number,
+        }),
       );
       if (link === undefined) return;
       yield* emit(
@@ -12841,6 +12876,24 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       const goal = projection.providerThreads.find(
         (candidate) => candidate.id === target?.providerThreadId,
       )?.goal;
+      const stops =
+        goalCommand !== null &&
+        target !== undefined &&
+        isLiveRun(target) &&
+        goalCommandStopsActiveRun(goalCommand, goal?.status ?? null) &&
+        (targetMessage === undefined || !isNativeMaintenanceCommand(targetMessage)) &&
+        !(yield* stopReachedRun(command, command.threadId, target.id));
+      const alreadyFirst =
+        queuedRunsInDeliveryOrder(projection).find(
+          (run) => !isAutomaticCompletionRun(projection, run),
+        )?.id === queuedRun.id;
+      if (!stops && alreadyFirst) {
+        return yield* new OrchestratorDispatchError({
+          commandId: command.commandId,
+          commandType: command.type,
+          cause: "Commands can't be sent into a running turn; it will run next.",
+        });
+      }
       yield* emitEvent({
         type: "run.updated",
         threadId: command.threadId,
@@ -12850,13 +12903,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         occurredAt: now,
         payload: { ...queuedRun, queuePosition: 1 },
       });
-      const stops =
-        goalCommand !== null &&
-        target !== undefined &&
-        isLiveRun(target) &&
-        goalCommandStopsActiveRun(goalCommand, goal?.status ?? null) &&
-        (targetMessage === undefined || !isNativeMaintenanceCommand(targetMessage)) &&
-        !(yield* stopReachedRun(command, command.threadId, target.id));
       return yield* stopRunForQueuedCommand({
         command,
         events,
