@@ -87,6 +87,35 @@ if (!primaryPasteEnabled) {
   );
 }
 
+// A menu action that opens the main window arrives before the app subscribes. The listeners
+// that subscribe during startup, in the same task as the first one, receive what came before.
+type MenuActionListener = (action: string) => void;
+const earlyMenuActions: Array<string> = [];
+let menuActionsSubscribed = false;
+let startupMenuActionListeners: Set<MenuActionListener> | null = null;
+const holdEarlyMenuAction = (_event: Electron.IpcRendererEvent, action: unknown) => {
+  if (typeof action === "string") earlyMenuActions.push(action);
+};
+ipcRenderer.on(IpcChannels.MENU_ACTION_CHANNEL, holdEarlyMenuAction);
+
+function deliverEarlyMenuActions(listener: MenuActionListener) {
+  if (!menuActionsSubscribed) {
+    menuActionsSubscribed = true;
+    ipcRenderer.removeListener(IpcChannels.MENU_ACTION_CHANNEL, holdEarlyMenuAction);
+    if (earlyMenuActions.length > 0) {
+      const listeners = new Set<MenuActionListener>();
+      startupMenuActionListeners = listeners;
+      queueMicrotask(() => {
+        startupMenuActionListeners = null;
+        for (const action of earlyMenuActions.splice(0)) {
+          for (const startupListener of listeners) startupListener(action);
+        }
+      });
+    }
+  }
+  startupMenuActionListeners?.add(listener);
+}
+
 function unwrapEnsureSshEnvironmentResult(result: unknown) {
   if (
     typeof result === "object" &&
@@ -273,8 +302,10 @@ contextBridge.exposeInMainWorld("desktopBridge", {
     };
 
     ipcRenderer.on(IpcChannels.MENU_ACTION_CHANNEL, wrappedListener);
+    deliverEarlyMenuActions(listener);
     return () => {
       ipcRenderer.removeListener(IpcChannels.MENU_ACTION_CHANNEL, wrappedListener);
+      startupMenuActionListeners?.delete(listener);
     };
   },
   onSnapShotEvent: (listener) => {

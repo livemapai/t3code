@@ -12310,5 +12310,9 @@
   "27d76249d09eb69f": "Review guide ready",
   "faa3bb26abb39c93": "Review guide failed",
   "b7df38b7d8792d78": "Open guide",
-  "9e91e9a77b664e4e": "Could not start a review guide"
+  "9e91e9a77b664e4e": "Could not start a review guide",
+  "bf316a4107bf7b14": "Group flagged threads under Urgent, In progress and Later headers at the top of the sidebar, with a colour rail on flagged rows. Off keeps the usual order with only the flag icon. Needs Thread flags.",
+  "63958a856d3a2d4e": "Flag sections",
+  "801f63a165127638": "Show Ari in the macOS menu bar: relay notifications, a hotkey ({shortcut}) to bring a thread to the front, and Quit.",
+  "de37c49f858a6b2e": "Menu bar"
 }

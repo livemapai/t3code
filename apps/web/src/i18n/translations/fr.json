@@ -12301,5 +12301,9 @@
   "27d76249d09eb69f": "Guide de revue prêt",
   "faa3bb26abb39c93": "Échec du guide de revue",
   "b7df38b7d8792d78": "Ouvrir le guide",
-  "9e91e9a77b664e4e": "Impossible de démarrer un guide de revue"
+  "9e91e9a77b664e4e": "Impossible de démarrer un guide de revue",
+  "bf316a4107bf7b14": "Regroupe les fils marqués sous les en-têtes Urgent, En cours et Plus tard en haut de la barre latérale, avec une bande de couleur sur les lignes marquées. Désactivé conserve l’ordre habituel avec seulement l’icône de marque. Nécessite Marques de fil.",
+  "63958a856d3a2d4e": "Sections de marques",
+  "801f63a165127638": "Afficher Ari dans la barre des menus de macOS : notifications de relay, un raccourci ({shortcut}) pour mettre un fil au premier plan, et Quitter.",
+  "de37c49f858a6b2e": "Barre des menus"
 }

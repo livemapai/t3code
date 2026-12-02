@@ -1,3 +1,4 @@
+import * as AriDeliveries from "./ari/AriDeliveries.ts";
 import * as AriState from "./ari/AriState.ts";
 import * as AriBilliards from "./ari/AriBilliards.ts";
 import * as AriClient from "./ari/AriClient.ts";
@@ -1372,7 +1373,7 @@ const layerMakeServer = Layer.unwrap(
           AriState.layer.pipe(Layer.provide(layerServerEnvironment)),
           AriTeam.layer,
           AriBilliards.layer.pipe(Layer.provide(AriTeam.layer)),
-        ).pipe(Layer.provide(AriClient.layer)),
+        ).pipe(Layer.provideMerge(AriDeliveries.layer), Layer.provide(AriClient.layer)),
       ),
       Layer.provideMerge(
         McpSessionRegistry.layer.pipe(

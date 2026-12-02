@@ -12296,5 +12296,9 @@
   "27d76249d09eb69f": "Guía de revisión lista",
   "faa3bb26abb39c93": "Falló la guía de revisión",
   "b7df38b7d8792d78": "Abrir guía",
-  "9e91e9a77b664e4e": "No se pudo iniciar una guía de revisión"
+  "9e91e9a77b664e4e": "No se pudo iniciar una guía de revisión",
+  "bf316a4107bf7b14": "Agrupa los hilos marcados bajo los encabezados Urgente, En curso y Más tarde en la parte superior de la barra lateral, con una franja de color en las filas marcadas. Desactivado mantiene el orden habitual con solo el icono de marca. Requiere Marcas de hilos.",
+  "63958a856d3a2d4e": "Secciones de marcas",
+  "801f63a165127638": "Muestra Ari en la barra de menús de macOS: notificaciones de relay, un atajo ({shortcut}) para traer un hilo al frente y Salir.",
+  "de37c49f858a6b2e": "Barra de menús"
 }

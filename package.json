@@ -23,6 +23,7 @@
     "licenses:sync": "node scripts/sync-third-party-license-notices.ts",
     "icons:export:android": "node scripts/export-android-icons.ts",
     "icons:export:livemap": "node scripts/export-livemap-icons.ts",
+    "icons:export:ari-tray": "node scripts/export-ari-tray-icons.ts",
     "build": "vp run --filter './apps/*' build",
     "build:marketing": "vp run --filter @t3tools/marketing build",
     "build:desktop": "vp run --filter @t3tools/desktop --filter t3 build",

@@ -12300,5 +12300,9 @@
   "27d76249d09eb69f": "Guia de revisão pronto",
   "faa3bb26abb39c93": "O guia de revisão falhou",
   "b7df38b7d8792d78": "Abrir guia",
-  "9e91e9a77b664e4e": "Não foi possível iniciar um guia de revisão"
+  "9e91e9a77b664e4e": "Não foi possível iniciar um guia de revisão",
+  "bf316a4107bf7b14": "Agrupa as threads sinalizadas sob os cabeçalhos Urgente, Em andamento e Depois no topo da barra lateral, com uma faixa colorida nas linhas sinalizadas. Desativado mantém a ordem habitual, apenas com o ícone de sinalização. Requer Sinalizações de thread.",
+  "63958a856d3a2d4e": "Seções de sinalização",
+  "801f63a165127638": "Mostra o Ari na barra de menus do macOS: notificações do relay, um atalho ({shortcut}) para trazer uma thread para a frente e Sair.",
+  "de37c49f858a6b2e": "Barra de menus"
 }

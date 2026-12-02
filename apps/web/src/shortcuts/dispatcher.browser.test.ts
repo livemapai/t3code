@@ -1,6 +1,7 @@
 import type { KeybindingCommand, ResolvedKeybindingsConfig } from "@t3tools/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
+import { fakeTimers } from "../../test/render";
 import { dispatchMenuAction, registerCommands, registerMenuAction } from "./dispatcher";
 
 function bindings(entries: ReadonlyArray<[string, KeybindingCommand]>): ResolvedKeybindingsConfig {
@@ -143,5 +144,33 @@ describe("command dispatcher", () => {
 
     expect(newer).toHaveBeenCalledOnce();
     expect(older).toHaveBeenCalledOnce();
+  });
+
+  it("runs a menu action that arrived before its handler once, on the handler that stays", async () => {
+    const removed = vi.fn();
+    const handler = vi.fn();
+    using stack = new DisposableStack();
+
+    dispatchMenuAction("early-action");
+    registerMenuAction("early-action", removed)();
+    stack.defer(registerMenuAction("early-action", handler));
+    await Promise.resolve();
+
+    expect(removed).not.toHaveBeenCalled();
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
+  it("drops a menu action that waited too long for its handler", () => {
+    const handler = vi.fn();
+    using _timers = fakeTimers();
+    using stack = new DisposableStack();
+
+    dispatchMenuAction("stale-action");
+    vi.advanceTimersByTime(31_000);
+
+    stack.defer(registerMenuAction("stale-action", handler));
+    dispatchMenuAction("stale-action");
+
+    expect(handler).toHaveBeenCalledOnce();
   });
 });

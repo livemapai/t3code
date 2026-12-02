@@ -3346,7 +3346,16 @@ export const layerWsRpc = (
               );
             }),
           ),
-        [WS_METHODS.ariSubscribe]: () => ariState.subscribe,
+        [WS_METHODS.ariSubscribe]: (input) =>
+          ariState.subscribe.pipe(
+            Stream.map((snapshot) =>
+              AriState.relaySnapshotForSession(
+                snapshot,
+                currentSession.subject,
+                input.includeMessages,
+              ),
+            ),
+          ),
         [WS_METHODS.ariTeam]: () => ariTeam.read,
         [WS_METHODS.ariPeople]: () => ariTeam.people,
         [WS_METHODS.ariInvite]: (input) =>
