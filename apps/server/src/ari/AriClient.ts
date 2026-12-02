@@ -31,6 +31,22 @@ export class AriClient extends Context.Service<
   }
 >()("t3/ari/AriClient") {}
 
+const Account = Schema.Struct({
+  account: Schema.Struct({ name: Schema.String, sub: Schema.optional(Schema.String) }),
+});
+
+const decodeAccount = Schema.decodeEffect(Schema.fromJsonString(Account));
+
+export const readAccount = (client: AriClient["Service"]) =>
+  client.run(["whoami"]).pipe(
+    Effect.flatMap((text) =>
+      decodeAccount(text).pipe(
+        Effect.mapError((cause) => new AriReadError({ state: "unsupported", cause })),
+      ),
+    ),
+    Effect.map((identity) => identity.account),
+  );
+
 const decodeJson = Schema.decodeEffect(Schema.fromJsonString(Schema.Unknown));
 
 const make = Effect.gen(function* () {
@@ -68,8 +84,12 @@ const make = Effect.gen(function* () {
           }),
       ),
     );
-    // Relay health failures retain a structured status envelope even with exit 1.
-    if (result.code === 1 && args[0] === "relay" && args[1] === "status") {
+    // Relay health failures keep a structured status envelope: ari exits 4, or 2 for a sign-in.
+    if (
+      (result.code === 1 || result.code === 2 || result.code === 4) &&
+      args[0] === "relay" &&
+      args[1] === "status"
+    ) {
       const status = yield* decodeJson(result.stdout).pipe(
         Effect.mapError((cause) => new AriReadError({ state: "unsupported", cause })),
       );

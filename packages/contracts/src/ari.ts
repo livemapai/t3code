@@ -11,6 +11,34 @@ export const AriGroupState = Schema.Literals([
   "unsupported",
 ]);
 export type AriGroupState = typeof AriGroupState.Type;
+
+/**
+ * A relay message to this person, newest first in a snapshot. `threadId` is set once it was
+ * delivered into a thread on this server; until then it opens on the Ari relay site.
+ */
+export const AriRelayInboxItem = Schema.Struct({
+  id: Schema.String,
+  conversationId: Schema.String,
+  from: Schema.String,
+  /** The first line of the prompt, cut short; the rest stays with `ari`. */
+  preview: Schema.String,
+  status: Schema.Literals(["held", "pending", "delivered"]),
+  threadId: Schema.NullOr(ThreadId),
+  createdAt: Schema.String,
+});
+export type AriRelayInboxItem = typeof AriRelayInboxItem.Type;
+
+/** A message this person sent that will not arrive as it is: declined, or paused by the loop guard. */
+export const AriRelaySendFailure = Schema.Struct({
+  id: Schema.String,
+  conversationId: Schema.String,
+  to: Schema.String,
+  preview: Schema.String,
+  reason: Schema.Literals(["declined", "paused"]),
+  createdAt: Schema.String,
+});
+export type AriRelaySendFailure = typeof AriRelaySendFailure.Type;
+
 export const AriState = Schema.Struct({
   host: Schema.String,
   version: Schema.NullOr(Schema.String),
@@ -27,6 +55,9 @@ export const AriState = Schema.Struct({
     senders: Schema.Array(Schema.String),
     broken: Schema.Boolean,
     fixCommand: Schema.NullOr(Schema.String),
+    // Optional so clients and servers from before the menu bar still decode each other.
+    inbox: Schema.optionalKey(Schema.Array(AriRelayInboxItem)),
+    failures: Schema.optionalKey(Schema.Array(AriRelaySendFailure)),
   }),
 });
 export type AriState = typeof AriState.Type;
@@ -167,8 +198,8 @@ export const AriBilliardsBoard = Schema.Struct({
 export type AriBilliardsBoard = typeof AriBilliardsBoard.Type;
 
 /** Text markers are forgeable and confer no permissions. */
-export function ariMessageMarker(text: string): { from: string } | null {
+export function ariMessageMarker(text: string): { from: string; messageId: string } | null {
   const marker =
     /^Relay message ([0-9a-f-]{36}) from (.+?)(?:, answering [0-9a-f-]{36})?\.(?: |$)/im.exec(text);
-  return marker?.[2] ? { from: marker[2] } : null;
+  return marker?.[1] && marker[2] ? { from: marker[2], messageId: marker[1] } : null;
 }

@@ -7101,6 +7101,7 @@
     ]
   ],
   "e45dcf348dd8213e": "To połączenie nie może zmieniać wątków.",
+  "4cf9f622f256004d": "Brak folderu roboczego",
   "4a57287a5c4bd4c6": "Przygotowywanie komputera",
   "0d6d366bbbfd7ebe": "Cofanie rozmowy",
   "5fe8a6634a3529f6": "Wysyłanie opinii",
@@ -7185,6 +7186,9 @@
   "e4bcec8832791e02": "Nie udało się otworzyć projektu",
   "2ec3448d40aa5a90": "Nie można dodać projektu",
   "5082405bb2a3d920": "To połączenie nie może dodawać projektów.",
+  "fcd156036dc2d6e9": "Nie udało się zmienić obszaru roboczego.",
+  "a4c53bf5d0a7ed47": "Zaktualizowano folder projektu",
+  "89b07083f1587c13": "Zaktualizowano obszar roboczy wątku",
   "e6aeb62f76f62ea7": "Niekompletna nazwa repozytorium",
   "981cff7e9d5799b3": "Wyszukanie repozytorium nie powiodło się",
   "24f2dbfdf9fed41a": "Klonowanie niedostępne",
@@ -7197,6 +7201,8 @@
   "ad9786acbc987855": "Utwórz prywatne repozytorium",
   "6e384a750c45e36f": ["Utwórz prywatne repozytorium na ", ["host"]],
   "8fba2e6a4e322633": ["Twoje konto ", ["host"]],
+  "e7bd97e7e42f893c": "Wybierz folder roboczy",
+  "39db243430e8a76e": "Użyj folderu",
   "afeb64b247fd2852": "Utwórz i sklonuj",
   "5af4328e261126f1": "Klonuj",
   "81afb4e119ef782b": "Utwórz i dodaj",
@@ -7207,6 +7213,7 @@
   "e830dd7964291ac8": "Zaktualizuj serwer, aby je włączyć.",
   "e42d269c5e4530d6": "Nie można uruchomić polecenia",
   "e0e454ea066773e1": "Wystąpił nieoczekiwany błąd.",
+  "58dcadb35e8e5fce": "Wybierz folder na komputerze, na którym działa wątek.",
   "cf90179b9f9ca510": "Nie udało się dodać projektu WSL",
   "8d2f1c8737f1706f": "Uruchom pasujący backend WSL, a następnie wybierz folder ponownie.",
   "8d74df14454ea6d5": "Wybierz folder w środowisku, do którego sklonowano repozytorium.",
@@ -7214,6 +7221,7 @@
   "50438f6f8c6a1bfd": "Utwórz",
   "034129c5fe38c1ab": ["Utwórz (", ["shortcut"], ")"],
   "b3c32a92bdd14224": [["action"], " (Enter)"],
+  "3d7f0127e2fee356": "Zapisywanie…",
   "3de978c3bdd21ee5": "Klonowanie",
   "a43f59dc4c63b58f": "Przełącz",
   "31b2ff2fd55d999b": "Wybierz",
@@ -8352,6 +8360,8 @@
   "feb74aaaa671c005": "Ten czas uśpienia już minął. Wybierz inny czas.",
   "9fc9c45ad6a9bd17": "Działanie na wątku niedostępne",
   "c09ae2eda0c0bdb5": "To połączenie nie może zmieniać jednego lub więcej wybranych wątków.",
+  "4e1697cb5cfb4f03": "Nie udało się oznaczyć wątku flagą",
+  "d14c43339d1999d2": "Nie udało się zmienić widoczności dla zespołu",
   "b80b9f86f2172c46": "Wszystkie projekty",
   "7f1ecb85ce32596b": "Nie udało się skopiować gałęzi",
   "373e4ba119612e4e": "Nie udało się skopiować identyfikatora wątku",
@@ -8436,6 +8446,7 @@
   "1c8202dc72ed807c": "Przypięte",
   "3b9253caa570fffe": "Aktywne",
   "abfca5724188e907": "Pracujące",
+  "6b268e06ed44479c": "Przekaźnik",
   "738ac7479292dfc6": "Uśpione",
   "663f4b255cfd45d7": "Dokończone",
   "3fa8f2db539948b2": "Wczytywanie",
@@ -9218,10 +9229,16 @@
   "62430a10261a50af": "Dokończ wątek",
   "b4ed06cfd051c3f4": "Wybudź wątek",
   "05c1a270adf3cba8": "Uśpij",
+  "f994109aa39aaf46": "Flaga",
+  "3699e3b03ba5cc1c": "Bez flagi",
+  "f62e0108cdae3725": "Ukryj przed zespołem",
+  "61184840bfab06cb": "Pokaż zespołowi",
+  "311841977af6b47a": "Przekaż…",
   "8b6b79702f5776bd": "Zmień nazwę wątku",
   "3c857a9759c68dc6": "Ponowne generowanie…",
   "a63790d180d14271": "Wygeneruj ponownie tytuł",
   "9d28d58651b90271": "Oznacz jako nieprzeczytane",
+  "37217296b2d03faf": "Przenieś do projektu…",
   "73b1134b02efda15": "Kontynuuj na innym komputerze…",
   "c3f232dde5df8094": "Pokaż wszystkie projekty",
   "67e4f470a455ad23": ["Filtruj według ", ["project"]],
@@ -9991,6 +10008,66 @@
   "984c25ffcae69300": "Dodaj backend",
   "08570ee0982df89d": "Parowanie...",
   "3bbae7c96b6cbfc3": "Otwórz aplikację",
+  "c99c18f5a812b8ef": "Biała w łuzie",
+  "b7683d7d321e95f7": "Nie trafiono żadnej bili",
+  "f6521f551c9a4b95": "Tym razem bez kary",
+  "96b7de9ef6341707": "Ósemka wbita za wcześnie",
+  "1ebc249155770e54": "Niewłaściwa łuza",
+  "f08363441cd336f3": "Biała w łuzie przy ósemce",
+  "a3ccb13211d19523": "Różdżka",
+  "ed561e1a57666a7d": "Złoty kij",
+  "b24d821709985c10": "Świetlny kij",
+  "0a962b0c8f549605": "Pierwsza trafiona bila wpada do łuzy",
+  "969ef766dfd0c30e": ["Pełny podgląd toru przez ", ["count"], " uderzenia"],
+  "58183168851bcb64": ["Przebija się przez bile (do ", ["count"], ")"],
+  "a8e53f75c8424309": "Kliknij łuzę, do której wbijesz ósemkę",
+  "dad56ad7d4013521": "Najpierw wskaż łuzę",
+  "e9df1c50e6e02b3d": "Przytrzymaj, aby ustawić siłę, i puść, aby uderzyć",
+  "ade3528ae3c9d63e": "Shift ułatwia celowanie, Esc zamyka grę",
+  "1c725e8326568a6d": ["+", ["seconds"], " s"],
+  "8add73cdf6e718bf": "Klasyczny",
+  "718cfd7e594448bc": "Miedź",
+  "5d05022b26267939": "Chrom",
+  "536c2d9077563e57": "Żar",
+  "83ed04010f4be879": "Wbij wszystkie bile",
+  "dacd611a64651935": "Zdobądź brązowy medal",
+  "390014a249c5ba51": "Zdobądź srebrny medal",
+  "274a4da386afe4be": "Zdobądź złoty medal",
+  "b92ec7e827a9afee": "Złoty medal",
+  "c924f08bc583b70c": "Srebrny medal",
+  "ae65ddbb41436396": "Brązowy medal",
+  "137d38f971902e81": ["Następny cel: złoto poniżej ", ["time"]],
+  "788ebdcfcc6c845d": ["Następny cel: srebro poniżej ", ["time"]],
+  "e9343710431d3036": ["Następny cel: brąz poniżej ", ["time"]],
+  "429d03d324864f8b": "Bilard",
+  "c5299e893eed9a5b": "Wybierz kij",
+  "2beb5480cd9d8b4c": "Kij",
+  "f96490cd4defb9d7": "Gotowe",
+  "4b4347a583a51a97": "Wymaga Twojej uwagi",
+  "e821adbeb7085e2f": "Później",
+  "7b0aa21dde485b57": "Otwórz",
+  "a65b9236dbada6c0": "Stół wyczyszczony",
+  "6b845dbfd32164dd": [
+    "Czas: ",
+    ["clock"],
+    ", kary: +",
+    ["seconds"],
+    " s, liczba uderzeń: ",
+    ["shots"]
+  ],
+  "a07cebe65a2371ad": "Nowy rekord dnia!",
+  "010bbb152c56383f": ["Odblokowano kij: ", ["name"]],
+  "c76078c9beb4c15a": "Dzisiaj na tym komputerze",
+  "07e01c607d36d476": "Zagraj ponownie",
+  "d195dfd05d4dcc4b": "Ranking zespołu",
+  "b3ab94ec5234a280": ["Twoje miejsce: ", ["rank"]],
+  "fcbd60b5363ea9e3": "Wysyłanie wyniku…",
+  "96b8cb737668caca": "Zaloguj się do Ari, aby dołączyć do rankingu zespołu.",
+  "9b879c4cfdc584eb": "Zainstaluj Ari, aby dołączyć do rankingu zespołu.",
+  "fbd39abca39beffa": "Nie udało się połączyć z rankingiem zespołu.",
+  "f5187199089db37d": "Ranking zespołu nie jest jeszcze dostępny. Zaktualizuj Ari i spróbuj ponownie później.",
+  "b2061c7e79edbe75": "Zapisano Twój wynik. Wkrótce pojawi się w rankingu.",
+  "bb3f6b983531471e": "Nazwa ukryta",
   "4ece402ab42212cd": [["seconds"], "s"],
   "8e4c1631604e90ae": [["minutes"], "m ", ["seconds"], "s"],
   "bd43ef78050fc7b2": [["hours"], "h ", ["minutes"], "m"],
@@ -10495,6 +10572,11 @@
   "790f22fda326432d": "Link działa jednorazowo i wygasa po 24 godzinach.",
   "22b64f4a5b05269d": "Tworzenie...",
   "ec5e89ce54bc1048": "Utwórz link",
+  "624cda3de4f8ae67": "Nie udało się wysłać zaproszenia.",
+  "1dbe55ee6d9f14e0": "Osoba z zespołu",
+  "b7f2616e8945198a": "Wyślij osobie z zespołu",
+  "0b70cb45bd25bf11": "Wysyłanie…",
+  "3c1b66a2c683daa3": "Wyślij",
   "e2b5f170e6809236": [["guestName"], " jest gościem"],
   "012e3236dca5e881": "Link gościa aktywny",
   "46215f972e430c49": "Gość",
@@ -10515,6 +10597,14 @@
   "1b8e5125412bfefb": "Udostępnij gościowi",
   "356ec2ce33231586": "Gość widzi wątek tak jak Ty, łącznie z wynikami poleceń i rozumowaniem agenta. Każda wiadomość od niego czeka na Ciebie.",
   "abd89e9eefedf11b": "Gotowe",
+  "bb90d2c93486c75b": [
+    "Wysłano do ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". Zaproszenie pojawi się w sekcji Zespół tej osoby."
+  ],
   "18d166056c1ab6ff": "Przestań udostępniać",
   "7a2d510eac9e4587": "Link gościa wygasł",
   "fd895c390f33d87d": "Przenieś ten wątek",
@@ -11018,6 +11108,7 @@
     ]
   ],
   "5d10a3131a8d5949": "Automatyzacja",
+  "3cf5bf678166ed34": "Twój drugi wątek",
   "5582011065039481": "Agent",
   "d506b798402041ab": "Wyślij teraz",
   "0a390286be34ef82": "Zapisywanie",
@@ -11561,6 +11652,20 @@
   ],
   "92347683e33e9f02": "Przekieruj na ten komputer, dla dowolnej aplikacji tutaj",
   "3c7763243445b28d": "Zatrzymaj serwer",
+  "98221e86b713e652": "Sprawdzanie…",
+  "82bae19370780d87": "Sprawdź ponownie",
+  "16a8dea865f34121": "Projekt docelowy",
+  "0ee67c40e79362f8": "Brak folderu roboczego",
+  "32cfc1bf9dd250a7": "Zmień folder projektu",
+  "23e7449cfd05fb45": "Wybierz folder",
+  "9f7c800f44d9f94c": "Kontynuuj bez projektu",
+  "8c9cb890056dbc1b": "Przenieś wątek do projektu",
+  "2df76011417604dd": "Ten wątek będzie kontynuowany w pustym folderze. Historia rozmowy zostanie tutaj.",
+  "9ed416604a3e6a5f": "Historia rozmowy zostanie w wątku. Pliki pozostaną w bieżącym folderze.",
+  "6837963e9a802a65": "Bieżący folder",
+  "cf13d3cec58613fb": "Brak projektu",
+  "7ac4455553fe632a": "Kontynuuj",
+  "dbdefddd97dbdbac": "Przenieś wątek",
   "2eb5dc55455e0d27": "(pusta odpowiedź)",
   "afe99176d9110617": "Forkuj z tej odpowiedzi",
   "11fc20f20336b19a": "Odpowiedz na tę odpowiedź",
@@ -12563,7 +12668,6 @@
   "0ed43d49be8a8631": "Status Relay niedostępny",
   "2972f2817ea47c52": "Łączenie…",
   "8ac7383058617d75": "Dostępne",
-  "98221e86b713e652": "Sprawdzanie…",
   "4e2581faaf504db5": "Sprawdzanie statusu Relay",
   "26f1c8878ff5e122": "Dodawanie…",
   "b7839c9072cf0aa7": "Dodaj trasę",
@@ -12674,7 +12778,6 @@
     ". T3 Code przekazuje Twoją odpowiedź do lokalnego procesu SSH i trzyma ją w pamięci, aby ponownie użyć dla tego hosta. T3 Code nie zapisuje jej na dysk."
   ],
   "1c26f62937f27d39": "Klucze SSH mogą zastąpić hasło, ale Twój serwer może nadal wymagać kodu weryfikacyjnego.",
-  "7ac4455553fe632a": "Kontynuuj",
   "542ef10ed251b050": "Polecenie składania przekroczyło czas oczekiwania.",
   "f3e4e502366e1243": "Nie udało się zmienić pozycji składania.",
   "0529864c1b04faee": "Sterowanie składaniem Android",
@@ -12790,6 +12893,8 @@
     ["host"],
     " uruchamia emulatory Android w chmurze za pomocą Expo Simulators."
   ],
+  "5a2d082e5651fa95": [["host"], " uruchamia symulatory iOS w chmurze Limrun."],
+  "d53628c7b249fe33": [["host"], " uruchamia emulatory Androida w chmurze Limrun."],
   "dce85eef4a49db6c": ["Xcode i symulator iOS są dostępne na hoście ", ["host"], "."],
   "74a3058e993f7089": "Xcode i symulator iOS są dostępne.",
   "2b8a379e9acdadd9": ["Zestaw SDK i emulator Android są dostępne na hoście ", ["host"], "."],
@@ -12800,13 +12905,11 @@
   "fe07417ad744e88c": "Dostęp agenta",
   "aef0117743a4cfda": "Włącz centrum urządzeń",
   "3e49cb6102c735e1": "Zezwól agentom na sterowanie urządzeniami",
-  "3d7f0127e2fee356": "Zapisywanie…",
   "bb13948928f4ce11": "Instalowanie…",
   "f2a8281b4b9a0ea7": "Instalowanie centrum urządzeń…",
   "6167b12a3a0fa3de": "Uruchamianie centrum urządzeń…",
   "ddca2d2d63ab2f5e": "Aktualizowanie centrum urządzeń…",
   "c56f3a08b145b57d": "Centrum urządzeń jest gotowe.",
-  "82bae19370780d87": "Sprawdź ponownie",
   "991c8c9cf2049469": "Instalowanie narzędzi agenta…",
   "d29cec697cb73237": "Uruchamianie narzędzi agenta…",
   "ac676312546f0910": "Aktualizowanie dostępu agenta…",
@@ -13940,7 +14043,13 @@
     ]
   ],
   "e91952ce5869d80c": "teraz",
-  "edf393ff951b533a": "Witamy w T3 Code",
+  "851f15eec2ea8e4e": [
+    "Witamy w ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "85e54785ad23f0a9": [
     "Konfigurowanie",
     " ",
@@ -13956,12 +14065,15 @@
   ],
   "216ab7514aea1d61": "Rozpocznij bez agenta",
   "501ce2d99da8bfd1": "Aby rozpocząć, skonfiguruj jednego agenta.",
-  "b089e0792d542bed": [
-    "T3 Code zbiera pseudonimowe dane o użytkowaniu produktu, aby ulepszać aplikację. Jak z tego zrezygnować, opisuje",
-    " ",
+  "ba2d4953896f0c8f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " zbiera pseudonimowe dane o korzystaniu z produktu, aby ulepszać aplikację. Jak zrezygnować, wyjaśnia ",
     {
       "t": "a",
-      "i": 1,
+      "i": 2,
       "c": "polityka prywatności"
     },
     "."
@@ -16693,7 +16805,7 @@
   "355a2fee28a2a337": "Paski",
   "9d870d19f23c6721": "Tylko wbudowane motywy wyświetlają grafikę, więc ten motyw pokazuje plakietkę wersji.",
   "054c67007b708d88": "Tylko wbudowane motywy wyświetlają grafikę.",
-  "ad0aa38ee9fe8b32": "Wybierz, jak identyfikowane są środowiska Dev i Nightly.",
+  "c0a679d31ada6c36": "Wybierz sposób oznaczania środowisk Dev, Nightly i Livemap.",
   "ae855c2abea26b43": "Pokazuj grafikę Dev lub Nightly w nagłówku panelu bocznego.",
   "a995ac8a302b6845": "Kolory i motywy",
   "ae718f151c87307e": "Interfejs",
@@ -16749,6 +16861,107 @@
       "v": "rt"
     }
   ],
+  "1226d3fedff2d4c5": "Wczytywanie stanu hosta Ari…",
+  "13b2a0619486b5f0": "Odczyt stanu Ari wymaga uprawnienia ari:read w tym środowisku.",
+  "6ac112d1fd762a45": "Wylogowano",
+  "39330c4437e92407": " (dane nieaktualne)",
+  "693ea2b78c273b2a": "Zainstalowano",
+  "f9f3f5a213e56730": "Nigdy",
+  "e6e352d7e05ad0f7": "Okrzyk przycisku podczas scalania pull requesta.",
+  "d2ee1c3affd5829b": "Okrzyk przy scalaniu",
+  "30744965b7824336": "Wyłączone",
+  "c7ffa91ca963536f": "Kliknij wątek prawym przyciskiem, aby oznaczyć go jako pilny, w toku lub na później. Oznaczone wątki mają ikonę na pasku bocznym.",
+  "aec889bda18d2204": "Flagi wątków",
+  "1e0a771c47e39b96": "Grupuj oznaczone wątki w sekcjach Pilne, W toku i Później na górze paska bocznego. Kolorowy pasek wyróżnia oznaczone wiersze. Po wyłączeniu pozostają zwykła kolejność i ikony flag. Wymaga włączonych flag wątków.",
+  "4a0d125bdf0be88a": "Sekcje według flag",
+  "278cf9e5bc5be394": "Umieszczaj wątki uruchomione przez przekaźnik Ari w osobnej sekcji paska bocznego. Wątki, które wymagają Twojej uwagi lub w których coś napiszesz, pojawią się wśród Twoich wątków.",
+  "2fd19df176d0ca06": "Sekcja przekaźnika",
+  "ec1b4b94095c56c3": [
+    "Pokaż Ari na pasku menu macOS, aby otrzymywać powiadomienia z przekaźnika, przenosić wątek na pierwszy plan skrótem ",
+    ["shortcut"],
+    " i zamykać aplikację."
+  ],
+  "3229d31f356bf699": "Pasek menu",
+  "8810431bd4bd59c3": "Wyświetlaj wątki innych osób w sekcji Zespół i udostępniaj własne z menu wątku. Wyłączenie tej opcji natychmiast usuwa wątki tego komputera z listy zespołu. Po ponownym włączeniu wracają oznaczone wątki.",
+  "278af1057c2fcaa2": "Wątki zespołu",
+  "432536b7467345b4": "Otwieraj pliki z biblioteki Ari w przeglądarce aplikacji obok wątku, nawet jeśli inne linki otwierają się w przeglądarce systemowej. Kliknięcie z Cmd/Ctrl nadal otwiera pliki na zewnątrz.",
+  "1d8118cda86868e9": "Otwieraj linki z biblioteki Ari w aplikacji",
+  "116b16ff12126b05": "Funkcje",
+  "dcede8b6e3278e84": [
+    "Host agenta Ari · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "23fcdea34a10dcb7": [
+    "Host serwera: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "7b0d910fda09c932": [
+    "Wersja: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · Konto: ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "a6f3ea3bc6ea439a": "Przekaźnik",
+  "1b3e1b61a6c2380a": "Usługa: ",
+  "500673e506ae5032": [
+    "Ostatni kontakt z nasłuchem: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "4e56d93fd539c851": [
+    "Sesja T3 wygasa: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "2e204cf9e7e2bbcc": [
+    "Wstrzymane na tym koncie Ari: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "3030d4a5ba942f0b": [
+    "Uruchom na ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ": ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "v": "v"
+      }
+    }
+  ],
+  "8552b201c0d2e283": [
+    "Zainstaluj Ari na ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ", korzystając z instrukcji konfiguracji Ari dla zespołu."
+  ],
+  "56a64de7353d3632": "Otwórz przekaźnik Ari",
+  "8e73b883d41d4102": "Wył.",
   "71b051cc106b540c": [
     [
       "count",
@@ -18453,7 +18666,6 @@
   "d3866ead082d14e5": "Dodaj skrót klawiszowy",
   "d4345c90894a3220": "Otwórz keybindings.json",
   "e56a8d51219efaa0": "Żaden skrót nie pasuje do Twojego wyszukiwania.",
-  "30744965b7824336": "Wyłączone",
   "67b629d0f2dcabdb": "Kiedy o to poproszę",
   "7649181bd2173f19": "Automatyczne",
   "a0027242afc82925": "Agenci nie wysyłają zespołowi T3 żadnych informacji zwrotnych.",
@@ -18935,7 +19147,6 @@
     },
     " własnymi poleceniami. Działają one na maszynie tego środowiska z Twoimi uprawnieniami i wyłącznie po zatwierdzeniu tutaj: polecenie, którego tekst się zmieni, wymaga ponownego zatwierdzenia."
   ],
-  "8e73b883d41d4102": "Wył.",
   "f6a91589456cca50": "Zatwierdzone",
   "c92657bb7f2293ff": "Wymaga zatwierdzenia",
   "f1e5c1be1ac92361": "Zatwierdź",
@@ -19851,7 +20062,6 @@
   "26fa470bd81ee396": "Te uprawnienia dotyczą bieżącego połączenia tego klienta.",
   "1782dacf498be3dc": "Konwencje repozytorium",
   "06365705636b0fb8": "Conventional Commits",
-  "f9f3f5a213e56730": "Nigdy",
   "747a2a601e144c99": "Model generowania tekstu",
   "a0eb7688cfcce321": "Model agenta zapisu kontroli wersji",
   "efc2eb36edee473b": "Dziedzicz",
@@ -21983,6 +22193,7 @@
   "5145e5f0cbd6a98b": "Ten checkout nie jest już dostępny w wybranym projekcie i środowisku.",
   "a1b1741582304d10": "Ten projekt nie ma checkoutu w tym środowisku.",
   "0ece23c84a555473": "Środowisko tego checkoutu nie jest już dostępne.",
+  "fd2131a6ecc57317": "Ari",
   "236a3358c0e50ed0": "Ogólne",
   "009cca2f3dd7fb4d": "Czat",
   "057b5e3a90013be0": "Diffy i pull requesty",
@@ -22002,6 +22213,7 @@
   "b35682794f0edef1": "Połączenia",
   "b9ffed6cd6a28aed": ["Konta i token ", ["label"]],
   "867dca6444e71536": ["Dane logowania ", ["label"]],
+  "c0eee8c157e192a1": "Host agenta Ari",
   "02c2801b9dccd002": "każde lokalne pliki niezacommitowane zmiany edytowane pliki śledzone pliki ignorowane środowisko wyniki kompilacji czyszczenie",
   "12c1de79bb31a6e0": "czyszczenie dysku uruchom teraz wyniki raport usunięte zachowane nieudane",
   "97338960aeefa5d8": "Czyszczenie worktree",
@@ -22292,7 +22504,7 @@
   "5d79960ab601b701": "Wybierz skrót",
   "2fbd421139ce3c29": "Wstecz",
   "c4828c33d09ed09c": "Do przodu",
-  "18600b36873c0a35": "Strona główna T3 Code",
+  "57838ec0319259a7": "Strona główna Ari Code",
   "b1b6544a2908aef6": "Zgłoszenia",
   "883cb1fd1467ce6f": "Użycie",
   "aba2fe3ecdb4e1ed": [
@@ -22455,6 +22667,8 @@
     ]
   ],
   "5d951bbad16901a1": "Przypięty",
+  "fb151763d0175e84": ["Flaga: ", ["flag"]],
+  "c5b1e09a632603d8": "Uruchomiono przez przekaźnik",
   "c44f94c59e5d5430": [
     [
       "count",
@@ -22557,7 +22771,6 @@
   "5d4ce58a69bafd3b": "pobieranie",
   "2aed9f73e41e16ca": ["pobieranie ", ["percent"], "%"],
   "fe1fbe68bd6d5208": "uruchamia się ponownie po serwerach",
-  "e821adbeb7085e2f": "Później",
   "d6a3ce01f1a7330f": "Ta aplikacja",
   "013b586a2034d312": "Zrestartuj, aby zaktualizować",
   "bf51e139bf7b5f36": "Nie udało się pobrać aktualizacji",
@@ -23815,24 +24028,5 @@
   "8a7fde7c3ead39fc": "Przewodnik przeglądu gotowy",
   "6d7f7e9d1c304fbf": "Przewodnik przeglądu nie powiódł się",
   "3c0251c48f1b09b1": "Otwórz przewodnik",
-  "f105ebba00bd4f07": "Nie udało się rozpocząć przewodnika przeglądu",
-  "4cf9f622f256004d": "Brak folderu roboczego",
-  "fcd156036dc2d6e9": "Nie udało się zmienić obszaru roboczego.",
-  "a4c53bf5d0a7ed47": "Zaktualizowano folder projektu",
-  "89b07083f1587c13": "Zaktualizowano obszar roboczy wątku",
-  "e7bd97e7e42f893c": "Wybierz folder roboczy",
-  "39db243430e8a76e": "Użyj folderu",
-  "58dcadb35e8e5fce": "Wybierz folder na komputerze, na którym działa wątek.",
-  "37217296b2d03faf": "Przenieś do projektu…",
-  "16a8dea865f34121": "Projekt docelowy",
-  "0ee67c40e79362f8": "Brak folderu roboczego",
-  "32cfc1bf9dd250a7": "Zmień folder projektu",
-  "23e7449cfd05fb45": "Wybierz folder",
-  "9f7c800f44d9f94c": "Kontynuuj bez projektu",
-  "8c9cb890056dbc1b": "Przenieś wątek do projektu",
-  "2df76011417604dd": "Ten wątek będzie kontynuowany w pustym folderze. Historia rozmowy zostanie tutaj.",
-  "9ed416604a3e6a5f": "Historia rozmowy zostanie w wątku. Pliki pozostaną w bieżącym folderze.",
-  "6837963e9a802a65": "Bieżący folder",
-  "cf13d3cec58613fb": "Brak projektu",
-  "dbdefddd97dbdbac": "Przenieś wątek"
+  "f105ebba00bd4f07": "Nie udało się rozpocząć przewodnika przeglądu"
 }

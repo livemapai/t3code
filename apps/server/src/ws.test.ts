@@ -3009,7 +3009,6 @@ it.effect("ACP session RPCs list a thread missing its history and repair it on i
           () => Effect.void,
           { secretReferences: true },
         ).pipe(
-          Layer.provide(layerAriTest),
           Layer.provide(services),
           Layer.provide(Layer.succeed(AriState.AriState, { subscribe: Stream.empty })),
           Layer.provide(Layer.mock(AriTeam.AriTeam)({})),
@@ -3170,6 +3169,7 @@ const makeWorkflowClient = Effect.fn("test.makeWorkflowClient")(function* (
     Layer.succeed(AriState.AriState, { subscribe: Stream.empty }),
     Layer.mock(AriTeam.AriTeam)({}),
     Layer.mock(AriInvites.AriInvites)({}),
+    Layer.mock(AriBilliards.AriBilliards)({}),
     Layer.mock(Workflows.Workflows)({
       get: (runId) =>
         runId === workflowRun.runId
@@ -3262,7 +3262,11 @@ const makeAcpRegistryClient = Effect.fn("test.makeAcpRegistryClient")(function* 
         yield* ServerBrowser.ServerBrowser,
         () => Effect.void,
         { secretReferences: true },
-      ).pipe(Layer.provide(services), Layer.merge(RpcAuthorization.layer(scopes))),
+      ).pipe(
+        Layer.provide(layerAriTest),
+        Layer.provide(services),
+        Layer.merge(RpcAuthorization.layer(scopes)),
+      ),
     ),
   );
 });

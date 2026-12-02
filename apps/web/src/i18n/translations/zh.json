@@ -5764,6 +5764,7 @@
     ]
   ],
   "e45dcf348dd8213e": "此连接无法修改会话。",
+  "4cf9f622f256004d": "找不到工作区文件夹",
   "4a57287a5c4bd4c6": "正在准备机器",
   "0d6d366bbbfd7ebe": "正在回退对话",
   "5fe8a6634a3529f6": "正在发送反馈",
@@ -5848,6 +5849,9 @@
   "e4bcec8832791e02": "打开项目失败",
   "2ec3448d40aa5a90": "无法添加项目",
   "5082405bb2a3d920": "此连接无法添加项目。",
+  "fcd156036dc2d6e9": "无法更改工作区。",
+  "a4c53bf5d0a7ed47": "已更新项目文件夹",
+  "89b07083f1587c13": "已更新对话工作区",
   "e6aeb62f76f62ea7": "仓库名称不完整",
   "981cff7e9d5799b3": "仓库查询失败",
   "24f2dbfdf9fed41a": "无法克隆",
@@ -5860,6 +5864,8 @@
   "ad9786acbc987855": "创建私有仓库",
   "6e384a750c45e36f": ["在 ", ["host"], " 上创建私有仓库"],
   "8fba2e6a4e322633": ["你的 ", ["host"], " 账户"],
+  "e7bd97e7e42f893c": "选择工作区文件夹",
+  "39db243430e8a76e": "使用此文件夹",
   "afeb64b247fd2852": "创建并克隆",
   "5af4328e261126f1": "克隆",
   "81afb4e119ef782b": "创建并添加",
@@ -5870,6 +5876,7 @@
   "e830dd7964291ac8": "更新服务器即可启用。",
   "e42d269c5e4530d6": "无法运行命令",
   "e0e454ea066773e1": "发生了意外错误。",
+  "58dcadb35e8e5fce": "请选择此对话所在机器上的文件夹。",
   "cf90179b9f9ca510": "无法添加 WSL 项目",
   "8d2f1c8737f1706f": "请先启动对应的 WSL 后端，然后重新选择文件夹。",
   "8d74df14454ea6d5": "在克隆仓库的环境中选择文件夹。",
@@ -5877,6 +5884,7 @@
   "50438f6f8c6a1bfd": "创建",
   "034129c5fe38c1ab": ["创建 (", ["shortcut"], ")"],
   "b3c32a92bdd14224": [["action"], " (Enter)"],
+  "3d7f0127e2fee356": "正在保存…",
   "3de978c3bdd21ee5": "正在克隆",
   "a43f59dc4c63b58f": "开关",
   "31b2ff2fd55d999b": "选择",
@@ -6949,6 +6957,8 @@
   "feb74aaaa671c005": "该暂缓时间已过，请选择其他时间。",
   "9fc9c45ad6a9bd17": "无法执行会话操作",
   "c09ae2eda0c0bdb5": "此连接无法修改选中的部分会话。",
+  "4e1697cb5cfb4f03": "Failed to flag thread",
+  "d14c43339d1999d2": "Failed to change what the team sees",
   "b80b9f86f2172c46": "所有项目",
   "7f1ecb85ce32596b": "复制分支名失败",
   "373e4ba119612e4e": "复制会话 ID 失败",
@@ -7024,6 +7034,7 @@
   "1c8202dc72ed807c": "已置顶",
   "3b9253caa570fffe": "活跃",
   "abfca5724188e907": "运行中",
+  "6b268e06ed44479c": "Relay",
   "738ac7479292dfc6": "已暂缓",
   "663f4b255cfd45d7": "已收尾",
   "3fa8f2db539948b2": "加载中",
@@ -7592,10 +7603,16 @@
   "62430a10261a50af": "收尾会话",
   "b4ed06cfd051c3f4": "唤醒会话",
   "05c1a270adf3cba8": "暂缓",
+  "f994109aa39aaf46": "Flag",
+  "3699e3b03ba5cc1c": "No flag",
+  "f62e0108cdae3725": "Hide from team",
+  "61184840bfab06cb": "Show to team",
+  "311841977af6b47a": "Hand over…",
   "8b6b79702f5776bd": "重命名会话",
   "3c857a9759c68dc6": "正在重新生成…",
   "a63790d180d14271": "重新生成标题",
   "9d28d58651b90271": "标为未读",
+  "37217296b2d03faf": "移至项目…",
   "73b1134b02efda15": "在另一台机器上继续…",
   "c3f232dde5df8094": "显示所有项目",
   "67e4f470a455ad23": ["按 ", ["project"], " 筛选"],
@@ -8265,6 +8282,59 @@
   "984c25ffcae69300": "添加后端",
   "08570ee0982df89d": "正在配对…",
   "3bbae7c96b6cbfc3": "打开应用",
+  "c99c18f5a812b8ef": "母球落袋",
+  "b7683d7d321e95f7": "没有击中球",
+  "f6521f551c9a4b95": "这次免罚",
+  "96b7de9ef6341707": "8 号球太早",
+  "1ebc249155770e54": "袋口不对",
+  "f08363441cd336f3": "母球和 8 号球一起落袋",
+  "a3ccb13211d19523": "魔杖",
+  "ed561e1a57666a7d": "金色球杆",
+  "b24d821709985c10": "光之球杆",
+  "0a962b0c8f549605": "击中的第一个球会落袋",
+  "969ef766dfd0c30e": [["count"], " 杆内看到完整路线"],
+  "58183168851bcb64": ["穿过 ", ["count"], " 个球"],
+  "a8e53f75c8424309": "点击袋口指定 8 号球",
+  "dad56ad7d4013521": "先指定袋口",
+  "e9df1c50e6e02b3d": "按住蓄力，松开击球",
+  "ade3528ae3c9d63e": "Shift 精细瞄准，Esc 关闭",
+  "1c725e8326568a6d": ["+", ["seconds"], " 秒"],
+  "8add73cdf6e718bf": "经典",
+  "718cfd7e594448bc": "紫铜",
+  "5d05022b26267939": "铬银",
+  "536c2d9077563e57": "余烬",
+  "83ed04010f4be879": "清台一次",
+  "dacd611a64651935": "获得铜牌",
+  "390014a249c5ba51": "获得银牌",
+  "274a4da386afe4be": "获得金牌",
+  "b92ec7e827a9afee": "金牌",
+  "c924f08bc583b70c": "银牌",
+  "ae65ddbb41436396": "铜牌",
+  "137d38f971902e81": ["下一个目标：", ["time"], " 内拿金牌"],
+  "788ebdcfcc6c845d": ["下一个目标：", ["time"], " 内拿银牌"],
+  "e9343710431d3036": ["下一个目标：", ["time"], " 内拿铜牌"],
+  "429d03d324864f8b": "台球",
+  "c5299e893eed9a5b": "选择球杆",
+  "2beb5480cd9d8b4c": "球杆",
+  "f96490cd4defb9d7": "已完成",
+  "4b4347a583a51a97": "需要你",
+  "e821adbeb7085e2f": "稍后",
+  "7b0aa21dde485b57": "打开",
+  "a65b9236dbada6c0": "清台",
+  "6b845dbfd32164dd": ["用时 ", ["clock"], "，罚时 +", ["seconds"], " 秒，", ["shots"], " 杆"],
+  "a07cebe65a2371ad": "今日新纪录！",
+  "010bbb152c56383f": ["解锁新球杆：", ["name"]],
+  "c76078c9beb4c15a": "今天在这台电脑上",
+  "07e01c607d36d476": "再玩一次",
+  "d195dfd05d4dcc4b": "团队排行榜",
+  "b3ab94ec5234a280": ["你：第 ", ["rank"], " 名"],
+  "fcbd60b5363ea9e3": "正在提交你的成绩…",
+  "96b8cb737668caca": "登录 Ari 即可加入团队排行榜。",
+  "9b879c4cfdc584eb": "安装 Ari 即可加入团队排行榜。",
+  "fbd39abca39beffa": "无法连接团队排行榜。",
+  "f5187199089db37d": "团队排行榜尚未开放。请更新 Ari，稍后再试。",
+  "b2061c7e79edbe75": "你的成绩已提交，排行榜很快就会显示。",
+  "bb3f6b983531471e": "未公开姓名",
   "4ece402ab42212cd": [["seconds"], " 秒"],
   "8e4c1631604e90ae": [["minutes"], " 分 ", ["seconds"], " 秒"],
   "bd43ef78050fc7b2": [["hours"], " 小时 ", ["minutes"], " 分钟"],
@@ -8726,6 +8796,11 @@
   "790f22fda326432d": "链接只能使用一次，24 小时后过期。",
   "22b64f4a5b05269d": "正在创建…",
   "ec5e89ce54bc1048": "创建链接",
+  "624cda3de4f8ae67": "Could not send the invite.",
+  "1dbe55ee6d9f14e0": "Teammate",
+  "b7f2616e8945198a": "Send to a teammate",
+  "0b70cb45bd25bf11": "Sending...",
+  "3c1b66a2c683daa3": "Send",
   "e2b5f170e6809236": [["guestName"], " 是访客"],
   "012e3236dca5e881": "访客链接有效",
   "46215f972e430c49": "访客",
@@ -8743,6 +8818,14 @@
   "1b8e5125412bfefb": "与访客共享",
   "356ec2ce33231586": "访客看到的会话与你相同，包括命令输出和智能体的推理过程。访客发送的每条消息都需要你处理。",
   "abd89e9eefedf11b": "完成",
+  "bb90d2c93486c75b": [
+    "Sent to ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". It shows in their Team section."
+  ],
   "18d166056c1ab6ff": "停止分享",
   "7a2d510eac9e4587": "访客链接已过期",
   "fd895c390f33d87d": "移动此会话",
@@ -9222,6 +9305,7 @@
     ]
   ],
   "5d10a3131a8d5949": "自动化",
+  "3cf5bf678166ed34": "Your other thread",
   "5582011065039481": "智能体",
   "d506b798402041ab": "立即发送",
   "0a390286be34ef82": "正在保存",
@@ -9738,6 +9822,20 @@
   ],
   "92347683e33e9f02": "转发到本机，供这里的任何应用使用",
   "3c7763243445b28d": "停止服务器",
+  "98221e86b713e652": "正在检查…",
+  "82bae19370780d87": "重新检查",
+  "16a8dea865f34121": "目标项目",
+  "0ee67c40e79362f8": "找不到工作区文件夹",
+  "32cfc1bf9dd250a7": "更改项目文件夹",
+  "23e7449cfd05fb45": "选择文件夹",
+  "9f7c800f44d9f94c": "不使用项目继续",
+  "8c9cb890056dbc1b": "将对话移至项目",
+  "2df76011417604dd": "此对话将在空文件夹中继续，对话记录会保留在这里。",
+  "9ed416604a3e6a5f": "对话记录会随对话保留，文件仍留在原文件夹中。",
+  "6837963e9a802a65": "当前文件夹",
+  "cf13d3cec58613fb": "无项目",
+  "7ac4455553fe632a": "继续",
+  "dbdefddd97dbdbac": "移动会话",
   "2eb5dc55455e0d27": "（空响应）",
   "afe99176d9110617": "从这条回复分叉",
   "11fc20f20336b19a": "回复这条回答",
@@ -10623,7 +10721,6 @@
   "0ed43d49be8a8631": "中继状态不可用",
   "2972f2817ea47c52": "正在连接…",
   "8ac7383058617d75": "可用",
-  "98221e86b713e652": "正在检查…",
   "4e2581faaf504db5": "正在检查中继状态",
   "26f1c8878ff5e122": "正在添加…",
   "b7839c9072cf0aa7": "添加线路",
@@ -10734,7 +10831,6 @@
     " 要求的密码或验证码。T3 Code 会将你的回应传给本地 SSH 进程，并保存在内存中供此主机复用。T3 Code 不会将其写入磁盘。"
   ],
   "1c26f62937f27d39": "SSH 密钥可以替代密码，但你的服务器仍可能要求输入验证码。",
-  "7ac4455553fe632a": "继续",
   "542ef10ed251b050": "折叠命令超时。",
   "f3e4e502366e1243": "无法更改折叠形态。",
   "0529864c1b04faee": "Android 折叠控制",
@@ -10835,6 +10931,8 @@
   "18d65196ac0dc972": "已安装 Android SDK，但未找到 Android 设备。请连接已开启 USB 调试的手机，或在 Android Studio → Device Manager 中创建虚拟设备。",
   "728bf6edd6312270": [["host"], " 使用 Expo Simulators 在云端启动 iOS 模拟器。"],
   "3ed7fdcf0e3fb353": [["host"], " 使用 Expo Simulators 在云端启动 Android 模拟器。"],
+  "5a2d082e5651fa95": [["host"], " starts iOS Simulators in the cloud with Limrun."],
+  "d53628c7b249fe33": [["host"], " starts Android emulators in the cloud with Limrun."],
   "dce85eef4a49db6c": [["host"], " 上可以使用 Xcode 和 iOS 模拟器。"],
   "74a3058e993f7089": "可以使用 Xcode 和 iOS 模拟器。",
   "2b8a379e9acdadd9": [["host"], " 上可以使用 Android SDK 和模拟器。"],
@@ -10845,13 +10943,11 @@
   "fe07417ad744e88c": "智能体访问权限",
   "aef0117743a4cfda": "启用设备中心",
   "3e49cb6102c735e1": "允许智能体控制设备",
-  "3d7f0127e2fee356": "正在保存…",
   "bb13948928f4ce11": "正在安装…",
   "f2a8281b4b9a0ea7": "正在安装设备中心…",
   "6167b12a3a0fa3de": "正在启动设备中心…",
   "ddca2d2d63ab2f5e": "正在更新设备中心…",
   "c56f3a08b145b57d": "设备中心已就绪。",
-  "82bae19370780d87": "重新检查",
   "991c8c9cf2049469": "正在安装智能体工具…",
   "d29cec697cb73237": "正在启动智能体工具…",
   "ac676312546f0910": "正在更新智能体访问权限…",
@@ -11872,7 +11968,13 @@
     ]
   ],
   "e91952ce5869d80c": "刚刚",
-  "edf393ff951b533a": "欢迎使用 T3 Code",
+  "851f15eec2ea8e4e": [
+    "Welcome to ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "85e54785ad23f0a9": [
     "正在设置",
     " ",
@@ -11888,15 +11990,19 @@
   ],
   "216ab7514aea1d61": "不使用智能体直接开始",
   "501ce2d99da8bfd1": "设置一个智能体即可开始。",
-  "b089e0792d542bed": [
-    "T3 Code 会收集假名化产品使用数据以改进应用。如需退出，请参阅",
+  "ba2d4953896f0c8f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " collects pseudonymous product usage data to improve the app. To opt out, see the",
     " ",
     {
       "t": "a",
-      "i": 1,
-      "c": "隐私政策"
+      "i": 2,
+      "c": "privacy policy"
     },
-    "。"
+    "."
   ],
   "b33f35083757b42c": [
     "请参阅",
@@ -14270,7 +14376,7 @@
   "355a2fee28a2a337": "条形",
   "9d870d19f23c6721": "仅内置主题支持背景图，因此当前主题显示版本标签。",
   "054c67007b708d88": "仅内置主题支持背景图。",
-  "ad0aa38ee9fe8b32": "选择开发版与 Nightly 环境的标识方式。",
+  "c0a679d31ada6c36": "Choose how Dev, Nightly, and Livemap environments are identified.",
   "ae855c2abea26b43": "在侧边栏顶部显示开发版或 Nightly 背景图。",
   "a995ac8a302b6845": "颜色与主题",
   "ae718f151c87307e": "界面",
@@ -14326,6 +14432,109 @@
       "v": "rt"
     }
   ],
+  "1226d3fedff2d4c5": "Loading Ari host state…",
+  "13b2a0619486b5f0": "Ari state requires ari:read access to this environment.",
+  "6ac112d1fd762a45": "Signed out",
+  "39330c4437e92407": " (stale)",
+  "693ea2b78c273b2a": "Installed",
+  "f9f3f5a213e56730": "从不",
+  "e6e352d7e05ad0f7": "What the merge button shouts when you merge a pull request.",
+  "d2ee1c3affd5829b": "Merge shout",
+  "30744965b7824336": "关闭",
+  "c7ffa91ca963536f": "Right-click a thread and flag it as urgent, later, or working. Flagged threads show an icon in the sidebar.",
+  "aec889bda18d2204": "Thread flags",
+  "1e0a771c47e39b96": "将已标记的线程分组到侧边栏顶部的“紧急”“进行中”和“稍后”标题下，并在已标记的行上显示颜色条。关闭后保持常规顺序，仅显示标记图标。需要开启线程标记。",
+  "4a0d125bdf0be88a": "标记分组",
+  "278cf9e5bc5be394": "Keep threads that Ari relay started in a Relay section of the sidebar, apart from your own. One that needs you, or that you write in, shows with your threads.",
+  "2fd19df176d0ca06": "Relay section",
+  "ec1b4b94095c56c3": [
+    "在 macOS 菜单栏中显示 Ari：relay 通知、将线程调到前台的快捷键（",
+    ["shortcut"],
+    "）以及退出。"
+  ],
+  "3229d31f356bf699": "菜单栏",
+  "8810431bd4bd59c3": "Show teammates' threads in a Team section, and show yours from a thread's menu. Off takes this machine's threads off the team's list at once; turning it back on lists the ones you marked.",
+  "278af1057c2fcaa2": "Team threads",
+  "432536b7467345b4": "Open Ari Library files in the in-app browser beside the thread, even when links open in the system browser. Cmd/Ctrl-click still opens them externally.",
+  "1d8118cda86868e9": "Open Ari Library links in the app",
+  "116b16ff12126b05": "Features",
+  "dcede8b6e3278e84": [
+    "Ari agent host · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "23fcdea34a10dcb7": [
+    "Server host: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "7b0d910fda09c932": [
+    "Version: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · Account:",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "a6f3ea3bc6ea439a": "Relay",
+  "1b3e1b61a6c2380a": "Service: ",
+  "500673e506ae5032": [
+    "Listener last seen: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "4e56d93fd539c851": [
+    "T3 sign-in expires: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "2e204cf9e7e2bbcc": [
+    "Held across this Ari account: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "3030d4a5ba942f0b": [
+    "Run on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ":",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "v": "v"
+      }
+    }
+  ],
+  "8552b201c0d2e283": [
+    "Install Ari on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " using your team’s Ari setup instructions."
+  ],
+  "56a64de7353d3632": "Open Ari relay",
+  "8e73b883d41d4102": "关闭",
   "71b051cc106b540c": [
     [
       "count",
@@ -15879,7 +16088,6 @@
   "d3866ead082d14e5": "添加快捷键",
   "d4345c90894a3220": "打开 keybindings.json",
   "e56a8d51219efaa0": "没有匹配的快捷键。",
-  "30744965b7824336": "关闭",
   "67b629d0f2dcabdb": "当我要求时",
   "7649181bd2173f19": "自动",
   "a0027242afc82925": "智能体不会向 T3 团队发送反馈。",
@@ -16335,7 +16543,6 @@
     },
     " 使用自己的命令来准备工作树线程。这些命令在此环境的机器上以你的权限运行，并且只按此处批准的内容运行：内容发生更改的命令需要重新批准。"
   ],
-  "8e73b883d41d4102": "关闭",
   "f6a91589456cca50": "已批准",
   "c92657bb7f2293ff": "待批准",
   "f1e5c1be1ac92361": "批准",
@@ -17193,7 +17400,6 @@
   "26fa470bd81ee396": "这些权限适用于此客户端的当前连接。",
   "1782dacf498be3dc": "仓库规范",
   "06365705636b0fb8": "约定式提交",
-  "f9f3f5a213e56730": "从不",
   "747a2a601e144c99": "文本生成模型",
   "a0eb7688cfcce321": "版本控制文案模型",
   "efc2eb36edee473b": "继承",
@@ -19184,6 +19390,7 @@
   "5145e5f0cbd6a98b": "此工作副本在所选项目和环境中已不可用。",
   "a1b1741582304d10": "此项目在此环境中没有工作副本。",
   "0ece23c84a555473": "此工作副本的环境已不可用。",
+  "fd2131a6ecc57317": "Ari",
   "236a3358c0e50ed0": "通用",
   "009cca2f3dd7fb4d": "聊天",
   "057b5e3a90013be0": "差异与 PR",
@@ -19203,6 +19410,7 @@
   "b35682794f0edef1": "连接",
   "b9ffed6cd6a28aed": [["label"], " 账户和 token"],
   "867dca6444e71536": [["label"], " 凭据"],
+  "c0eee8c157e192a1": "Ari agent host",
   "02c2801b9dccd002": "任何 本地 文件 未提交 更改 已编辑 已跟踪 文件 忽略 env 构建 输出 清理",
   "12c1de79bb31a6e0": "存储 清理 立即运行 结果 报告 已移除 已保留 失败",
   "97338960aeefa5d8": "工作树清理",
@@ -19452,7 +19660,7 @@
   "5d79960ab601b701": "选择快捷键",
   "2fbd421139ce3c29": "后退",
   "c4828c33d09ed09c": "前进",
-  "18600b36873c0a35": "T3 Code 首页",
+  "57838ec0319259a7": "Ari Code home",
   "b1b6544a2908aef6": "issue",
   "883cb1fd1467ce6f": "用量",
   "aba2fe3ecdb4e1ed": [
@@ -19551,6 +19759,8 @@
     ]
   ],
   "5d951bbad16901a1": "已置顶",
+  "fb151763d0175e84": ["Flagged ", ["flag"]],
+  "c5b1e09a632603d8": "Started by relay",
   "c44f94c59e5d5430": [
     [
       "count",
@@ -19641,7 +19851,6 @@
   "5d4ce58a69bafd3b": "正在下载",
   "2aed9f73e41e16ca": ["正在下载 ", ["percent"], "%"],
   "fe1fbe68bd6d5208": "在所有服务器之后重启",
-  "e821adbeb7085e2f": "稍后",
   "d6a3ce01f1a7330f": "此应用",
   "013b586a2034d312": "重启以更新",
   "bf51e139bf7b5f36": "无法下载更新",
@@ -20725,233 +20934,5 @@
   "8a7fde7c3ead39fc": "审查导览已就绪",
   "6d7f7e9d1c304fbf": "审查导览生成失败",
   "3c0251c48f1b09b1": "打开导览",
-  "f105ebba00bd4f07": "无法开始生成审查导览",
-  "4cf9f622f256004d": "找不到工作区文件夹",
-  "fcd156036dc2d6e9": "无法更改工作区。",
-  "a4c53bf5d0a7ed47": "已更新项目文件夹",
-  "89b07083f1587c13": "已更新对话工作区",
-  "e7bd97e7e42f893c": "选择工作区文件夹",
-  "39db243430e8a76e": "使用此文件夹",
-  "58dcadb35e8e5fce": "请选择此对话所在机器上的文件夹。",
-  "37217296b2d03faf": "移至项目…",
-  "16a8dea865f34121": "目标项目",
-  "0ee67c40e79362f8": "找不到工作区文件夹",
-  "32cfc1bf9dd250a7": "更改项目文件夹",
-  "23e7449cfd05fb45": "选择文件夹",
-  "9f7c800f44d9f94c": "不使用项目继续",
-  "8c9cb890056dbc1b": "将对话移至项目",
-  "2df76011417604dd": "此对话将在空文件夹中继续，对话记录会保留在这里。",
-  "9ed416604a3e6a5f": "对话记录会随对话保留，文件仍留在原文件夹中。",
-  "6837963e9a802a65": "当前文件夹",
-  "cf13d3cec58613fb": "无项目",
-  "dbdefddd97dbdbac": "移动会话",
-  "2f9f31830b1c82a9": "Failed to flag thread",
-  "2c97066a674b174a": "Failed to change what the team sees",
-  "f7f8f978ca8711fa": "Relay",
-  "0eabd0ddd05841cd": "Flag",
-  "2fbacee4b4c7b412": "No flag",
-  "9e985faf85b0b53a": "Hide from team",
-  "ef69a1556af371d1": "Show to team",
-  "edace71dbb90f766": "Hand over…",
-  "c2949ca7ab07876c": "团队排行榜",
-  "f4ea34838d86f393": "你：第 {rank} 名",
-  "59fe274ff31b22a0": "正在提交你的成绩…",
-  "d1b5acacb6d4fcb6": "登录 Ari 即可加入团队排行榜。",
-  "7e5bd3a56e32e05b": "安装 Ari 即可加入团队排行榜。",
-  "d4b830f60aab9e3c": "无法连接团队排行榜。",
-  "ba149067b491b605": "团队排行榜尚未开放。请更新 Ari，稍后再试。",
-  "936c2f0d37ec6391": "你的成绩已提交，排行榜很快就会显示。",
-  "8b4cee70d5177f90": "未公开姓名",
-  "0bc152a492a12716": "母球落袋",
-  "aa2534f03870a3f9": "没有击中球",
-  "e13bcb690bb9c28f": "这次免罚",
-  "3d83bccbd9e6b227": "8 号球太早",
-  "163440207bcb77bb": "袋口不对",
-  "24517a21c5ca36f7": "母球和 8 号球一起落袋",
-  "e353b6587c16a231": "魔杖",
-  "c174eedba0edabdc": "金色球杆",
-  "e3114242f399e91b": "光之球杆",
-  "59a3f31ee049d0f5": "击中的第一个球会落袋",
-  "b6ab17c9f0d8fece": "{count} 杆内看到完整路线",
-  "597ea9e53fc7cb87": "穿过 {count} 个球",
-  "3b3a060f716e1b53": "点击袋口指定 8 号球",
-  "c655975d03078dd5": "先指定袋口",
-  "3dfd844f131e4d0a": "按住蓄力，松开击球",
-  "11b40436e8016644": "Shift 精细瞄准，Esc 关闭",
-  "c8bf7e23d2bc15ae": "已完成",
-  "d25661576338fcf0": "需要你",
-  "209d36a8ffe3791c": "经典",
-  "88b909e76e754bef": "紫铜",
-  "9ca687520bab7394": "铬银",
-  "00f65fd8e47554b2": "余烬",
-  "637a3c803f6578d7": "清台一次",
-  "af4bf1e680b765c6": "获得铜牌",
-  "52074a21b1859001": "获得银牌",
-  "ef059864c4430c66": "获得金牌",
-  "ec925d6946a88b5b": "选择球杆",
-  "152ec44c76dca1ec": "球杆",
-  "4fa58c8eb16781d2": "解锁新球杆：{name}",
-  "743592404305841f": "金牌",
-  "aa1a6773ceaf9223": "银牌",
-  "b2c0da632a0a1b98": "铜牌",
-  "a8bf31becdf2dc58": "下一个目标：{time} 内拿金牌",
-  "853a57697469a28d": "下一个目标：{time} 内拿银牌",
-  "344ff8f2b12b3d70": "下一个目标：{time} 内拿铜牌",
-  "67f492a1bb0c8673": "今日新纪录！",
-  "60f19313f8c6f1a2": "今天在这台电脑上",
-  "36d880c1abd2d448": "+{seconds} 秒",
-  "412cfbefb305eb90": "台球",
-  "b2be70822d55f16a": "打开",
-  "52499724d03777c6": "清台",
-  "9fab80fe09b3dacf": "用时 {clock}，罚时 +{seconds} 秒，{shots} 杆",
-  "03b3f43d7b61d793": "再玩一次",
-  "b94ba10ce3327686": "Could not send the invite.",
-  "ff8fb305723ea32a": "Teammate",
-  "d77f8f798781a575": "Send to a teammate",
-  "162e521d81dd8a12": "Sending...",
-  "bb081b4501ebd5a7": "Send",
-  "ee21ccf63a68b6da": [
-    "Sent to ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ". It shows in their Team section."
-  ],
-  "450f1d251179b352": "Your other thread",
-  "3cc65cf165af9258": "{host} starts iOS Simulators in the cloud with Limrun.",
-  "db9e6e938fcd48f7": "{host} starts Android emulators in the cloud with Limrun.",
-  "ee8d164144fc4b9d": [
-    "Welcome to ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "7da791b649c8a9e2": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " collects anonymous usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "6e1d800ec81fed03": "Choose how Dev, Nightly, and Livemap environments are identified.",
-  "8611403209556d02": "Loading Ari host state…",
-  "cfdb60a560152760": "Ari state requires ari:read access to this environment.",
-  "64d107dd49dd4287": "Signed out",
-  "93014a9ed846193e": " (stale)",
-  "7342bfc328008926": "Running",
-  "f84879ada73428c9": "Installed",
-  "0e2b5ee5d73bcb82": "What the merge button shouts when you merge a pull request.",
-  "9140768ac77bc6cb": "Merge shout",
-  "bb8656ad34e5d279": "Right-click a thread and flag it as urgent, later, or working. Flagged threads show an icon in the sidebar.",
-  "73a23ba0de7b30b5": "Thread flags",
-  "e563a8e3cd4d3198": "Keep threads that Ari relay started in a Relay section of the sidebar, apart from your own. One that needs you, or that you write in, shows with your threads.",
-  "bbb28d48418e5dd7": "Relay section",
-  "81d22242a186e16e": "Show teammates' threads in a Team section, and show yours from a thread's menu. Off takes this machine's threads off the team's list at once; turning it back on lists the ones you marked.",
-  "f0a4bcc0a5b28e88": "Team threads",
-  "31859581b0eb15e6": "Open Ari Library files in the in-app browser beside the thread, even when links open in the system browser. Cmd/Ctrl-click still opens them externally.",
-  "ba793556bc0bd2a9": "Open Ari Library links in the app",
-  "fa02a22577dbe632": "Features",
-  "91f8f57f4b96a2c4": [
-    "Ari agent host · ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "6a4c5e6388da6284": [
-    "Server host: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "1c9265ba953c351a": [
-    "Version: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " · Account:",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    }
-  ],
-  "a6f3ea3bc6ea439a": "Relay",
-  "1b3e1b61a6c2380a": "Service: ",
-  "f7b36ba3a78feafc": [
-    "Listener last seen: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "3fcf5a758d7666d1": [
-    "T3 sign-in expires: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "7288865f1fc6434e": [
-    "Held across this Ari account: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "f5e42da999149093": [
-    "Run on ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ":",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "k": "_gt_value_3",
-        "v": "v"
-      }
-    }
-  ],
-  "33006275548e85a7": [
-    "Install Ari on ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " using your team’s Ari setup instructions."
-  ],
-  "56a64de7353d3632": "Open Ari relay",
-  "6ef9cf6b9a45d8f9": "Ari",
-  "2ed874822db4cc49": "Ari agent host",
-  "f5ed6793ad6d5c13": "Ari Code home",
-  "b3e1323220fa6a6b": "Flagged {flag}",
-  "612cbb12a2f3511e": "Started by relay"
+  "f105ebba00bd4f07": "无法开始生成审查导览"
 }

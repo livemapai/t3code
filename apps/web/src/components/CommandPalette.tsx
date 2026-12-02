@@ -91,6 +91,7 @@ import {
 import { openThreadFind } from "./chat/threadFindStore";
 import { dispatchPreviewAction } from "./preview/previewActionBus";
 import { previewBridge } from "./preview/previewBridge";
+import { registerAriThreadSearchAction } from "./ariMenuBarActions";
 import {
   useDeferredValue,
   useEffect,
@@ -340,6 +341,8 @@ const NEW_THREAD_NO_PROJECT_VALUE = "new-thread-in:no-project";
 
 export function CommandPalette({ children }: { children: ReactNode }) {
   useCommandPaletteMount();
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Registers the menu bar's thread search while the palette is mounted, after the mount above, so a search that opened the window shows once the palette can.
+  useEffect(registerAriThreadSearchAction, []);
   const state = useCommandPaletteStore();
   const setOpen = (open: boolean) => dispatchCommandPalette({ _tag: "SetOpen", open });
   const openChildSearch = (mode: "files" | "content", context: CommandPaletteReturnContext) =>

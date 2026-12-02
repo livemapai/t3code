@@ -6430,6 +6430,7 @@
     ]
   ],
   "e45dcf348dd8213e": "Cette connexion ne peut pas modifier les fils.",
+  "4cf9f622f256004d": "Dossier de travail introuvable",
   "4a57287a5c4bd4c6": "Préparation de la machine",
   "0d6d366bbbfd7ebe": "Retour en arrière dans la conversation",
   "5fe8a6634a3529f6": "Envoi des commentaires",
@@ -6514,6 +6515,9 @@
   "e4bcec8832791e02": "Échec de l’ouverture du projet",
   "2ec3448d40aa5a90": "Impossible d’ajouter le projet",
   "5082405bb2a3d920": "Cette connexion ne peut pas ajouter de projets.",
+  "fcd156036dc2d6e9": "Impossible de changer l’espace de travail.",
+  "a4c53bf5d0a7ed47": "Dossier du projet mis à jour",
+  "89b07083f1587c13": "Espace de travail de la conversation mis à jour",
   "e6aeb62f76f62ea7": "Nom du dépôt incomplet",
   "981cff7e9d5799b3": "Échec de la recherche du dépôt",
   "24f2dbfdf9fed41a": "Clonage indisponible",
@@ -6526,6 +6530,8 @@
   "ad9786acbc987855": "Créer un dépôt privé",
   "6e384a750c45e36f": ["Créer un dépôt privé sur ", ["host"]],
   "8fba2e6a4e322633": ["Votre compte ", ["host"]],
+  "e7bd97e7e42f893c": "Choisir un dossier de travail",
+  "39db243430e8a76e": "Utiliser ce dossier",
   "afeb64b247fd2852": "Créer et cloner",
   "5af4328e261126f1": "Cloner",
   "81afb4e119ef782b": "Créer et ajouter",
@@ -6536,6 +6542,7 @@
   "e830dd7964291ac8": "Mettez à jour le serveur pour l’activer.",
   "e42d269c5e4530d6": "Impossible d’exécuter la commande",
   "e0e454ea066773e1": "Une erreur inattendue s’est produite.",
+  "58dcadb35e8e5fce": "Choisissez un dossier sur la machine de la conversation.",
   "cf90179b9f9ca510": "Impossible d’ajouter le projet WSL",
   "8d2f1c8737f1706f": "Démarrez le backend WSL correspondant, puis choisissez à nouveau le dossier.",
   "8d74df14454ea6d5": "Choisissez un dossier dans l’environnement où le dépôt est cloné.",
@@ -6543,6 +6550,7 @@
   "50438f6f8c6a1bfd": "Créer",
   "034129c5fe38c1ab": ["Créer (", ["shortcut"], ")"],
   "b3c32a92bdd14224": [["action"], " (Enter)"],
+  "3d7f0127e2fee356": "Enregistrement…",
   "3de978c3bdd21ee5": "Clonage",
   "a43f59dc4c63b58f": "Basculer",
   "31b2ff2fd55d999b": "Sélectionner",
@@ -7649,6 +7657,8 @@
   "feb74aaaa671c005": "Cette heure de report est passée. Choisissez-en une autre.",
   "9fc9c45ad6a9bd17": "Action sur le fil indisponible",
   "c09ae2eda0c0bdb5": "Cette connexion ne peut pas modifier un ou plusieurs des fils sélectionnés.",
+  "4e1697cb5cfb4f03": "Failed to flag thread",
+  "d14c43339d1999d2": "Failed to change what the team sees",
   "b80b9f86f2172c46": "Tous les projets",
   "7f1ecb85ce32596b": "Échec de la copie de la branche",
   "373e4ba119612e4e": "Échec de la copie de l’ID du fil",
@@ -7727,6 +7737,7 @@
   "1c8202dc72ed807c": "Épinglés",
   "3b9253caa570fffe": "Actifs",
   "abfca5724188e907": "En cours",
+  "6b268e06ed44479c": "Relay",
   "738ac7479292dfc6": "Reportés",
   "663f4b255cfd45d7": "Clos",
   "3fa8f2db539948b2": "Chargement",
@@ -8380,10 +8391,16 @@
   "62430a10261a50af": "Clore le fil",
   "b4ed06cfd051c3f4": "Réveiller le fil",
   "05c1a270adf3cba8": "Reporter",
+  "f994109aa39aaf46": "Flag",
+  "3699e3b03ba5cc1c": "No flag",
+  "f62e0108cdae3725": "Hide from team",
+  "61184840bfab06cb": "Show to team",
+  "311841977af6b47a": "Hand over…",
   "8b6b79702f5776bd": "Renommer le fil",
   "3c857a9759c68dc6": "Régénération…",
   "a63790d180d14271": "Régénérer le titre",
   "9d28d58651b90271": "Marquer comme non lu",
+  "37217296b2d03faf": "Déplacer vers un projet…",
   "73b1134b02efda15": "Continuer sur une autre machine…",
   "c3f232dde5df8094": "Afficher tous les projets",
   "67e4f470a455ad23": ["Filtrer par ", ["project"]],
@@ -9114,6 +9131,66 @@
   "984c25ffcae69300": "Ajouter le backend",
   "08570ee0982df89d": "Appairage...",
   "3bbae7c96b6cbfc3": "Ouvrir l’app",
+  "c99c18f5a812b8ef": "Blanche empochée",
+  "b7683d7d321e95f7": "Aucune bille touchée",
+  "f6521f551c9a4b95": "Gratuit cette fois",
+  "96b7de9ef6341707": "8 trop tôt",
+  "1ebc249155770e54": "Mauvaise poche",
+  "f08363441cd336f3": "Blanche avec la 8",
+  "a3ccb13211d19523": "Baguette",
+  "ed561e1a57666a7d": "Queue dorée",
+  "b24d821709985c10": "Queue lumineuse",
+  "0a962b0c8f549605": "La première bille touchée tombe",
+  "969ef766dfd0c30e": ["Vision complète pour ", ["count"], " coups"],
+  "58183168851bcb64": ["Traverse ", ["count"], " billes"],
+  "a8e53f75c8424309": "Cliquez sur une poche pour annoncer la 8",
+  "dad56ad7d4013521": "Annoncez d’abord une poche",
+  "e9df1c50e6e02b3d": "Maintenez pour charger, relâchez pour tirer",
+  "ade3528ae3c9d63e": "Maj vise plus finement, Échap ferme",
+  "1c725e8326568a6d": ["+", ["seconds"], " s"],
+  "8add73cdf6e718bf": "Classique",
+  "718cfd7e594448bc": "Cuivre",
+  "5d05022b26267939": "Chrome",
+  "536c2d9077563e57": "Braise",
+  "83ed04010f4be879": "Nettoyez une table",
+  "dacd611a64651935": "Gagnez une médaille de bronze",
+  "390014a249c5ba51": "Gagnez une médaille d’argent",
+  "274a4da386afe4be": "Gagnez une médaille d’or",
+  "b92ec7e827a9afee": "Médaille d’or",
+  "c924f08bc583b70c": "Médaille d’argent",
+  "ae65ddbb41436396": "Médaille de bronze",
+  "137d38f971902e81": ["Prochain objectif : or sous ", ["time"]],
+  "788ebdcfcc6c845d": ["Prochain objectif : argent sous ", ["time"]],
+  "e9343710431d3036": ["Prochain objectif : bronze sous ", ["time"]],
+  "429d03d324864f8b": "Billard",
+  "c5299e893eed9a5b": "Choisir une queue",
+  "2beb5480cd9d8b4c": "Queue",
+  "f96490cd4defb9d7": "Terminé",
+  "4b4347a583a51a97": "Vous attend",
+  "e821adbeb7085e2f": "Plus tard",
+  "7b0aa21dde485b57": "Ouvrir",
+  "a65b9236dbada6c0": "Table nettoyée",
+  "6b845dbfd32164dd": [
+    ["clock"],
+    " de jeu, +",
+    ["seconds"],
+    " s de pénalités, ",
+    ["shots"],
+    " coups"
+  ],
+  "a07cebe65a2371ad": "Nouveau record du jour !",
+  "010bbb152c56383f": ["Nouvelle queue débloquée : ", ["name"]],
+  "c76078c9beb4c15a": "Aujourd’hui sur cet ordinateur",
+  "07e01c607d36d476": "Rejouer",
+  "d195dfd05d4dcc4b": "Classement de l’équipe",
+  "b3ab94ec5234a280": ["Vous : n°", ["rank"]],
+  "fcbd60b5363ea9e3": "Envoi de votre temps…",
+  "96b8cb737668caca": "Connectez-vous à Ari pour rejoindre le classement de l’équipe.",
+  "9b879c4cfdc584eb": "Installez Ari pour rejoindre le classement de l’équipe.",
+  "fbd39abca39beffa": "Le classement de l’équipe est injoignable.",
+  "f5187199089db37d": "Le classement de l’équipe n’est pas encore ouvert. Mettez Ari à jour et réessayez plus tard.",
+  "b2061c7e79edbe75": "Votre temps est enregistré. Le classement l’affichera bientôt.",
+  "bb3f6b983531471e": "Nom non partagé",
   "4ece402ab42212cd": [["seconds"], " s"],
   "8e4c1631604e90ae": [["minutes"], " min ", ["seconds"], " s"],
   "bd43ef78050fc7b2": [["hours"], " h ", ["minutes"], " min"],
@@ -9604,6 +9681,11 @@
   "790f22fda326432d": "Le lien fonctionne une seule fois et expire dans 24 heures.",
   "22b64f4a5b05269d": "Création...",
   "ec5e89ce54bc1048": "Créer un lien",
+  "624cda3de4f8ae67": "Could not send the invite.",
+  "1dbe55ee6d9f14e0": "Teammate",
+  "b7f2616e8945198a": "Send to a teammate",
+  "0b70cb45bd25bf11": "Sending...",
+  "3c1b66a2c683daa3": "Send",
   "e2b5f170e6809236": [["guestName"], " est invité"],
   "012e3236dca5e881": "Lien invité actif",
   "46215f972e430c49": "Invité",
@@ -9622,6 +9704,14 @@
   "1b8e5125412bfefb": "Partager avec un invité",
   "356ec2ce33231586": "L’invité voit le fil comme vous, y compris la sortie des commandes et le raisonnement de l’agent. Chaque message qu’il envoie attend votre validation.",
   "abd89e9eefedf11b": "Terminé",
+  "bb90d2c93486c75b": [
+    "Sent to ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". It shows in their Team section."
+  ],
   "18d166056c1ab6ff": "Arrêter le partage",
   "7a2d510eac9e4587": "Lien invité expiré",
   "fd895c390f33d87d": "Déplacer ce fil",
@@ -10120,6 +10210,7 @@
     ]
   ],
   "5d10a3131a8d5949": "Automatisation",
+  "3cf5bf678166ed34": "Your other thread",
   "5582011065039481": "Agent",
   "d506b798402041ab": "Envoyer maintenant",
   "0a390286be34ef82": "Enregistrement",
@@ -10655,6 +10746,20 @@
   ],
   "92347683e33e9f02": "Rediriger vers cette machine, pour toute app ici",
   "3c7763243445b28d": "Arrêter le serveur",
+  "98221e86b713e652": "Vérification…",
+  "82bae19370780d87": "Vérifier à nouveau",
+  "16a8dea865f34121": "Projet de destination",
+  "0ee67c40e79362f8": "Dossier de travail introuvable",
+  "32cfc1bf9dd250a7": "Changer le dossier du projet",
+  "23e7449cfd05fb45": "Choisir un dossier",
+  "9f7c800f44d9f94c": "Continuer sans projet",
+  "8c9cb890056dbc1b": "Déplacer la conversation vers un projet",
+  "2df76011417604dd": "Cette conversation continuera dans un dossier vide. Son historique reste ici.",
+  "9ed416604a3e6a5f": "L’historique de la conversation est conservé. Les fichiers restent dans leur dossier actuel.",
+  "6837963e9a802a65": "Dossier actuel",
+  "cf13d3cec58613fb": "Aucun projet",
+  "7ac4455553fe632a": "Continuer",
+  "dbdefddd97dbdbac": "Déplacer le fil",
   "2eb5dc55455e0d27": "(réponse vide)",
   "afe99176d9110617": "Créer un fork depuis cette réponse",
   "11fc20f20336b19a": "Répondre à cette réponse",
@@ -11610,7 +11715,6 @@
   "0ed43d49be8a8631": "État du relais indisponible",
   "2972f2817ea47c52": "Connexion…",
   "8ac7383058617d75": "Disponible",
-  "98221e86b713e652": "Vérification…",
   "4e2581faaf504db5": "Vérification de l’état du relais",
   "26f1c8878ff5e122": "Ajout…",
   "b7839c9072cf0aa7": "Ajouter une route",
@@ -11721,7 +11825,6 @@
     ". T3 Code transmet votre réponse au processus SSH local et la garde en mémoire pour la réutiliser avec cet hôte. T3 Code ne l’écrit pas sur le disque."
   ],
   "1c26f62937f27d39": "Des clés SSH peuvent remplacer un mot de passe, mais votre serveur peut toujours exiger un code de vérification.",
-  "7ac4455553fe632a": "Continuer",
   "542ef10ed251b050": "Délai dépassé pour la commande de pliage.",
   "f3e4e502366e1243": "Impossible de changer la position de pliage.",
   "0529864c1b04faee": "Commandes de pliage Android",
@@ -11840,6 +11943,8 @@
     ["host"],
     " démarre des émulateurs Android dans le cloud avec Expo Simulators."
   ],
+  "5a2d082e5651fa95": [["host"], " starts iOS Simulators in the cloud with Limrun."],
+  "d53628c7b249fe33": [["host"], " starts Android emulators in the cloud with Limrun."],
   "dce85eef4a49db6c": ["Xcode et le simulateur iOS sont disponibles sur ", ["host"], "."],
   "74a3058e993f7089": "Xcode et le simulateur iOS sont disponibles.",
   "2b8a379e9acdadd9": ["Le SDK Android et l’émulateur sont disponibles sur ", ["host"], "."],
@@ -11850,13 +11955,11 @@
   "fe07417ad744e88c": "Accès des agents",
   "aef0117743a4cfda": "Activer le hub d’appareils",
   "3e49cb6102c735e1": "Autoriser les agents à contrôler les appareils",
-  "3d7f0127e2fee356": "Enregistrement…",
   "bb13948928f4ce11": "Installation…",
   "f2a8281b4b9a0ea7": "Installation du hub d’appareils…",
   "6167b12a3a0fa3de": "Démarrage du hub d’appareils…",
   "ddca2d2d63ab2f5e": "Mise à jour du hub d’appareils…",
   "c56f3a08b145b57d": "Le hub d’appareils est prêt.",
-  "82bae19370780d87": "Vérifier à nouveau",
   "991c8c9cf2049469": "Installation des outils de l’agent…",
   "d29cec697cb73237": "Démarrage des outils de l’agent…",
   "ac676312546f0910": "Mise à jour de l’accès des agents…",
@@ -12918,7 +13021,13 @@
     ]
   ],
   "e91952ce5869d80c": "maintenant",
-  "edf393ff951b533a": "Bienvenue dans T3 Code",
+  "851f15eec2ea8e4e": [
+    "Welcome to ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "85e54785ad23f0a9": [
     "Configuration de",
     " ",
@@ -12934,13 +13043,17 @@
   ],
   "216ab7514aea1d61": "Commencer sans agent",
   "501ce2d99da8bfd1": "Configurez un agent pour commencer.",
-  "b089e0792d542bed": [
-    "T3 Code collecte des données d’utilisation du produit pseudonymisées pour améliorer l’app. Pour vous désinscrire, consultez la",
+  "ba2d4953896f0c8f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " collects pseudonymous product usage data to improve the app. To opt out, see the",
     " ",
     {
       "t": "a",
-      "i": 1,
-      "c": "politique de confidentialité"
+      "i": 2,
+      "c": "privacy policy"
     },
     "."
   ],
@@ -15447,7 +15560,7 @@
   "355a2fee28a2a337": "Barres",
   "9d870d19f23c6721": "Seuls les thèmes intégrés affichent une illustration ; ce thème affiche donc la pastille de version.",
   "054c67007b708d88": "Seuls les thèmes intégrés affichent une illustration.",
-  "ad0aa38ee9fe8b32": "Choisissez comment les environnements Dev et Nightly sont identifiés.",
+  "c0a679d31ada6c36": "Choose how Dev, Nightly, and Livemap environments are identified.",
   "ae855c2abea26b43": "Afficher l’illustration Dev ou Nightly dans l’en-tête de la barre latérale.",
   "a995ac8a302b6845": "Couleurs et thèmes",
   "ae718f151c87307e": "Interface",
@@ -15503,6 +15616,109 @@
       "v": "rt"
     }
   ],
+  "1226d3fedff2d4c5": "Loading Ari host state…",
+  "13b2a0619486b5f0": "Ari state requires ari:read access to this environment.",
+  "6ac112d1fd762a45": "Signed out",
+  "39330c4437e92407": " (stale)",
+  "693ea2b78c273b2a": "Installed",
+  "f9f3f5a213e56730": "Jamais",
+  "e6e352d7e05ad0f7": "What the merge button shouts when you merge a pull request.",
+  "d2ee1c3affd5829b": "Merge shout",
+  "30744965b7824336": "Désactivé",
+  "c7ffa91ca963536f": "Right-click a thread and flag it as urgent, later, or working. Flagged threads show an icon in the sidebar.",
+  "aec889bda18d2204": "Thread flags",
+  "1e0a771c47e39b96": "Regroupe les fils marqués sous les en-têtes Urgent, En cours et Plus tard en haut de la barre latérale, avec une bande de couleur sur les lignes marquées. Désactivé conserve l’ordre habituel avec seulement l’icône de marque. Nécessite Marques de fil.",
+  "4a0d125bdf0be88a": "Sections de marques",
+  "278cf9e5bc5be394": "Keep threads that Ari relay started in a Relay section of the sidebar, apart from your own. One that needs you, or that you write in, shows with your threads.",
+  "2fd19df176d0ca06": "Relay section",
+  "ec1b4b94095c56c3": [
+    "Afficher Ari dans la barre des menus de macOS : notifications de relay, un raccourci (",
+    ["shortcut"],
+    ") pour mettre un fil au premier plan, et Quitter."
+  ],
+  "3229d31f356bf699": "Barre des menus",
+  "8810431bd4bd59c3": "Show teammates' threads in a Team section, and show yours from a thread's menu. Off takes this machine's threads off the team's list at once; turning it back on lists the ones you marked.",
+  "278af1057c2fcaa2": "Team threads",
+  "432536b7467345b4": "Open Ari Library files in the in-app browser beside the thread, even when links open in the system browser. Cmd/Ctrl-click still opens them externally.",
+  "1d8118cda86868e9": "Open Ari Library links in the app",
+  "116b16ff12126b05": "Features",
+  "dcede8b6e3278e84": [
+    "Ari agent host · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "23fcdea34a10dcb7": [
+    "Server host: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "7b0d910fda09c932": [
+    "Version: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · Account:",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "a6f3ea3bc6ea439a": "Relay",
+  "1b3e1b61a6c2380a": "Service: ",
+  "500673e506ae5032": [
+    "Listener last seen: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "4e56d93fd539c851": [
+    "T3 sign-in expires: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "2e204cf9e7e2bbcc": [
+    "Held across this Ari account: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "3030d4a5ba942f0b": [
+    "Run on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ":",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "v": "v"
+      }
+    }
+  ],
+  "8552b201c0d2e283": [
+    "Install Ari on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " using your team’s Ari setup instructions."
+  ],
+  "56a64de7353d3632": "Open Ari relay",
+  "8e73b883d41d4102": "Désactivé",
   "71b051cc106b540c": [
     [
       "count",
@@ -17143,7 +17359,6 @@
   "d3866ead082d14e5": "Ajouter un raccourci clavier",
   "d4345c90894a3220": "Ouvrir keybindings.json",
   "e56a8d51219efaa0": "Aucun raccourci clavier ne correspond à votre recherche.",
-  "30744965b7824336": "Désactivé",
   "67b629d0f2dcabdb": "À ma demande",
   "7649181bd2173f19": "Automatique",
   "a0027242afc82925": "Les agents n'envoient aucun retour à l'équipe T3.",
@@ -17622,7 +17837,6 @@
     },
     " de ce projet prépare les fils en worktree avec ses propres commandes. Elles s’exécutent sur la machine de cet environnement avec vos autorisations, et uniquement telles qu’approuvées ici : une commande dont le texte change doit être approuvée de nouveau."
   ],
-  "8e73b883d41d4102": "Désactivé",
   "f6a91589456cca50": "Approuvée",
   "c92657bb7f2293ff": "Approbation requise",
   "f1e5c1be1ac92361": "Approuver",
@@ -18537,7 +18751,6 @@
   "26fa470bd81ee396": "Ces autorisations s’appliquent à la connexion actuelle de ce client.",
   "1782dacf498be3dc": "Conventions du dépôt",
   "06365705636b0fb8": "Conventional Commits",
-  "f9f3f5a213e56730": "Jamais",
   "747a2a601e144c99": "Modèle de génération de texte",
   "a0eb7688cfcce321": "Modèle de rédaction pour la gestion de versions",
   "efc2eb36edee473b": "Hériter",
@@ -20622,6 +20835,7 @@
   "5145e5f0cbd6a98b": "Ce checkout n’est plus disponible dans le projet et l’environnement sélectionnés.",
   "a1b1741582304d10": "Ce projet n’a pas de checkout dans cet environnement.",
   "0ece23c84a555473": "L’environnement de ce checkout n’est plus disponible.",
+  "fd2131a6ecc57317": "Ari",
   "236a3358c0e50ed0": "Général",
   "009cca2f3dd7fb4d": "Discussion",
   "057b5e3a90013be0": "Diffs et pull requests",
@@ -20641,6 +20855,7 @@
   "b35682794f0edef1": "Connexions",
   "b9ffed6cd6a28aed": ["Comptes et jeton ", ["label"]],
   "867dca6444e71536": ["Identifiants ", ["label"]],
+  "c0eee8c157e192a1": "Ari agent host",
   "02c2801b9dccd002": "tous fichiers locaux modifications non commitées fichiers suivis modifiés ignorés env sortie de build nettoyage",
   "12c1de79bb31a6e0": "stockage nettoyage exécuter maintenant résultats rapport supprimés conservés échecs",
   "97338960aeefa5d8": "Nettoyage des worktrees",
@@ -20911,7 +21126,7 @@
   "5d79960ab601b701": "Choisir un raccourci",
   "2fbd421139ce3c29": "Revenir en arrière",
   "c4828c33d09ed09c": "Avancer",
-  "18600b36873c0a35": "Accueil T3 Code",
+  "57838ec0319259a7": "Ari Code home",
   "b1b6544a2908aef6": "Tickets",
   "883cb1fd1467ce6f": "Utilisation",
   "aba2fe3ecdb4e1ed": [
@@ -21026,6 +21241,8 @@
     ]
   ],
   "5d951bbad16901a1": "Épinglés",
+  "fb151763d0175e84": ["Flagged ", ["flag"]],
+  "c5b1e09a632603d8": "Started by relay",
   "c44f94c59e5d5430": [
     [
       "count",
@@ -21116,7 +21333,6 @@
   "5d4ce58a69bafd3b": "téléchargement",
   "2aed9f73e41e16ca": ["téléchargement ", ["percent"], " %"],
   "fe1fbe68bd6d5208": "redémarre après les serveurs",
-  "e821adbeb7085e2f": "Plus tard",
   "d6a3ce01f1a7330f": "Cette app",
   "013b586a2034d312": "Redémarrer pour mettre à jour",
   "bf51e139bf7b5f36": "Impossible de télécharger la mise à jour",
@@ -22316,233 +22532,5 @@
   "8a7fde7c3ead39fc": "Guide de revue prêt",
   "6d7f7e9d1c304fbf": "Échec du guide de revue",
   "3c0251c48f1b09b1": "Ouvrir le guide",
-  "f105ebba00bd4f07": "Impossible de démarrer un guide de revue",
-  "4cf9f622f256004d": "Dossier de travail introuvable",
-  "fcd156036dc2d6e9": "Impossible de changer l’espace de travail.",
-  "a4c53bf5d0a7ed47": "Dossier du projet mis à jour",
-  "89b07083f1587c13": "Espace de travail de la conversation mis à jour",
-  "e7bd97e7e42f893c": "Choisir un dossier de travail",
-  "39db243430e8a76e": "Utiliser ce dossier",
-  "58dcadb35e8e5fce": "Choisissez un dossier sur la machine de la conversation.",
-  "37217296b2d03faf": "Déplacer vers un projet…",
-  "16a8dea865f34121": "Projet de destination",
-  "0ee67c40e79362f8": "Dossier de travail introuvable",
-  "32cfc1bf9dd250a7": "Changer le dossier du projet",
-  "23e7449cfd05fb45": "Choisir un dossier",
-  "9f7c800f44d9f94c": "Continuer sans projet",
-  "8c9cb890056dbc1b": "Déplacer la conversation vers un projet",
-  "2df76011417604dd": "Cette conversation continuera dans un dossier vide. Son historique reste ici.",
-  "9ed416604a3e6a5f": "L’historique de la conversation est conservé. Les fichiers restent dans leur dossier actuel.",
-  "6837963e9a802a65": "Dossier actuel",
-  "cf13d3cec58613fb": "Aucun projet",
-  "dbdefddd97dbdbac": "Déplacer le fil",
-  "2f9f31830b1c82a9": "Failed to flag thread",
-  "2c97066a674b174a": "Failed to change what the team sees",
-  "f7f8f978ca8711fa": "Relay",
-  "0eabd0ddd05841cd": "Flag",
-  "2fbacee4b4c7b412": "No flag",
-  "9e985faf85b0b53a": "Hide from team",
-  "ef69a1556af371d1": "Show to team",
-  "edace71dbb90f766": "Hand over…",
-  "c2949ca7ab07876c": "Classement de l’équipe",
-  "f4ea34838d86f393": "Vous : n°{rank}",
-  "59fe274ff31b22a0": "Envoi de votre temps…",
-  "d1b5acacb6d4fcb6": "Connectez-vous à Ari pour rejoindre le classement de l’équipe.",
-  "7e5bd3a56e32e05b": "Installez Ari pour rejoindre le classement de l’équipe.",
-  "d4b830f60aab9e3c": "Le classement de l’équipe est injoignable.",
-  "ba149067b491b605": "Le classement de l’équipe n’est pas encore ouvert. Mettez Ari à jour et réessayez plus tard.",
-  "936c2f0d37ec6391": "Votre temps est enregistré. Le classement l’affichera bientôt.",
-  "8b4cee70d5177f90": "Nom non partagé",
-  "0bc152a492a12716": "Blanche empochée",
-  "aa2534f03870a3f9": "Aucune bille touchée",
-  "e13bcb690bb9c28f": "Gratuit cette fois",
-  "3d83bccbd9e6b227": "8 trop tôt",
-  "163440207bcb77bb": "Mauvaise poche",
-  "24517a21c5ca36f7": "Blanche avec la 8",
-  "e353b6587c16a231": "Baguette",
-  "c174eedba0edabdc": "Queue dorée",
-  "e3114242f399e91b": "Queue lumineuse",
-  "59a3f31ee049d0f5": "La première bille touchée tombe",
-  "b6ab17c9f0d8fece": "Vision complète pour {count} coups",
-  "597ea9e53fc7cb87": "Traverse {count} billes",
-  "3b3a060f716e1b53": "Cliquez sur une poche pour annoncer la 8",
-  "c655975d03078dd5": "Annoncez d’abord une poche",
-  "3dfd844f131e4d0a": "Maintenez pour charger, relâchez pour tirer",
-  "11b40436e8016644": "Maj vise plus finement, Échap ferme",
-  "c8bf7e23d2bc15ae": "Terminé",
-  "d25661576338fcf0": "Vous attend",
-  "209d36a8ffe3791c": "Classique",
-  "88b909e76e754bef": "Cuivre",
-  "9ca687520bab7394": "Chrome",
-  "00f65fd8e47554b2": "Braise",
-  "637a3c803f6578d7": "Nettoyez une table",
-  "af4bf1e680b765c6": "Gagnez une médaille de bronze",
-  "52074a21b1859001": "Gagnez une médaille d’argent",
-  "ef059864c4430c66": "Gagnez une médaille d’or",
-  "ec925d6946a88b5b": "Choisir une queue",
-  "152ec44c76dca1ec": "Queue",
-  "4fa58c8eb16781d2": "Nouvelle queue débloquée : {name}",
-  "743592404305841f": "Médaille d’or",
-  "aa1a6773ceaf9223": "Médaille d’argent",
-  "b2c0da632a0a1b98": "Médaille de bronze",
-  "a8bf31becdf2dc58": "Prochain objectif : or sous {time}",
-  "853a57697469a28d": "Prochain objectif : argent sous {time}",
-  "344ff8f2b12b3d70": "Prochain objectif : bronze sous {time}",
-  "67f492a1bb0c8673": "Nouveau record du jour !",
-  "60f19313f8c6f1a2": "Aujourd’hui sur cet ordinateur",
-  "36d880c1abd2d448": "+{seconds} s",
-  "412cfbefb305eb90": "Billard",
-  "b2be70822d55f16a": "Ouvrir",
-  "52499724d03777c6": "Table nettoyée",
-  "9fab80fe09b3dacf": "{clock} de jeu, +{seconds} s de pénalités, {shots} coups",
-  "03b3f43d7b61d793": "Rejouer",
-  "b94ba10ce3327686": "Could not send the invite.",
-  "ff8fb305723ea32a": "Teammate",
-  "d77f8f798781a575": "Send to a teammate",
-  "162e521d81dd8a12": "Sending...",
-  "bb081b4501ebd5a7": "Send",
-  "ee21ccf63a68b6da": [
-    "Sent to ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ". It shows in their Team section."
-  ],
-  "450f1d251179b352": "Your other thread",
-  "3cc65cf165af9258": "{host} starts iOS Simulators in the cloud with Limrun.",
-  "db9e6e938fcd48f7": "{host} starts Android emulators in the cloud with Limrun.",
-  "ee8d164144fc4b9d": [
-    "Welcome to ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "7da791b649c8a9e2": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " collects anonymous usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "6e1d800ec81fed03": "Choose how Dev, Nightly, and Livemap environments are identified.",
-  "8611403209556d02": "Loading Ari host state…",
-  "cfdb60a560152760": "Ari state requires ari:read access to this environment.",
-  "64d107dd49dd4287": "Signed out",
-  "93014a9ed846193e": " (stale)",
-  "7342bfc328008926": "Running",
-  "f84879ada73428c9": "Installed",
-  "0e2b5ee5d73bcb82": "What the merge button shouts when you merge a pull request.",
-  "9140768ac77bc6cb": "Merge shout",
-  "bb8656ad34e5d279": "Right-click a thread and flag it as urgent, later, or working. Flagged threads show an icon in the sidebar.",
-  "73a23ba0de7b30b5": "Thread flags",
-  "e563a8e3cd4d3198": "Keep threads that Ari relay started in a Relay section of the sidebar, apart from your own. One that needs you, or that you write in, shows with your threads.",
-  "bbb28d48418e5dd7": "Relay section",
-  "81d22242a186e16e": "Show teammates' threads in a Team section, and show yours from a thread's menu. Off takes this machine's threads off the team's list at once; turning it back on lists the ones you marked.",
-  "f0a4bcc0a5b28e88": "Team threads",
-  "31859581b0eb15e6": "Open Ari Library files in the in-app browser beside the thread, even when links open in the system browser. Cmd/Ctrl-click still opens them externally.",
-  "ba793556bc0bd2a9": "Open Ari Library links in the app",
-  "fa02a22577dbe632": "Features",
-  "91f8f57f4b96a2c4": [
-    "Ari agent host · ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "6a4c5e6388da6284": [
-    "Server host: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "1c9265ba953c351a": [
-    "Version: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " · Account:",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    }
-  ],
-  "a6f3ea3bc6ea439a": "Relay",
-  "1b3e1b61a6c2380a": "Service: ",
-  "f7b36ba3a78feafc": [
-    "Listener last seen: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "3fcf5a758d7666d1": [
-    "T3 sign-in expires: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "7288865f1fc6434e": [
-    "Held across this Ari account: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "f5e42da999149093": [
-    "Run on ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ":",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "k": "_gt_value_3",
-        "v": "v"
-      }
-    }
-  ],
-  "33006275548e85a7": [
-    "Install Ari on ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " using your team’s Ari setup instructions."
-  ],
-  "56a64de7353d3632": "Open Ari relay",
-  "6ef9cf6b9a45d8f9": "Ari",
-  "2ed874822db4cc49": "Ari agent host",
-  "f5ed6793ad6d5c13": "Ari Code home",
-  "b3e1323220fa6a6b": "Flagged {flag}",
-  "612cbb12a2f3511e": "Started by relay"
+  "f105ebba00bd4f07": "Impossible de démarrer un guide de revue"
 }

@@ -616,6 +616,14 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: ["ari livemap relay teammate agent sidebar section shelf separate"],
   },
   {
+    id: "ari-menu-bar",
+    title: msg("Menu bar"),
+    to: "/settings/ari",
+    searchTerms: ["ari livemap menu bar tray status icon notifications relay hotkey quit macos"],
+    desktopOnly: true,
+    macOnly: true,
+  },
+  {
     id: "ari-team-threads",
     title: msg("Team threads"),
     to: "/settings/ari",

@@ -5933,6 +5933,7 @@
     ]
   ],
   "e45dcf348dd8213e": "이 연결로는 스레드를 변경할 수 없습니다.",
+  "4cf9f622f256004d": "작업 폴더를 찾을 수 없음",
   "4a57287a5c4bd4c6": "머신 준비 중",
   "0d6d366bbbfd7ebe": "대화 되감는 중",
   "5fe8a6634a3529f6": "피드백 보내는 중",
@@ -6017,6 +6018,9 @@
   "e4bcec8832791e02": "프로젝트를 열지 못했습니다",
   "2ec3448d40aa5a90": "프로젝트를 추가할 수 없음",
   "5082405bb2a3d920": "이 연결로는 프로젝트를 추가할 수 없습니다.",
+  "fcd156036dc2d6e9": "작업 공간을 변경할 수 없습니다.",
+  "a4c53bf5d0a7ed47": "프로젝트 폴더 업데이트됨",
+  "89b07083f1587c13": "대화 작업 공간 업데이트됨",
   "e6aeb62f76f62ea7": "저장소 이름이 불완전함",
   "981cff7e9d5799b3": "저장소 조회 실패",
   "24f2dbfdf9fed41a": "복제를 사용할 수 없음",
@@ -6029,6 +6033,8 @@
   "ad9786acbc987855": "비공개 저장소 만들기",
   "6e384a750c45e36f": [["host"], "에 비공개 저장소 만들기"],
   "8fba2e6a4e322633": ["내 ", ["host"], " 계정"],
+  "e7bd97e7e42f893c": "작업 폴더 선택",
+  "39db243430e8a76e": "폴더 사용",
   "afeb64b247fd2852": "만들고 복제",
   "5af4328e261126f1": "복제",
   "81afb4e119ef782b": "만들고 추가",
@@ -6039,6 +6045,7 @@
   "e830dd7964291ac8": "사용하려면 서버를 업데이트하세요.",
   "e42d269c5e4530d6": "명령을 실행할 수 없습니다",
   "e0e454ea066773e1": "예기치 않은 오류가 발생했습니다.",
+  "58dcadb35e8e5fce": "대화가 실행되는 컴퓨터에서 폴더를 선택하세요.",
   "cf90179b9f9ca510": "WSL 프로젝트를 추가할 수 없습니다",
   "8d2f1c8737f1706f": "해당 WSL 백엔드를 시작한 후 폴더를 다시 선택하세요.",
   "8d74df14454ea6d5": "저장소를 복제한 환경의 폴더를 선택하세요.",
@@ -6046,6 +6053,7 @@
   "50438f6f8c6a1bfd": "만들기",
   "034129c5fe38c1ab": ["만들기(", ["shortcut"], ")"],
   "b3c32a92bdd14224": [["action"], "(Enter)"],
+  "3d7f0127e2fee356": "저장하는 중…",
   "3de978c3bdd21ee5": "복제하는 중",
   "a43f59dc4c63b58f": "전환",
   "31b2ff2fd55d999b": "선택",
@@ -7128,6 +7136,8 @@
   "feb74aaaa671c005": "해당 다시 알림 시간이 지났습니다. 다른 시간을 선택하세요.",
   "9fc9c45ad6a9bd17": "스레드 작업을 사용할 수 없음",
   "c09ae2eda0c0bdb5": "이 연결로는 선택한 스레드 중 하나 이상을 변경할 수 없습니다.",
+  "4e1697cb5cfb4f03": "Failed to flag thread",
+  "d14c43339d1999d2": "Failed to change what the team sees",
   "b80b9f86f2172c46": "모든 프로젝트",
   "7f1ecb85ce32596b": "브랜치를 복사하지 못했습니다",
   "373e4ba119612e4e": "스레드 ID를 복사하지 못했습니다",
@@ -7203,6 +7213,7 @@
   "1c8202dc72ed807c": "고정됨",
   "3b9253caa570fffe": "활성",
   "abfca5724188e907": "작업 중",
+  "6b268e06ed44479c": "Relay",
   "738ac7479292dfc6": "다시 알림 설정됨",
   "663f4b255cfd45d7": "정리됨",
   "3fa8f2db539948b2": "불러오는 중",
@@ -7779,10 +7790,16 @@
   "62430a10261a50af": "스레드 정리",
   "b4ed06cfd051c3f4": "스레드 깨우기",
   "05c1a270adf3cba8": "다시 알림",
+  "f994109aa39aaf46": "Flag",
+  "3699e3b03ba5cc1c": "No flag",
+  "f62e0108cdae3725": "Hide from team",
+  "61184840bfab06cb": "Show to team",
+  "311841977af6b47a": "Hand over…",
   "8b6b79702f5776bd": "스레드 이름 바꾸기",
   "3c857a9759c68dc6": "다시 생성하는 중…",
   "a63790d180d14271": "제목 다시 생성",
   "9d28d58651b90271": "읽지 않음으로 표시",
+  "37217296b2d03faf": "프로젝트로 이동…",
   "73b1134b02efda15": "다른 머신에서 계속…",
   "c3f232dde5df8094": "모든 프로젝트 표시",
   "67e4f470a455ad23": [["project"], "(으)로 필터"],
@@ -8477,6 +8494,59 @@
   "984c25ffcae69300": "백엔드 추가",
   "08570ee0982df89d": "페어링하는 중...",
   "3bbae7c96b6cbfc3": "앱 열기",
+  "c99c18f5a812b8ef": "스크래치",
+  "b7683d7d321e95f7": "맞힌 공 없음",
+  "f6521f551c9a4b95": "이번엔 무료",
+  "96b7de9ef6341707": "8번 공이 너무 일찍",
+  "1ebc249155770e54": "잘못된 포켓",
+  "f08363441cd336f3": "8번 공과 스크래치",
+  "a3ccb13211d19523": "지팡이",
+  "ed561e1a57666a7d": "황금 큐",
+  "b24d821709985c10": "빛나는 큐",
+  "0a962b0c8f549605": "처음 맞힌 공이 들어갑니다",
+  "969ef766dfd0c30e": [["count"], "샷 동안 전체 경로"],
+  "58183168851bcb64": ["공 ", ["count"], "개를 뚫고 지나감"],
+  "a8e53f75c8424309": "포켓을 클릭해 8번 공을 지정하세요",
+  "dad56ad7d4013521": "먼저 포켓을 지정하세요",
+  "e9df1c50e6e02b3d": "길게 눌러 모으고, 놓아서 치기",
+  "ade3528ae3c9d63e": "Shift로 세밀하게, Esc로 닫기",
+  "1c725e8326568a6d": ["+", ["seconds"], "초"],
+  "8add73cdf6e718bf": "클래식",
+  "718cfd7e594448bc": "구리",
+  "5d05022b26267939": "크롬",
+  "536c2d9077563e57": "불씨",
+  "83ed04010f4be879": "테이블 한 번 클리어",
+  "dacd611a64651935": "동메달 획득",
+  "390014a249c5ba51": "은메달 획득",
+  "274a4da386afe4be": "금메달 획득",
+  "b92ec7e827a9afee": "금메달",
+  "c924f08bc583b70c": "은메달",
+  "ae65ddbb41436396": "동메달",
+  "137d38f971902e81": ["다음 목표: ", ["time"], " 미만 금메달"],
+  "788ebdcfcc6c845d": ["다음 목표: ", ["time"], " 미만 은메달"],
+  "e9343710431d3036": ["다음 목표: ", ["time"], " 미만 동메달"],
+  "429d03d324864f8b": "당구",
+  "c5299e893eed9a5b": "큐 고르기",
+  "2beb5480cd9d8b4c": "큐",
+  "f96490cd4defb9d7": "완료",
+  "4b4347a583a51a97": "확인 필요",
+  "e821adbeb7085e2f": "나중에",
+  "7b0aa21dde485b57": "열기",
+  "a65b9236dbada6c0": "테이블 클리어",
+  "6b845dbfd32164dd": ["플레이 ", ["clock"], ", 페널티 +", ["seconds"], "초, ", ["shots"], "샷"],
+  "a07cebe65a2371ad": "오늘의 새 최고 기록!",
+  "010bbb152c56383f": ["새 큐 잠금 해제: ", ["name"]],
+  "c76078c9beb4c15a": "오늘 이 컴퓨터의 기록",
+  "07e01c607d36d476": "다시 하기",
+  "d195dfd05d4dcc4b": "팀 순위표",
+  "b3ab94ec5234a280": ["나: #", ["rank"]],
+  "fcbd60b5363ea9e3": "기록 보내는 중…",
+  "96b8cb737668caca": "팀 순위표에 참여하려면 Ari에 로그인하세요.",
+  "9b879c4cfdc584eb": "팀 순위표에 참여하려면 Ari를 설치하세요.",
+  "fbd39abca39beffa": "팀 순위표에 연결할 수 없습니다.",
+  "f5187199089db37d": "팀 순위표가 아직 열리지 않았습니다. Ari를 업데이트하고 나중에 다시 시도하세요.",
+  "b2061c7e79edbe75": "기록이 등록되었습니다. 곧 순위표에 표시됩니다.",
+  "bb3f6b983531471e": "이름 비공개",
   "4ece402ab42212cd": [["seconds"], "초"],
   "8e4c1631604e90ae": [["minutes"], "분 ", ["seconds"], "초"],
   "bd43ef78050fc7b2": [["hours"], "시간 ", ["minutes"], "분"],
@@ -8946,6 +9016,11 @@
   "790f22fda326432d": "링크는 한 번만 사용할 수 있으며 24시간 후 만료됩니다.",
   "22b64f4a5b05269d": "만드는 중...",
   "ec5e89ce54bc1048": "링크 만들기",
+  "624cda3de4f8ae67": "Could not send the invite.",
+  "1dbe55ee6d9f14e0": "Teammate",
+  "b7f2616e8945198a": "Send to a teammate",
+  "0b70cb45bd25bf11": "Sending...",
+  "3c1b66a2c683daa3": "Send",
   "e2b5f170e6809236": [["guestName"], "님은 게스트입니다"],
   "012e3236dca5e881": "게스트 링크 활성",
   "46215f972e430c49": "게스트",
@@ -8963,6 +9038,14 @@
   "1b8e5125412bfefb": "게스트와 공유",
   "356ec2ce33231586": "게스트는 명령 출력과 에이전트의 추론을 포함해 스레드를 나와 똑같이 봅니다. 게스트가 보내는 각 메시지는 내 승인을 기다립니다.",
   "abd89e9eefedf11b": "완료",
+  "bb90d2c93486c75b": [
+    "Sent to ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". It shows in their Team section."
+  ],
   "18d166056c1ab6ff": "공유 중지",
   "7a2d510eac9e4587": "게스트 링크 만료됨",
   "fd895c390f33d87d": "이 스레드 이동",
@@ -9438,6 +9521,7 @@
     ]
   ],
   "5d10a3131a8d5949": "자동화",
+  "3cf5bf678166ed34": "Your other thread",
   "5582011065039481": "에이전트",
   "d506b798402041ab": "지금 보내기",
   "0a390286be34ef82": "저장하는 중",
@@ -9955,6 +10039,20 @@
   ],
   "92347683e33e9f02": "이 컴퓨터로 포워딩해 여기 있는 모든 앱에서 사용",
   "3c7763243445b28d": "서버 중지",
+  "98221e86b713e652": "확인 중…",
+  "82bae19370780d87": "다시 확인",
+  "16a8dea865f34121": "대상 프로젝트",
+  "0ee67c40e79362f8": "작업 폴더를 찾을 수 없음",
+  "32cfc1bf9dd250a7": "프로젝트 폴더 변경",
+  "23e7449cfd05fb45": "폴더 선택",
+  "9f7c800f44d9f94c": "프로젝트 없이 계속",
+  "8c9cb890056dbc1b": "대화를 프로젝트로 이동",
+  "2df76011417604dd": "이 대화는 빈 폴더에서 계속됩니다. 대화 기록은 여기에 남습니다.",
+  "9ed416604a3e6a5f": "대화 기록은 유지됩니다. 파일은 현재 폴더에 남습니다.",
+  "6837963e9a802a65": "현재 폴더",
+  "cf13d3cec58613fb": "프로젝트 없음",
+  "7ac4455553fe632a": "계속",
+  "dbdefddd97dbdbac": "스레드 이동",
   "2eb5dc55455e0d27": "(빈 응답)",
   "afe99176d9110617": "이 응답에서 포크",
   "11fc20f20336b19a": "이 응답에 답장",
@@ -10868,7 +10966,6 @@
   "0ed43d49be8a8631": "릴레이 상태를 알 수 없음",
   "2972f2817ea47c52": "연결하는 중…",
   "8ac7383058617d75": "사용 가능",
-  "98221e86b713e652": "확인 중…",
   "4e2581faaf504db5": "릴레이 상태 확인 중",
   "26f1c8878ff5e122": "추가하는 중…",
   "b7839c9072cf0aa7": "경로 추가",
@@ -10981,7 +11078,6 @@
     "에 필요한 비밀번호 또는 확인 코드를 입력하세요. T3 Code는 입력값을 로컬 SSH 프로세스에 전달하고 이 호스트에 다시 사용하도록 메모리에 보관합니다. 디스크에는 기록하지 않습니다."
   ],
   "1c26f62937f27d39": "SSH 키로 비밀번호를 대신할 수 있지만 서버에서 여전히 확인 코드를 요구할 수 있습니다.",
-  "7ac4455553fe632a": "계속",
   "542ef10ed251b050": "접기 명령 시간이 초과되었습니다.",
   "f3e4e502366e1243": "접힘 상태를 변경할 수 없습니다.",
   "0529864c1b04faee": "Android 접기 컨트롤",
@@ -11098,6 +11194,8 @@
     ["host"],
     "은(는) Expo Simulators로 클라우드에서 Android 에뮬레이터를 시작합니다."
   ],
+  "5a2d082e5651fa95": [["host"], " starts iOS Simulators in the cloud with Limrun."],
+  "d53628c7b249fe33": [["host"], " starts Android emulators in the cloud with Limrun."],
   "dce85eef4a49db6c": [["host"], "에서 Xcode와 iOS 시뮬레이터를 사용할 수 있습니다."],
   "74a3058e993f7089": "Xcode와 iOS 시뮬레이터를 사용할 수 있습니다.",
   "2b8a379e9acdadd9": [["host"], "에서 Android SDK와 에뮬레이터를 사용할 수 있습니다."],
@@ -11108,13 +11206,11 @@
   "fe07417ad744e88c": "에이전트 액세스",
   "aef0117743a4cfda": "기기 허브 사용",
   "3e49cb6102c735e1": "에이전트의 기기 제어 허용",
-  "3d7f0127e2fee356": "저장하는 중…",
   "bb13948928f4ce11": "설치하는 중…",
   "f2a8281b4b9a0ea7": "기기 허브 설치 중…",
   "6167b12a3a0fa3de": "기기 허브 시작 중…",
   "ddca2d2d63ab2f5e": "기기 허브 업데이트 중…",
   "c56f3a08b145b57d": "기기 허브가 준비되었습니다.",
-  "82bae19370780d87": "다시 확인",
   "991c8c9cf2049469": "에이전트 도구 설치 중…",
   "d29cec697cb73237": "에이전트 도구 시작 중…",
   "ac676312546f0910": "에이전트 액세스 업데이트 중…",
@@ -12144,7 +12240,13 @@
     ]
   ],
   "e91952ce5869d80c": "지금",
-  "edf393ff951b533a": "T3 Code에 오신 것을 환영합니다",
+  "851f15eec2ea8e4e": [
+    "Welcome to ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "85e54785ad23f0a9": [
     {
       "t": "span",
@@ -12158,15 +12260,19 @@
   ],
   "216ab7514aea1d61": "에이전트 없이 시작",
   "501ce2d99da8bfd1": "시작하려면 에이전트를 하나 설정하세요.",
-  "b089e0792d542bed": [
-    "T3 Code는 앱 개선을 위해 가명 처리된 제품 사용 데이터를 수집합니다. 거부하려면",
+  "ba2d4953896f0c8f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " collects pseudonymous product usage data to improve the app. To opt out, see the",
     " ",
     {
       "t": "a",
-      "i": 1,
-      "c": "개인정보처리방침"
+      "i": 2,
+      "c": "privacy policy"
     },
-    "을 확인하세요."
+    "."
   ],
   "b33f35083757b42c": [
     {
@@ -14542,7 +14648,7 @@
   "355a2fee28a2a337": "막대",
   "9d870d19f23c6721": "기본 제공 테마에만 아트워크가 표시되므로 이 테마는 버전 배지를 표시합니다.",
   "054c67007b708d88": "기본 제공 테마에만 아트워크가 표시됩니다.",
-  "ad0aa38ee9fe8b32": "Dev 및 Nightly 환경을 구분하는 방법을 선택합니다.",
+  "c0a679d31ada6c36": "Choose how Dev, Nightly, and Livemap environments are identified.",
   "ae855c2abea26b43": "사이드바 헤더에 Dev 또는 Nightly 아트워크를 표시합니다.",
   "a995ac8a302b6845": "색 및 테마",
   "ae718f151c87307e": "인터페이스",
@@ -14598,6 +14704,109 @@
     },
     " 생성됨"
   ],
+  "1226d3fedff2d4c5": "Loading Ari host state…",
+  "13b2a0619486b5f0": "Ari state requires ari:read access to this environment.",
+  "6ac112d1fd762a45": "Signed out",
+  "39330c4437e92407": " (stale)",
+  "693ea2b78c273b2a": "Installed",
+  "f9f3f5a213e56730": "사용 안 함",
+  "e6e352d7e05ad0f7": "What the merge button shouts when you merge a pull request.",
+  "d2ee1c3affd5829b": "Merge shout",
+  "30744965b7824336": "끔",
+  "c7ffa91ca963536f": "Right-click a thread and flag it as urgent, later, or working. Flagged threads show an icon in the sidebar.",
+  "aec889bda18d2204": "Thread flags",
+  "1e0a771c47e39b96": "플래그가 지정된 스레드를 사이드바 상단의 긴급, 진행 중, 나중에 헤더 아래로 묶고, 플래그된 행에 색상 막대를 표시합니다. 끄면 평소 순서를 유지하고 플래그 아이콘만 표시합니다. 스레드 플래그가 필요합니다.",
+  "4a0d125bdf0be88a": "플래그 섹션",
+  "278cf9e5bc5be394": "Keep threads that Ari relay started in a Relay section of the sidebar, apart from your own. One that needs you, or that you write in, shows with your threads.",
+  "2fd19df176d0ca06": "Relay section",
+  "ec1b4b94095c56c3": [
+    "macOS 메뉴 막대에 Ari를 표시합니다: 릴레이 알림, 스레드를 앞으로 가져오는 단축키(",
+    ["shortcut"],
+    "), 종료."
+  ],
+  "3229d31f356bf699": "메뉴 막대",
+  "8810431bd4bd59c3": "Show teammates' threads in a Team section, and show yours from a thread's menu. Off takes this machine's threads off the team's list at once; turning it back on lists the ones you marked.",
+  "278af1057c2fcaa2": "Team threads",
+  "432536b7467345b4": "Open Ari Library files in the in-app browser beside the thread, even when links open in the system browser. Cmd/Ctrl-click still opens them externally.",
+  "1d8118cda86868e9": "Open Ari Library links in the app",
+  "116b16ff12126b05": "Features",
+  "dcede8b6e3278e84": [
+    "Ari agent host · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "23fcdea34a10dcb7": [
+    "Server host: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "7b0d910fda09c932": [
+    "Version: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · Account:",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "a6f3ea3bc6ea439a": "Relay",
+  "1b3e1b61a6c2380a": "Service: ",
+  "500673e506ae5032": [
+    "Listener last seen: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "4e56d93fd539c851": [
+    "T3 sign-in expires: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "2e204cf9e7e2bbcc": [
+    "Held across this Ari account: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "3030d4a5ba942f0b": [
+    "Run on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ":",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "v": "v"
+      }
+    }
+  ],
+  "8552b201c0d2e283": [
+    "Install Ari on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " using your team’s Ari setup instructions."
+  ],
+  "56a64de7353d3632": "Open Ari relay",
+  "8e73b883d41d4102": "끔",
   "71b051cc106b540c": [
     [
       "count",
@@ -16170,7 +16379,6 @@
   "d3866ead082d14e5": "단축키 추가",
   "d4345c90894a3220": "keybindings.json 열기",
   "e56a8d51219efaa0": "검색과 일치하는 단축키가 없습니다.",
-  "30744965b7824336": "끔",
   "67b629d0f2dcabdb": "내가 요청할 때",
   "7649181bd2173f19": "자동",
   "a0027242afc82925": "에이전트가 T3 팀에 피드백을 보내지 않습니다.",
@@ -16632,7 +16840,6 @@
     },
     "은 자체 명령으로 워크트리 스레드를 준비합니다. 명령은 이 환경의 컴퓨터에서 내 권한으로, 여기서 승인한 내용 그대로만 실행됩니다. 내용이 바뀐 명령은 다시 승인해야 합니다."
   ],
-  "8e73b883d41d4102": "끔",
   "f6a91589456cca50": "승인됨",
   "c92657bb7f2293ff": "승인 필요",
   "f1e5c1be1ac92361": "승인",
@@ -17498,7 +17705,6 @@
   "26fa470bd81ee396": "이 권한은 이 클라이언트의 현재 연결에 적용됩니다.",
   "1782dacf498be3dc": "저장소 규칙",
   "06365705636b0fb8": "Conventional Commits",
-  "f9f3f5a213e56730": "사용 안 함",
   "747a2a601e144c99": "텍스트 생성 모델",
   "a0eb7688cfcce321": "소스 제어 작성 모델",
   "efc2eb36edee473b": "상속",
@@ -19521,6 +19727,7 @@
   "5145e5f0cbd6a98b": "이 체크아웃은 선택한 프로젝트와 환경에서 더 이상 사용할 수 없습니다.",
   "a1b1741582304d10": "이 프로젝트에는 이 환경의 체크아웃이 없습니다.",
   "0ece23c84a555473": "이 체크아웃의 환경은 더 이상 사용할 수 없습니다.",
+  "fd2131a6ecc57317": "Ari",
   "236a3358c0e50ed0": "일반",
   "009cca2f3dd7fb4d": "채팅",
   "057b5e3a90013be0": "변경 사항 및 풀 리퀘스트",
@@ -19540,6 +19747,7 @@
   "b35682794f0edef1": "연결",
   "b9ffed6cd6a28aed": [["label"], " 계정 및 토큰"],
   "867dca6444e71536": [["label"], " 자격 증명"],
+  "c0eee8c157e192a1": "Ari agent host",
   "02c2801b9dccd002": "모든 로컬 파일 커밋하지 않은 변경 사항 편집된 추적 파일 무시된 env 빌드 출력 정리",
   "12c1de79bb31a6e0": "저장 공간 정리 지금 실행 결과 보고서 제거됨 유지됨 실패",
   "97338960aeefa5d8": "워크트리 정리",
@@ -19799,7 +20007,7 @@
   "5d79960ab601b701": "단축키 선택",
   "2fbd421139ce3c29": "뒤로",
   "c4828c33d09ed09c": "앞으로",
-  "18600b36873c0a35": "T3 Code 홈",
+  "57838ec0319259a7": "Ari Code home",
   "b1b6544a2908aef6": "이슈",
   "883cb1fd1467ce6f": "사용량",
   "aba2fe3ecdb4e1ed": [
@@ -19902,6 +20110,8 @@
     ]
   ],
   "5d951bbad16901a1": "고정됨",
+  "fb151763d0175e84": ["Flagged ", ["flag"]],
+  "c5b1e09a632603d8": "Started by relay",
   "c44f94c59e5d5430": [
     [
       "count",
@@ -19991,7 +20201,6 @@
   "5d4ce58a69bafd3b": "다운로드 중",
   "2aed9f73e41e16ca": ["다운로드 중 ", ["percent"], "%"],
   "fe1fbe68bd6d5208": "서버 다음에 다시 시작",
-  "e821adbeb7085e2f": "나중에",
   "d6a3ce01f1a7330f": "이 앱",
   "013b586a2034d312": "다시 시작하여 업데이트",
   "bf51e139bf7b5f36": "업데이트를 다운로드할 수 없습니다",
@@ -21103,233 +21312,5 @@
   "8a7fde7c3ead39fc": "검토 가이드 준비됨",
   "6d7f7e9d1c304fbf": "검토 가이드 실패",
   "3c0251c48f1b09b1": "가이드 열기",
-  "f105ebba00bd4f07": "검토 가이드를 시작할 수 없습니다",
-  "4cf9f622f256004d": "작업 폴더를 찾을 수 없음",
-  "fcd156036dc2d6e9": "작업 공간을 변경할 수 없습니다.",
-  "a4c53bf5d0a7ed47": "프로젝트 폴더 업데이트됨",
-  "89b07083f1587c13": "대화 작업 공간 업데이트됨",
-  "e7bd97e7e42f893c": "작업 폴더 선택",
-  "39db243430e8a76e": "폴더 사용",
-  "58dcadb35e8e5fce": "대화가 실행되는 컴퓨터에서 폴더를 선택하세요.",
-  "37217296b2d03faf": "프로젝트로 이동…",
-  "16a8dea865f34121": "대상 프로젝트",
-  "0ee67c40e79362f8": "작업 폴더를 찾을 수 없음",
-  "32cfc1bf9dd250a7": "프로젝트 폴더 변경",
-  "23e7449cfd05fb45": "폴더 선택",
-  "9f7c800f44d9f94c": "프로젝트 없이 계속",
-  "8c9cb890056dbc1b": "대화를 프로젝트로 이동",
-  "2df76011417604dd": "이 대화는 빈 폴더에서 계속됩니다. 대화 기록은 여기에 남습니다.",
-  "9ed416604a3e6a5f": "대화 기록은 유지됩니다. 파일은 현재 폴더에 남습니다.",
-  "6837963e9a802a65": "현재 폴더",
-  "cf13d3cec58613fb": "프로젝트 없음",
-  "dbdefddd97dbdbac": "스레드 이동",
-  "2f9f31830b1c82a9": "Failed to flag thread",
-  "2c97066a674b174a": "Failed to change what the team sees",
-  "f7f8f978ca8711fa": "Relay",
-  "0eabd0ddd05841cd": "Flag",
-  "2fbacee4b4c7b412": "No flag",
-  "9e985faf85b0b53a": "Hide from team",
-  "ef69a1556af371d1": "Show to team",
-  "edace71dbb90f766": "Hand over…",
-  "c2949ca7ab07876c": "팀 순위표",
-  "f4ea34838d86f393": "나: #{rank}",
-  "59fe274ff31b22a0": "기록 보내는 중…",
-  "d1b5acacb6d4fcb6": "팀 순위표에 참여하려면 Ari에 로그인하세요.",
-  "7e5bd3a56e32e05b": "팀 순위표에 참여하려면 Ari를 설치하세요.",
-  "d4b830f60aab9e3c": "팀 순위표에 연결할 수 없습니다.",
-  "ba149067b491b605": "팀 순위표가 아직 열리지 않았습니다. Ari를 업데이트하고 나중에 다시 시도하세요.",
-  "936c2f0d37ec6391": "기록이 등록되었습니다. 곧 순위표에 표시됩니다.",
-  "8b4cee70d5177f90": "이름 비공개",
-  "0bc152a492a12716": "스크래치",
-  "aa2534f03870a3f9": "맞힌 공 없음",
-  "e13bcb690bb9c28f": "이번엔 무료",
-  "3d83bccbd9e6b227": "8번 공이 너무 일찍",
-  "163440207bcb77bb": "잘못된 포켓",
-  "24517a21c5ca36f7": "8번 공과 스크래치",
-  "e353b6587c16a231": "지팡이",
-  "c174eedba0edabdc": "황금 큐",
-  "e3114242f399e91b": "빛나는 큐",
-  "59a3f31ee049d0f5": "처음 맞힌 공이 들어갑니다",
-  "b6ab17c9f0d8fece": "{count}샷 동안 전체 경로",
-  "597ea9e53fc7cb87": "공 {count}개를 뚫고 지나감",
-  "3b3a060f716e1b53": "포켓을 클릭해 8번 공을 지정하세요",
-  "c655975d03078dd5": "먼저 포켓을 지정하세요",
-  "3dfd844f131e4d0a": "길게 눌러 모으고, 놓아서 치기",
-  "11b40436e8016644": "Shift로 세밀하게, Esc로 닫기",
-  "c8bf7e23d2bc15ae": "완료",
-  "d25661576338fcf0": "확인 필요",
-  "209d36a8ffe3791c": "클래식",
-  "88b909e76e754bef": "구리",
-  "9ca687520bab7394": "크롬",
-  "00f65fd8e47554b2": "불씨",
-  "637a3c803f6578d7": "테이블 한 번 클리어",
-  "af4bf1e680b765c6": "동메달 획득",
-  "52074a21b1859001": "은메달 획득",
-  "ef059864c4430c66": "금메달 획득",
-  "ec925d6946a88b5b": "큐 고르기",
-  "152ec44c76dca1ec": "큐",
-  "4fa58c8eb16781d2": "새 큐 잠금 해제: {name}",
-  "743592404305841f": "금메달",
-  "aa1a6773ceaf9223": "은메달",
-  "b2c0da632a0a1b98": "동메달",
-  "a8bf31becdf2dc58": "다음 목표: {time} 미만 금메달",
-  "853a57697469a28d": "다음 목표: {time} 미만 은메달",
-  "344ff8f2b12b3d70": "다음 목표: {time} 미만 동메달",
-  "67f492a1bb0c8673": "오늘의 새 최고 기록!",
-  "60f19313f8c6f1a2": "오늘 이 컴퓨터의 기록",
-  "36d880c1abd2d448": "+{seconds}초",
-  "412cfbefb305eb90": "당구",
-  "b2be70822d55f16a": "열기",
-  "52499724d03777c6": "테이블 클리어",
-  "9fab80fe09b3dacf": "플레이 {clock}, 페널티 +{seconds}초, {shots}샷",
-  "03b3f43d7b61d793": "다시 하기",
-  "b94ba10ce3327686": "Could not send the invite.",
-  "ff8fb305723ea32a": "Teammate",
-  "d77f8f798781a575": "Send to a teammate",
-  "162e521d81dd8a12": "Sending...",
-  "bb081b4501ebd5a7": "Send",
-  "ee21ccf63a68b6da": [
-    "Sent to ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ". It shows in their Team section."
-  ],
-  "450f1d251179b352": "Your other thread",
-  "3cc65cf165af9258": "{host} starts iOS Simulators in the cloud with Limrun.",
-  "db9e6e938fcd48f7": "{host} starts Android emulators in the cloud with Limrun.",
-  "ee8d164144fc4b9d": [
-    "Welcome to ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "7da791b649c8a9e2": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " collects anonymous usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "6e1d800ec81fed03": "Choose how Dev, Nightly, and Livemap environments are identified.",
-  "8611403209556d02": "Loading Ari host state…",
-  "cfdb60a560152760": "Ari state requires ari:read access to this environment.",
-  "64d107dd49dd4287": "Signed out",
-  "93014a9ed846193e": " (stale)",
-  "7342bfc328008926": "Running",
-  "f84879ada73428c9": "Installed",
-  "0e2b5ee5d73bcb82": "What the merge button shouts when you merge a pull request.",
-  "9140768ac77bc6cb": "Merge shout",
-  "bb8656ad34e5d279": "Right-click a thread and flag it as urgent, later, or working. Flagged threads show an icon in the sidebar.",
-  "73a23ba0de7b30b5": "Thread flags",
-  "e563a8e3cd4d3198": "Keep threads that Ari relay started in a Relay section of the sidebar, apart from your own. One that needs you, or that you write in, shows with your threads.",
-  "bbb28d48418e5dd7": "Relay section",
-  "81d22242a186e16e": "Show teammates' threads in a Team section, and show yours from a thread's menu. Off takes this machine's threads off the team's list at once; turning it back on lists the ones you marked.",
-  "f0a4bcc0a5b28e88": "Team threads",
-  "31859581b0eb15e6": "Open Ari Library files in the in-app browser beside the thread, even when links open in the system browser. Cmd/Ctrl-click still opens them externally.",
-  "ba793556bc0bd2a9": "Open Ari Library links in the app",
-  "fa02a22577dbe632": "Features",
-  "91f8f57f4b96a2c4": [
-    "Ari agent host · ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "6a4c5e6388da6284": [
-    "Server host: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "1c9265ba953c351a": [
-    "Version: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " · Account:",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    }
-  ],
-  "a6f3ea3bc6ea439a": "Relay",
-  "1b3e1b61a6c2380a": "Service: ",
-  "f7b36ba3a78feafc": [
-    "Listener last seen: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "3fcf5a758d7666d1": [
-    "T3 sign-in expires: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "7288865f1fc6434e": [
-    "Held across this Ari account: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "f5e42da999149093": [
-    "Run on ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ":",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "k": "_gt_value_3",
-        "v": "v"
-      }
-    }
-  ],
-  "33006275548e85a7": [
-    "Install Ari on ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " using your team’s Ari setup instructions."
-  ],
-  "56a64de7353d3632": "Open Ari relay",
-  "6ef9cf6b9a45d8f9": "Ari",
-  "2ed874822db4cc49": "Ari agent host",
-  "f5ed6793ad6d5c13": "Ari Code home",
-  "b3e1323220fa6a6b": "Flagged {flag}",
-  "612cbb12a2f3511e": "Started by relay"
+  "f105ebba00bd4f07": "검토 가이드를 시작할 수 없습니다"
 }

@@ -1,10 +1,18 @@
 # Ari
 
-Settings → Ari holds the switches for the Ari features (merge shout, thread flags, flag sections, the Relay section, team threads, Ari Library links) and shows the Ari CLI account and relay health on each connected server host. On mobile, open the environment in Settings to see its Ari agent host panel. Fix commands run on the named server, including when you connect remotely. Reading this information requires the `ari:read` permission; guest thread access does not include it.
+Settings → Ari holds the switches for the Ari features (merge shout, thread flags, flag sections, the Relay section, team threads, Ari Library links, the menu bar) and shows the Ari CLI account and relay health on each connected server host. On mobile, open the environment in Settings to see its Ari agent host panel. Fix commands run on the named server, including when you connect remotely. Reading this information requires the `ari:read` permission; guest thread access does not include it.
 
 A quiet sidebar dot appears when relay delivery needs attention or messages are held. Held messages on your current environment open the Ari relay site; other environments open their settings. Unbound held messages appear only in the hub’s account-wide list until Ari binds them to an environment. Approval and trust decisions stay on the Ari site. Held messages show senders only.
 
 Threads containing an Ari relay marker show the sender in a badge. In the web and desktop apps, a thread that a relay message started carries the `relay` tag and a relay icon in the sidebar, and sits in a Relay section there, apart from the threads you started; threads started before this was added do not. A relay thread that waits for your approval or answer, or that failed, shows with your own threads until that is dealt with. One you write in yourself stays with your own threads, and one you pin, snooze or settle goes where those go. Settings → Ari → Relay section turns the section off; the icon stays. Folders have no Relay section. The marker is message text and can be forged; the badge, the icon and the section do not verify identity or grant permissions.
+
+## Menu bar (macOS)
+
+The desktop app on macOS shows Ari in the menu bar while it runs, also with its window closed. The dot of the "i" turns yellow when relay messages arrive and red when a message you sent was declined or paused, or when relay delivery on this Mac needs attention; opening the menu clears new messages. Each new message, failed send and delivery problem also shows a notification.
+
+Click a message, in the menu or its notification, to open the thread it was delivered to. A message not delivered yet opens on the Ari relay site, as does a failed send. A delivery problem opens Settings → Ari, which shows the fix command.
+
+**Bring Thread to Front…** in the menu, or ⌘⌥⇧/ from any app, opens thread search in Ari Code. **Quit Ari Code** quits the app completely. Settings → Ari → Menu bar removes the item and frees the shortcut.
 
 ## Thread flags
 

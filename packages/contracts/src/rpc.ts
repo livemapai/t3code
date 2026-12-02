@@ -2436,7 +2436,7 @@ const WsSubscribeTerminalMetadataRpc = Rpc.make(WS_METHODS.subscribeTerminalMeta
 });
 
 const WsAriSubscribeRpc = Rpc.make(WS_METHODS.ariSubscribe, {
-  payload: Schema.Struct({}),
+  payload: Schema.Struct({ includeMessages: Schema.optionalKey(Schema.Boolean) }),
   success: AriState,
   error: EnvironmentAuthorizationError,
   stream: true,

@@ -6253,6 +6253,7 @@
     ]
   ],
   "e45dcf348dd8213e": "This connection cannot change threads.",
+  "4cf9f622f256004d": "Workspace folder missing",
   "4a57287a5c4bd4c6": "Preparing machine",
   "0d6d366bbbfd7ebe": "Rewinding conversation",
   "5fe8a6634a3529f6": "Sending feedback",
@@ -6337,6 +6338,9 @@
   "e4bcec8832791e02": "Failed to open project",
   "2ec3448d40aa5a90": "Cannot add project",
   "5082405bb2a3d920": "This connection cannot add projects.",
+  "fcd156036dc2d6e9": "Could not change the workspace.",
+  "a4c53bf5d0a7ed47": "Project folder updated",
+  "89b07083f1587c13": "Thread workspace updated",
   "e6aeb62f76f62ea7": "Repository name incomplete",
   "981cff7e9d5799b3": "Repository lookup failed",
   "24f2dbfdf9fed41a": "Clone unavailable",
@@ -6349,6 +6353,8 @@
   "ad9786acbc987855": "Create private repository",
   "6e384a750c45e36f": ["Create private repository on ", ["host"]],
   "8fba2e6a4e322633": ["Your ", ["host"], " account"],
+  "e7bd97e7e42f893c": "Choose a workspace folder",
+  "39db243430e8a76e": "Use folder",
   "afeb64b247fd2852": "Create & Clone",
   "5af4328e261126f1": "Clone",
   "81afb4e119ef782b": "Create & Add",
@@ -6359,6 +6365,7 @@
   "e830dd7964291ac8": "Update the server to enable it.",
   "e42d269c5e4530d6": "Unable to run command",
   "e0e454ea066773e1": "An unexpected error occurred.",
+  "58dcadb35e8e5fce": "Choose a folder on the thread's machine.",
   "cf90179b9f9ca510": "Could not add WSL project",
   "8d2f1c8737f1706f": "Start the matching WSL backend, then choose the folder again.",
   "8d74df14454ea6d5": "Choose a folder in the environment the repository is cloned into.",
@@ -6366,6 +6373,7 @@
   "50438f6f8c6a1bfd": "Create",
   "034129c5fe38c1ab": ["Create (", ["shortcut"], ")"],
   "b3c32a92bdd14224": [["action"], " (Enter)"],
+  "3d7f0127e2fee356": "Saving…",
   "3de978c3bdd21ee5": "Cloning",
   "a43f59dc4c63b58f": "Toggle",
   "31b2ff2fd55d999b": "Select",
@@ -7463,6 +7471,8 @@
   "feb74aaaa671c005": "That snooze time has passed. Choose another time.",
   "9fc9c45ad6a9bd17": "Thread action unavailable",
   "c09ae2eda0c0bdb5": "This connection cannot change one or more selected threads.",
+  "4e1697cb5cfb4f03": "Failed to flag thread",
+  "d14c43339d1999d2": "Failed to change what the team sees",
   "b80b9f86f2172c46": "All projects",
   "7f1ecb85ce32596b": "Failed to copy branch",
   "373e4ba119612e4e": "Failed to copy thread ID",
@@ -7541,6 +7551,7 @@
   "1c8202dc72ed807c": "Pinned",
   "3b9253caa570fffe": "Active",
   "abfca5724188e907": "Working",
+  "6b268e06ed44479c": "Relay",
   "738ac7479292dfc6": "Snoozed",
   "663f4b255cfd45d7": "Settled",
   "3fa8f2db539948b2": "Loading",
@@ -8183,10 +8194,16 @@
   "62430a10261a50af": "Settle thread",
   "b4ed06cfd051c3f4": "Wake thread",
   "05c1a270adf3cba8": "Snooze",
+  "f994109aa39aaf46": "Flag",
+  "3699e3b03ba5cc1c": "No flag",
+  "f62e0108cdae3725": "Hide from team",
+  "61184840bfab06cb": "Show to team",
+  "311841977af6b47a": "Hand over…",
   "8b6b79702f5776bd": "Rename thread",
   "3c857a9759c68dc6": "Regenerating…",
   "a63790d180d14271": "Regenerate title",
   "9d28d58651b90271": "Mark unread",
+  "37217296b2d03faf": "Move to project…",
   "73b1134b02efda15": "Continue on another machine…",
   "c3f232dde5df8094": "Show all projects",
   "67e4f470a455ad23": ["Filter by ", ["project"]],
@@ -8909,6 +8926,59 @@
   "984c25ffcae69300": "Add backend",
   "08570ee0982df89d": "Pairing...",
   "3bbae7c96b6cbfc3": "Open app",
+  "c99c18f5a812b8ef": "Scratch",
+  "b7683d7d321e95f7": "No ball hit",
+  "f6521f551c9a4b95": "Free this once",
+  "96b7de9ef6341707": "8 too early",
+  "1ebc249155770e54": "Wrong pocket",
+  "f08363441cd336f3": "Scratch on the 8",
+  "a3ccb13211d19523": "Wand",
+  "ed561e1a57666a7d": "Golden cue",
+  "b24d821709985c10": "Glow cue",
+  "0a962b0c8f549605": "The first ball you hit drops",
+  "969ef766dfd0c30e": ["Full sight for ", ["count"], " shots"],
+  "58183168851bcb64": ["Bursts through ", ["count"], " balls"],
+  "a8e53f75c8424309": "Click a pocket to call the 8",
+  "dad56ad7d4013521": "Call a pocket first",
+  "e9df1c50e6e02b3d": "Hold to charge, release to shoot",
+  "ade3528ae3c9d63e": "Shift for fine aim, Esc to close",
+  "1c725e8326568a6d": ["+", ["seconds"], " s"],
+  "8add73cdf6e718bf": "Classic",
+  "718cfd7e594448bc": "Copper",
+  "5d05022b26267939": "Chrome",
+  "536c2d9077563e57": "Ember",
+  "83ed04010f4be879": "Clear a table",
+  "dacd611a64651935": "Win a bronze medal",
+  "390014a249c5ba51": "Win a silver medal",
+  "274a4da386afe4be": "Win a gold medal",
+  "b92ec7e827a9afee": "Gold medal",
+  "c924f08bc583b70c": "Silver medal",
+  "ae65ddbb41436396": "Bronze medal",
+  "137d38f971902e81": ["Next: gold under ", ["time"]],
+  "788ebdcfcc6c845d": ["Next: silver under ", ["time"]],
+  "e9343710431d3036": ["Next: bronze under ", ["time"]],
+  "429d03d324864f8b": "Billiards",
+  "c5299e893eed9a5b": "Choose a stick",
+  "2beb5480cd9d8b4c": "Stick",
+  "f96490cd4defb9d7": "Done",
+  "4b4347a583a51a97": "Needs you",
+  "e821adbeb7085e2f": "Later",
+  "7b0aa21dde485b57": "Open",
+  "a65b9236dbada6c0": "Table cleared",
+  "6b845dbfd32164dd": [["clock"], " played, +", ["seconds"], " s penalties, ", ["shots"], " shots"],
+  "a07cebe65a2371ad": "New best today!",
+  "010bbb152c56383f": ["New stick unlocked: ", ["name"]],
+  "c76078c9beb4c15a": "Today on this computer",
+  "07e01c607d36d476": "Play again",
+  "d195dfd05d4dcc4b": "Team board",
+  "b3ab94ec5234a280": ["You: #", ["rank"]],
+  "fcbd60b5363ea9e3": "Posting your time…",
+  "96b8cb737668caca": "Sign in to Ari to join the team board.",
+  "9b879c4cfdc584eb": "Install Ari to join the team board.",
+  "fbd39abca39beffa": "The team board could not be reached.",
+  "f5187199089db37d": "The team board is not open yet. Update Ari and try again later.",
+  "b2061c7e79edbe75": "Your time is in. The board will show it soon.",
+  "bb3f6b983531471e": "Name not shared",
   "4ece402ab42212cd": [["seconds"], "s"],
   "8e4c1631604e90ae": [["minutes"], "m ", ["seconds"], "s"],
   "bd43ef78050fc7b2": [["hours"], "h ", ["minutes"], "m"],
@@ -9379,6 +9449,11 @@
   "790f22fda326432d": "The link works once and expires in 24 hours.",
   "22b64f4a5b05269d": "Creating...",
   "ec5e89ce54bc1048": "Create link",
+  "624cda3de4f8ae67": "Could not send the invite.",
+  "1dbe55ee6d9f14e0": "Teammate",
+  "b7f2616e8945198a": "Send to a teammate",
+  "0b70cb45bd25bf11": "Sending...",
+  "3c1b66a2c683daa3": "Send",
   "e2b5f170e6809236": [["guestName"], " is a guest"],
   "012e3236dca5e881": "Guest link active",
   "46215f972e430c49": "Guest",
@@ -9397,6 +9472,14 @@
   "1b8e5125412bfefb": "Share with guest",
   "356ec2ce33231586": "The guest sees the thread as you do, including command output and the agent's reasoning. Each message they send waits for you.",
   "abd89e9eefedf11b": "Done",
+  "bb90d2c93486c75b": [
+    "Sent to ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ". It shows in their Team section."
+  ],
   "18d166056c1ab6ff": "Stop sharing",
   "7a2d510eac9e4587": "Guest link expired",
   "fd895c390f33d87d": "Move this thread",
@@ -9886,6 +9969,7 @@
     ]
   ],
   "5d10a3131a8d5949": "Automation",
+  "3cf5bf678166ed34": "Your other thread",
   "5582011065039481": "Agent",
   "d506b798402041ab": "Send now",
   "0a390286be34ef82": "Saving",
@@ -10417,6 +10501,20 @@
   ],
   "92347683e33e9f02": "Forward to this machine, for any app here",
   "3c7763243445b28d": "Stop server",
+  "98221e86b713e652": "Checking…",
+  "82bae19370780d87": "Check again",
+  "16a8dea865f34121": "Destination project",
+  "0ee67c40e79362f8": "Workspace folder missing",
+  "32cfc1bf9dd250a7": "Change project folder",
+  "23e7449cfd05fb45": "Choose folder",
+  "9f7c800f44d9f94c": "Continue without project",
+  "8c9cb890056dbc1b": "Move thread to project",
+  "2df76011417604dd": "This thread will continue in an empty folder. Its conversation stays here.",
+  "9ed416604a3e6a5f": "The conversation stays with the thread. Files stay in their current folder.",
+  "6837963e9a802a65": "Current folder",
+  "cf13d3cec58613fb": "No project",
+  "7ac4455553fe632a": "Continue",
+  "dbdefddd97dbdbac": "Move thread",
   "2eb5dc55455e0d27": "(empty response)",
   "afe99176d9110617": "Fork from this response",
   "11fc20f20336b19a": "Reply to this response",
@@ -11344,7 +11442,6 @@
   "0ed43d49be8a8631": "Relay status unavailable",
   "2972f2817ea47c52": "Connecting…",
   "8ac7383058617d75": "Available",
-  "98221e86b713e652": "Checking…",
   "4e2581faaf504db5": "Checking relay status",
   "26f1c8878ff5e122": "Adding…",
   "b7839c9072cf0aa7": "Add route",
@@ -11455,7 +11552,6 @@
     ". T3 Code passes your response to the local SSH process and keeps it in memory to reuse for this host. T3 Code does not write it to disk."
   ],
   "1c26f62937f27d39": "SSH keys may replace a password, but your server can still require a verification code.",
-  "7ac4455553fe632a": "Continue",
   "542ef10ed251b050": "Fold command timed out.",
   "f3e4e502366e1243": "Could not change fold posture.",
   "0529864c1b04faee": "Android fold controls",
@@ -11567,6 +11663,8 @@
   "18d65196ac0dc972": "The Android SDK is installed, but no Android device was found. Connect a phone with USB debugging on, or create a virtual device in Android Studio → Device Manager.",
   "728bf6edd6312270": [["host"], " starts iOS Simulators in the cloud with Expo Simulators."],
   "3ed7fdcf0e3fb353": [["host"], " starts Android emulators in the cloud with Expo Simulators."],
+  "5a2d082e5651fa95": [["host"], " starts iOS Simulators in the cloud with Limrun."],
+  "d53628c7b249fe33": [["host"], " starts Android emulators in the cloud with Limrun."],
   "dce85eef4a49db6c": ["Xcode and iOS Simulator are available on ", ["host"], "."],
   "74a3058e993f7089": "Xcode and iOS Simulator are available.",
   "2b8a379e9acdadd9": ["The Android SDK and Emulator are available on ", ["host"], "."],
@@ -11577,13 +11675,11 @@
   "fe07417ad744e88c": "Agent access",
   "aef0117743a4cfda": "Enable device hub",
   "3e49cb6102c735e1": "Allow agents to control devices",
-  "3d7f0127e2fee356": "Saving…",
   "bb13948928f4ce11": "Installing…",
   "f2a8281b4b9a0ea7": "Installing device hub…",
   "6167b12a3a0fa3de": "Starting device hub…",
   "ddca2d2d63ab2f5e": "Updating device hub…",
   "c56f3a08b145b57d": "Device hub is ready.",
-  "82bae19370780d87": "Check again",
   "991c8c9cf2049469": "Installing agent tools…",
   "d29cec697cb73237": "Starting agent tools…",
   "ac676312546f0910": "Updating agent access…",
@@ -12634,7 +12730,13 @@
     ]
   ],
   "e91952ce5869d80c": "now",
-  "edf393ff951b533a": "Welcome to T3 Code",
+  "851f15eec2ea8e4e": [
+    "Welcome to ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "85e54785ad23f0a9": [
     "Setting up",
     " ",
@@ -12650,12 +12752,16 @@
   ],
   "216ab7514aea1d61": "Start without an agent",
   "501ce2d99da8bfd1": "Set up one agent to start.",
-  "b089e0792d542bed": [
-    "T3 Code collects pseudonymous product usage data to improve the app. To opt out, see the",
+  "ba2d4953896f0c8f": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " collects pseudonymous product usage data to improve the app. To opt out, see the",
     " ",
     {
       "t": "a",
-      "i": 1,
+      "i": 2,
       "c": "privacy policy"
     },
     "."
@@ -15185,7 +15291,7 @@
   "355a2fee28a2a337": "Bars",
   "9d870d19f23c6721": "Only built-in themes show artwork, so this theme shows the version pill.",
   "054c67007b708d88": "Only built-in themes show artwork.",
-  "ad0aa38ee9fe8b32": "Choose how Dev and Nightly environments are identified.",
+  "c0a679d31ada6c36": "Choose how Dev, Nightly, and Livemap environments are identified.",
   "ae855c2abea26b43": "Show Dev or Nightly artwork in the sidebar header.",
   "a995ac8a302b6845": "Colors & themes",
   "ae718f151c87307e": "Interface",
@@ -15241,6 +15347,109 @@
       "v": "rt"
     }
   ],
+  "1226d3fedff2d4c5": "Loading Ari host state…",
+  "13b2a0619486b5f0": "Ari state requires ari:read access to this environment.",
+  "6ac112d1fd762a45": "Signed out",
+  "39330c4437e92407": " (stale)",
+  "693ea2b78c273b2a": "Installed",
+  "f9f3f5a213e56730": "Never",
+  "e6e352d7e05ad0f7": "What the merge button shouts when you merge a pull request.",
+  "d2ee1c3affd5829b": "Merge shout",
+  "30744965b7824336": "Off",
+  "c7ffa91ca963536f": "Right-click a thread and flag it as urgent, later, or working. Flagged threads show an icon in the sidebar.",
+  "aec889bda18d2204": "Thread flags",
+  "1e0a771c47e39b96": "Group flagged threads under Urgent, In progress and Later headers at the top of the sidebar, with a colour rail on flagged rows. Off keeps the usual order with only the flag icon. Needs Thread flags.",
+  "4a0d125bdf0be88a": "Flag sections",
+  "278cf9e5bc5be394": "Keep threads that Ari relay started in a Relay section of the sidebar, apart from your own. One that needs you, or that you write in, shows with your threads.",
+  "2fd19df176d0ca06": "Relay section",
+  "ec1b4b94095c56c3": [
+    "Show Ari in the macOS menu bar: relay notifications, a hotkey (",
+    ["shortcut"],
+    ") to bring a thread to the front, and Quit."
+  ],
+  "3229d31f356bf699": "Menu bar",
+  "8810431bd4bd59c3": "Show teammates' threads in a Team section, and show yours from a thread's menu. Off takes this machine's threads off the team's list at once; turning it back on lists the ones you marked.",
+  "278af1057c2fcaa2": "Team threads",
+  "432536b7467345b4": "Open Ari Library files in the in-app browser beside the thread, even when links open in the system browser. Cmd/Ctrl-click still opens them externally.",
+  "1d8118cda86868e9": "Open Ari Library links in the app",
+  "116b16ff12126b05": "Features",
+  "dcede8b6e3278e84": [
+    "Ari agent host · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "23fcdea34a10dcb7": [
+    "Server host: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "7b0d910fda09c932": [
+    "Version: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " · Account:",
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
+  "a6f3ea3bc6ea439a": "Relay",
+  "1b3e1b61a6c2380a": "Service: ",
+  "500673e506ae5032": [
+    "Listener last seen: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "4e56d93fd539c851": [
+    "T3 sign-in expires: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "2e204cf9e7e2bbcc": [
+    "Held across this Ari account: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "3030d4a5ba942f0b": [
+    "Run on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ":",
+    " ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "v": "v"
+      }
+    }
+  ],
+  "8552b201c0d2e283": [
+    "Install Ari on ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " using your team’s Ari setup instructions."
+  ],
+  "56a64de7353d3632": "Open Ari relay",
+  "8e73b883d41d4102": "Off",
   "71b051cc106b540c": [
     [
       "count",
@@ -16857,7 +17066,6 @@
   "d3866ead082d14e5": "Add keybinding",
   "d4345c90894a3220": "Open keybindings.json",
   "e56a8d51219efaa0": "No keybindings match your search.",
-  "30744965b7824336": "Off",
   "67b629d0f2dcabdb": "When I ask",
   "7649181bd2173f19": "Automatic",
   "a0027242afc82925": "Agents send no feedback to the T3 team.",
@@ -17321,7 +17529,6 @@
     },
     " sets up worktree threads with its own commands. They run on this environment's machine with your permissions, and only as approved here: a command whose text changes needs approval again."
   ],
-  "8e73b883d41d4102": "Off",
   "f6a91589456cca50": "Approved",
   "c92657bb7f2293ff": "Needs approval",
   "f1e5c1be1ac92361": "Approve",
@@ -18219,7 +18426,6 @@
   "26fa470bd81ee396": "These permissions apply to this client’s current connection.",
   "1782dacf498be3dc": "Repository conventions",
   "06365705636b0fb8": "Conventional Commits",
-  "f9f3f5a213e56730": "Never",
   "747a2a601e144c99": "Text generation model",
   "a0eb7688cfcce321": "Source control writer model",
   "efc2eb36edee473b": "Inherit",
@@ -20248,6 +20454,7 @@
   "5145e5f0cbd6a98b": "This checkout is no longer available in the selected project and environment.",
   "a1b1741582304d10": "This project has no checkout on this environment.",
   "0ece23c84a555473": "This checkout's environment is no longer available.",
+  "fd2131a6ecc57317": "Ari",
   "236a3358c0e50ed0": "General",
   "009cca2f3dd7fb4d": "Chat",
   "057b5e3a90013be0": "Diffs & pull requests",
@@ -20267,6 +20474,7 @@
   "b35682794f0edef1": "Connections",
   "b9ffed6cd6a28aed": [["label"], " accounts and token"],
   "867dca6444e71536": [["label"], " credentials"],
+  "c0eee8c157e192a1": "Ari agent host",
   "02c2801b9dccd002": "any local files uncommitted changes edited tracked files ignored env build output cleanup",
   "12c1de79bb31a6e0": "storage cleanup run now results report removed kept failed",
   "97338960aeefa5d8": "Worktree cleanup",
@@ -20533,7 +20741,7 @@
   "5d79960ab601b701": "Choose shortcut",
   "2fbd421139ce3c29": "Go back",
   "c4828c33d09ed09c": "Go forward",
-  "18600b36873c0a35": "T3 Code home",
+  "57838ec0319259a7": "Ari Code home",
   "b1b6544a2908aef6": "Issues",
   "883cb1fd1467ce6f": "Usage",
   "aba2fe3ecdb4e1ed": [
@@ -20647,6 +20855,8 @@
     ]
   ],
   "5d951bbad16901a1": "Pinned",
+  "fb151763d0175e84": ["Flagged ", ["flag"]],
+  "c5b1e09a632603d8": "Started by relay",
   "c44f94c59e5d5430": [
     [
       "count",
@@ -20737,7 +20947,6 @@
   "5d4ce58a69bafd3b": "downloading",
   "2aed9f73e41e16ca": ["downloading ", ["percent"], "%"],
   "fe1fbe68bd6d5208": "restarts after the servers",
-  "e821adbeb7085e2f": "Later",
   "d6a3ce01f1a7330f": "This app",
   "013b586a2034d312": "Restart to update",
   "bf51e139bf7b5f36": "Could not download update",
@@ -21917,233 +22126,5 @@
   "8a7fde7c3ead39fc": "Review guide ready",
   "6d7f7e9d1c304fbf": "Review guide failed",
   "3c0251c48f1b09b1": "Open guide",
-  "f105ebba00bd4f07": "Could not start a review guide",
-  "4cf9f622f256004d": "Workspace folder missing",
-  "fcd156036dc2d6e9": "Could not change the workspace.",
-  "a4c53bf5d0a7ed47": "Project folder updated",
-  "89b07083f1587c13": "Thread workspace updated",
-  "e7bd97e7e42f893c": "Choose a workspace folder",
-  "39db243430e8a76e": "Use folder",
-  "58dcadb35e8e5fce": "Choose a folder on the thread's machine.",
-  "37217296b2d03faf": "Move to project…",
-  "16a8dea865f34121": "Destination project",
-  "0ee67c40e79362f8": "Workspace folder missing",
-  "32cfc1bf9dd250a7": "Change project folder",
-  "23e7449cfd05fb45": "Choose folder",
-  "9f7c800f44d9f94c": "Continue without project",
-  "8c9cb890056dbc1b": "Move thread to project",
-  "2df76011417604dd": "This thread will continue in an empty folder. Its conversation stays here.",
-  "9ed416604a3e6a5f": "The conversation stays with the thread. Files stay in their current folder.",
-  "6837963e9a802a65": "Current folder",
-  "cf13d3cec58613fb": "No project",
-  "dbdefddd97dbdbac": "Move thread",
-  "2f9f31830b1c82a9": "Failed to flag thread",
-  "2c97066a674b174a": "Failed to change what the team sees",
-  "f7f8f978ca8711fa": "Relay",
-  "0eabd0ddd05841cd": "Flag",
-  "2fbacee4b4c7b412": "No flag",
-  "9e985faf85b0b53a": "Hide from team",
-  "ef69a1556af371d1": "Show to team",
-  "edace71dbb90f766": "Hand over…",
-  "c2949ca7ab07876c": "Team board",
-  "f4ea34838d86f393": "You: #{rank}",
-  "59fe274ff31b22a0": "Posting your time…",
-  "d1b5acacb6d4fcb6": "Sign in to Ari to join the team board.",
-  "7e5bd3a56e32e05b": "Install Ari to join the team board.",
-  "d4b830f60aab9e3c": "The team board could not be reached.",
-  "ba149067b491b605": "The team board is not open yet. Update Ari and try again later.",
-  "936c2f0d37ec6391": "Your time is in. The board will show it soon.",
-  "8b4cee70d5177f90": "Name not shared",
-  "0bc152a492a12716": "Scratch",
-  "aa2534f03870a3f9": "No ball hit",
-  "e13bcb690bb9c28f": "Free this once",
-  "3d83bccbd9e6b227": "8 too early",
-  "163440207bcb77bb": "Wrong pocket",
-  "24517a21c5ca36f7": "Scratch on the 8",
-  "e353b6587c16a231": "Wand",
-  "c174eedba0edabdc": "Golden cue",
-  "e3114242f399e91b": "Glow cue",
-  "59a3f31ee049d0f5": "The first ball you hit drops",
-  "b6ab17c9f0d8fece": "Full sight for {count} shots",
-  "597ea9e53fc7cb87": "Bursts through {count} balls",
-  "3b3a060f716e1b53": "Click a pocket to call the 8",
-  "c655975d03078dd5": "Call a pocket first",
-  "3dfd844f131e4d0a": "Hold to charge, release to shoot",
-  "11b40436e8016644": "Shift for fine aim, Esc to close",
-  "c8bf7e23d2bc15ae": "Done",
-  "d25661576338fcf0": "Needs you",
-  "209d36a8ffe3791c": "Classic",
-  "88b909e76e754bef": "Copper",
-  "9ca687520bab7394": "Chrome",
-  "00f65fd8e47554b2": "Ember",
-  "637a3c803f6578d7": "Clear a table",
-  "af4bf1e680b765c6": "Win a bronze medal",
-  "52074a21b1859001": "Win a silver medal",
-  "ef059864c4430c66": "Win a gold medal",
-  "ec925d6946a88b5b": "Choose a stick",
-  "152ec44c76dca1ec": "Stick",
-  "4fa58c8eb16781d2": "New stick unlocked: {name}",
-  "743592404305841f": "Gold medal",
-  "aa1a6773ceaf9223": "Silver medal",
-  "b2c0da632a0a1b98": "Bronze medal",
-  "a8bf31becdf2dc58": "Next: gold under {time}",
-  "853a57697469a28d": "Next: silver under {time}",
-  "344ff8f2b12b3d70": "Next: bronze under {time}",
-  "67f492a1bb0c8673": "New best today!",
-  "60f19313f8c6f1a2": "Today on this computer",
-  "36d880c1abd2d448": "+{seconds} s",
-  "412cfbefb305eb90": "Billiards",
-  "b2be70822d55f16a": "Open",
-  "52499724d03777c6": "Table cleared",
-  "9fab80fe09b3dacf": "{clock} played, +{seconds} s penalties, {shots} shots",
-  "03b3f43d7b61d793": "Play again",
-  "b94ba10ce3327686": "Could not send the invite.",
-  "ff8fb305723ea32a": "Teammate",
-  "d77f8f798781a575": "Send to a teammate",
-  "162e521d81dd8a12": "Sending...",
-  "bb081b4501ebd5a7": "Send",
-  "ee21ccf63a68b6da": [
-    "Sent to ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ". It shows in their Team section."
-  ],
-  "450f1d251179b352": "Your other thread",
-  "3cc65cf165af9258": "{host} starts iOS Simulators in the cloud with Limrun.",
-  "db9e6e938fcd48f7": "{host} starts Android emulators in the cloud with Limrun.",
-  "ee8d164144fc4b9d": [
-    "Welcome to ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "7da791b649c8a9e2": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " collects anonymous usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "6e1d800ec81fed03": "Choose how Dev, Nightly, and Livemap environments are identified.",
-  "8611403209556d02": "Loading Ari host state…",
-  "cfdb60a560152760": "Ari state requires ari:read access to this environment.",
-  "64d107dd49dd4287": "Signed out",
-  "93014a9ed846193e": " (stale)",
-  "7342bfc328008926": "Running",
-  "f84879ada73428c9": "Installed",
-  "0e2b5ee5d73bcb82": "What the merge button shouts when you merge a pull request.",
-  "9140768ac77bc6cb": "Merge shout",
-  "bb8656ad34e5d279": "Right-click a thread and flag it as urgent, later, or working. Flagged threads show an icon in the sidebar.",
-  "73a23ba0de7b30b5": "Thread flags",
-  "e563a8e3cd4d3198": "Keep threads that Ari relay started in a Relay section of the sidebar, apart from your own. One that needs you, or that you write in, shows with your threads.",
-  "bbb28d48418e5dd7": "Relay section",
-  "81d22242a186e16e": "Show teammates' threads in a Team section, and show yours from a thread's menu. Off takes this machine's threads off the team's list at once; turning it back on lists the ones you marked.",
-  "f0a4bcc0a5b28e88": "Team threads",
-  "31859581b0eb15e6": "Open Ari Library files in the in-app browser beside the thread, even when links open in the system browser. Cmd/Ctrl-click still opens them externally.",
-  "ba793556bc0bd2a9": "Open Ari Library links in the app",
-  "fa02a22577dbe632": "Features",
-  "91f8f57f4b96a2c4": [
-    "Ari agent host · ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "6a4c5e6388da6284": [
-    "Server host: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "1c9265ba953c351a": [
-    "Version: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " · Account:",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    }
-  ],
-  "a6f3ea3bc6ea439a": "Relay",
-  "1b3e1b61a6c2380a": "Service: ",
-  "f7b36ba3a78feafc": [
-    "Listener last seen: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "3fcf5a758d7666d1": [
-    "T3 sign-in expires: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "7288865f1fc6434e": [
-    "Held across this Ari account: ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "f5e42da999149093": [
-    "Run on ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ":",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "k": "_gt_value_3",
-        "v": "v"
-      }
-    }
-  ],
-  "33006275548e85a7": [
-    "Install Ari on ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " using your team’s Ari setup instructions."
-  ],
-  "56a64de7353d3632": "Open Ari relay",
-  "6ef9cf6b9a45d8f9": "Ari",
-  "2ed874822db4cc49": "Ari agent host",
-  "f5ed6793ad6d5c13": "Ari Code home",
-  "b3e1323220fa6a6b": "Flagged {flag}",
-  "612cbb12a2f3511e": "Started by relay"
+  "f105ebba00bd4f07": "Could not start a review guide"
 }

@@ -1,4 +1,5 @@
 import { OrchestratorMcpFailure } from "@t3tools/contracts";
+import * as AriDeliveries from "../../../ari/AriDeliveries.ts";
 import { OrchestratorToolkit } from "./tools.ts";
 import * as Effect from "effect/Effect";
 
@@ -184,7 +185,11 @@ const handlers = {
         Effect.gen(function* () {
           const scope = yield* McpInvocationContext.McpInvocationContext;
           const service = yield* OrchestratorMcpService.OrchestratorMcpService;
-          return yield* service.sendToThread(scope, input);
+          const sent = yield* service.sendToThread(scope, input);
+          // Only an outside client, the `ari relay listen` listener, delivers relay messages.
+          if (scope.thread === undefined)
+            yield* AriDeliveries.recordDelivery(input.message, sent.threadId);
+          return sent;
         }),
     ),
     // There the thread's parent is here, so only this side can make a follow-up a task.

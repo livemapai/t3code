@@ -3,6 +3,8 @@ import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { useSearch } from "@tanstack/react-router";
 import { AriMergeShout, type EnvironmentId } from "@t3tools/contracts";
 import { Schema } from "effect";
+import { isElectron } from "../../env";
+import { isMacPlatform } from "../../lib/utils";
 import { useEnvironments } from "../../state/environments";
 import { useAriState } from "../../state/ari";
 import { MERGE_SHOUTS, previewMergeShout } from "../pullRequest/mergeShout";
@@ -228,6 +230,27 @@ function RelayShelfRow() {
   );
 }
 
+function MenuBarRow() {
+  const gt = useGT();
+  const searchableSetting = useSearchableSetting();
+  const settings = useScopedSettings();
+  const updateSettings = useUpdateScopedSettings();
+  if (!isElectron || !isMacPlatform(navigator.platform)) return null;
+  return (
+    <SettingsRow
+      {...searchableSetting("ari-menu-bar")}
+      description={gt`Show Ari in the macOS menu bar: relay notifications, a hotkey (${{ shortcut: "⌘⌥⇧/" }}) to bring a thread to the front, and Quit.`}
+      control={
+        <Switch
+          checked={settings.ariMenuBarEnabled}
+          onCheckedChange={(checked) => updateSettings({ ariMenuBarEnabled: Boolean(checked) })}
+          aria-label={gt`Menu bar`}
+        />
+      }
+    />
+  );
+}
+
 function TeamThreadsRow() {
   const gt = useGT();
   const searchableSetting = useSearchableSetting();
@@ -283,6 +306,7 @@ export function AriSettings() {
         <ThreadFlagsRow />
         <ThreadFlagSectionsRow />
         <RelayShelfRow />
+        <MenuBarRow />
         <TeamThreadsRow />
         <LibraryLinksRow />
       </SettingsSection>
