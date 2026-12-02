@@ -1,14 +1,15 @@
-import { Button, Capsule, HStack, Image, Spacer, Text } from "@expo/ui/swift-ui";
+import { Button, Capsule, Circle, HStack, Image, Spacer, Text, ZStack } from "@expo/ui/swift-ui";
 import {
   accessibilityElement,
   accessibilityLabel,
   buttonStyle,
-  tint,
+  contentShape,
   font,
   foregroundStyle,
   frame,
   lineLimit,
   padding,
+  shapes,
   resizable,
 } from "@expo/ui/swift-ui/modifiers";
 import { createLiveActivity, type LiveActivityLayout } from "expo-widgets";
@@ -42,21 +43,29 @@ function VoiceConversation(props: VoiceConversationProps): LiveActivityLayout {
       ))}
     </HStack>
   );
-  const controls = (
-    <HStack spacing={10}>
-      <Button
-        target={props.muted ? "unmute" : "mute"}
-        label={props.muteLabel}
-        systemImage={props.muted ? "mic.fill" : "mic.slash.fill"}
-        modifiers={[buttonStyle("bordered"), tint(ink)]}
-      />
-      <Button
-        target="end"
-        label={props.endLabel}
-        systemImage="phone.down.fill"
-        modifiers={[buttonStyle("bordered"), tint("#FF9A97")]}
-      />
-    </HStack>
+  // Keep the glyphs small while giving each action a full touch target.
+  const callControl = (
+    target: string,
+    label: string,
+    symbol: "mic.fill" | "mic.slash.fill" | "phone.down.fill",
+    color: string,
+  ) => (
+    <Button target={target} modifiers={[buttonStyle("plain"), accessibilityLabel(label)]}>
+      <ZStack modifiers={[frame({ width: 44, height: 44 }), contentShape(shapes.rectangle())]}>
+        <Circle modifiers={[foregroundStyle("#242426"), frame({ width: 30, height: 30 })]} />
+        <HStack
+          modifiers={[
+            frame({
+              width: symbol === "phone.down.fill" ? 17 : symbol === "mic.fill" ? 11 : 16,
+              height: symbol === "phone.down.fill" ? 7 : 16,
+            }),
+            foregroundStyle(color),
+          ]}
+        >
+          <Image systemName={symbol} modifiers={[resizable()]} />
+        </HStack>
+      </ZStack>
+    </Button>
   );
   const logo = (
     <HStack modifiers={[frame({ width: 21, height: 14 })]}>
@@ -81,19 +90,24 @@ function VoiceConversation(props: VoiceConversationProps): LiveActivityLayout {
     compactTrailing: wave,
     minimal: wave,
     expandedLeading: (
-      <HStack spacing={8}>
-        {logo}
-        {title}
+      <HStack spacing={5} modifiers={[frame({ height: 44 }), padding({ leading: 4 })]}>
+        {wave}
+        <Text modifiers={[font({ size: 13, weight: "medium" }), lineLimit(1)]}>{props.status}</Text>
       </HStack>
     ),
     expandedTrailing: (
-      <HStack spacing={6}>
-        {wave}
-        {status}
+      <HStack spacing={0}>
+        {callControl(
+          props.muted ? "unmute" : "mute",
+          props.muteLabel,
+          props.muted ? "mic.slash.fill" : "mic.fill",
+          props.muted ? ink : "#F2F2F4",
+        )}
+        {callControl("end", props.endLabel, "phone.down.fill", "#FF807B")}
       </HStack>
     ),
     expandedCenter: null,
-    expandedBottom: controls,
+    expandedBottom: null,
   };
 }
 
