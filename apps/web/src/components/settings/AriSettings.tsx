@@ -32,8 +32,8 @@ function AriHost({ environmentId, label }: { environmentId: EnvironmentId; label
         <p>
           {query.error ??
             (query.allowed
-              ? gt("Loading Ari host state…")
-              : gt("Ari state requires ari:read access to this environment."))}
+              ? gt`Loading Ari host state…`
+              : gt`Ari state requires ari:read access to this environment.`)}
         </p>
       ) : (
         <>
@@ -44,15 +44,15 @@ function AriHost({ environmentId, label }: { environmentId: EnvironmentId; label
           </p>
           <p>
             <T>
-              Version: <Var>{state.version ?? gt("Unavailable")}</Var> · Account:{" "}
-              <Var>{state.account ?? gt("Signed out")}</Var>
+              Version: <Var>{state.version ?? gt`Unavailable`}</Var> · Account:{" "}
+              <Var>{state.account ?? gt`Signed out`}</Var>
             </T>
           </p>
           <h3 className="flex items-center gap-2 font-medium">
             <T>Relay</T>
             <Badge variant={state.relay.state === "ok" ? "success" : "warning"}>
               {state.relay.state}
-              {state.relay.stale ? gt(" (stale)") : ""}
+              {state.relay.stale ? gt` (stale)` : ""}
             </Badge>
           </h3>
           {state.relay.state === "ok" && (
@@ -60,19 +60,19 @@ function AriHost({ environmentId, label }: { environmentId: EnvironmentId; label
               <p>
                 <T>Service: </T>{" "}
                 {state.relay.serviceRunning
-                  ? gt("Running")
+                  ? gt`Running`
                   : state.relay.serviceInstalled
-                    ? gt("Installed")
-                    : gt("Not installed")}
+                    ? gt`Installed`
+                    : gt`Not installed`}
               </p>
               <p>
                 <T>
-                  Listener last seen: <Var>{state.relay.listeningAt ?? gt("Never")}</Var>
+                  Listener last seen: <Var>{state.relay.listeningAt ?? gt`Never`}</Var>
                 </T>
               </p>
               <p>
                 <T>
-                  T3 sign-in expires: <Var>{state.relay.t3ExpiresAt ?? gt("Unavailable")}</Var>
+                  T3 sign-in expires: <Var>{state.relay.t3ExpiresAt ?? gt`Unavailable`}</Var>
                 </T>
               </p>
               <p>
@@ -103,7 +103,7 @@ function AriHost({ environmentId, label }: { environmentId: EnvironmentId; label
                 variant="outline"
                 onClick={() => copyToClipboard(state.relay.fixCommand!, undefined)}
               >
-                {isCopied ? gt("Copied") : gt("Copy command")}
+                {isCopied ? gt`Copied` : gt`Copy command`}
               </Button>
             </div>
           )}
@@ -135,7 +135,7 @@ function MergeShoutRow() {
   return (
     <SettingsRow
       {...searchableSetting("ari-ship-it-sound")}
-      description={gt("What the merge button shouts when you merge a pull request.")}
+      description={gt`What the merge button shouts when you merge a pull request.`}
       control={
         <Select
           value={settings.ariMergeSoundEnabled ? settings.ariMergeShout : "off"}
@@ -148,8 +148,8 @@ function MergeShoutRow() {
             }
           }}
         >
-          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Merge shout")}>
-            <SelectValue>{settings.ariMergeSoundEnabled ? shout.name : gt("Off")}</SelectValue>
+          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Merge shout`}>
+            <SelectValue>{settings.ariMergeSoundEnabled ? shout.name : gt`Off`}</SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>
             {Object.entries(MERGE_SHOUTS).map(([value, { name }]) => (
@@ -175,14 +175,12 @@ function ThreadFlagsRow() {
   return (
     <SettingsRow
       {...searchableSetting("ari-thread-flags")}
-      description={gt(
-        "Right-click a thread and flag it as urgent, later, or working. Flagged threads show an icon in the sidebar.",
-      )}
+      description={gt`Right-click a thread and flag it as urgent, later, or working. Flagged threads show an icon in the sidebar.`}
       control={
         <Switch
           checked={settings.ariThreadFlagsEnabled}
           onCheckedChange={(checked) => updateSettings({ ariThreadFlagsEnabled: Boolean(checked) })}
-          aria-label={gt("Thread flags")}
+          aria-label={gt`Thread flags`}
         />
       }
     />
@@ -197,9 +195,7 @@ function ThreadFlagSectionsRow() {
   return (
     <SettingsRow
       {...searchableSetting("ari-thread-flag-sections")}
-      description={gt(
-        "Group flagged threads under Urgent, In progress and Later headers at the top of the sidebar, with a colour rail on flagged rows. Off keeps the usual order with only the flag icon. Needs Thread flags.",
-      )}
+      description={gt`Group flagged threads under Urgent, In progress and Later headers at the top of the sidebar, with a colour rail on flagged rows. Off keeps the usual order with only the flag icon. Needs Thread flags.`}
       control={
         <Switch
           checked={settings.ariThreadFlagsEnabled && settings.ariThreadFlagSectionsEnabled}
@@ -207,7 +203,7 @@ function ThreadFlagSectionsRow() {
           onCheckedChange={(checked) =>
             updateSettings({ ariThreadFlagSectionsEnabled: Boolean(checked) })
           }
-          aria-label={gt("Flag sections")}
+          aria-label={gt`Flag sections`}
         />
       }
     />
@@ -222,14 +218,12 @@ function RelayShelfRow() {
   return (
     <SettingsRow
       {...searchableSetting("ari-relay-shelf")}
-      description={gt(
-        "Keep threads that Ari relay started in a Relay section of the sidebar, apart from your own. One that needs you, or that you write in, shows with your threads.",
-      )}
+      description={gt`Keep threads that Ari relay started in a Relay section of the sidebar, apart from your own. One that needs you, or that you write in, shows with your threads.`}
       control={
         <Switch
           checked={settings.ariRelayShelfEnabled}
           onCheckedChange={(checked) => updateSettings({ ariRelayShelfEnabled: Boolean(checked) })}
-          aria-label={gt("Relay section")}
+          aria-label={gt`Relay section`}
         />
       }
     />
@@ -245,15 +239,12 @@ function MenuBarRow() {
   return (
     <SettingsRow
       {...searchableSetting("ari-menu-bar")}
-      description={gt(
-        "Show Ari in the macOS menu bar: relay notifications, a hotkey ({shortcut}) to bring a thread to the front, and Quit.",
-        { shortcut: "⌘⌥⇧/" },
-      )}
+      description={gt`Show Ari in the macOS menu bar: relay notifications, a hotkey (${{ shortcut: "⌘⌥⇧/" }}) to bring a thread to the front, and Quit.`}
       control={
         <Switch
           checked={settings.ariMenuBarEnabled}
           onCheckedChange={(checked) => updateSettings({ ariMenuBarEnabled: Boolean(checked) })}
-          aria-label={gt("Menu bar")}
+          aria-label={gt`Menu bar`}
         />
       }
     />
@@ -270,14 +261,12 @@ function TeamThreadsRow() {
       serverScoped
       {...searchableSetting("ari-team-threads")}
       settingKeys={["ariTeamThreadsEnabled"]}
-      description={gt(
-        "Show teammates' threads in a Team section, and show yours from a thread's menu. Off takes this machine's threads off the team's list at once; turning it back on lists the ones you marked.",
-      )}
+      description={gt`Show teammates' threads in a Team section, and show yours from a thread's menu. Off takes this machine's threads off the team's list at once; turning it back on lists the ones you marked.`}
       control={
         <Switch
           checked={settings.ariTeamThreadsEnabled}
           onCheckedChange={(checked) => updateSettings({ ariTeamThreadsEnabled: Boolean(checked) })}
-          aria-label={gt("Team threads")}
+          aria-label={gt`Team threads`}
         />
       }
     />
@@ -292,16 +281,14 @@ function LibraryLinksRow() {
   return (
     <SettingsRow
       {...searchableSetting("ari-library-links")}
-      description={gt(
-        "Open Ari Library files in the in-app browser beside the thread, even when links open in the system browser. Cmd/Ctrl-click still opens them externally.",
-      )}
+      description={gt`Open Ari Library files in the in-app browser beside the thread, even when links open in the system browser. Cmd/Ctrl-click still opens them externally.`}
       control={
         <Switch
           checked={settings.ariLibraryLinksInAppEnabled}
           onCheckedChange={(checked) =>
             updateSettings({ ariLibraryLinksInAppEnabled: Boolean(checked) })
           }
-          aria-label={gt("Open Ari Library links in the app")}
+          aria-label={gt`Open Ari Library links in the app`}
         />
       }
     />
@@ -314,7 +301,7 @@ export function AriSettings() {
   const { machine } = useSearch({ from: "/_chat/settings" });
   return (
     <SettingsPageContainer>
-      <SettingsSection id="ari-features" title={gt("Features")}>
+      <SettingsSection id="ari-features" title={gt`Features`}>
         <MergeShoutRow />
         <ThreadFlagsRow />
         <ThreadFlagSectionsRow />

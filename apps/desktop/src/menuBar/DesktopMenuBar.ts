@@ -96,36 +96,30 @@ function problemText(problem: ListenerProblem, appName: string) {
     switch (problem.kind) {
       case "ariMissing":
         return [
-          m(msg("{cli} is not installed"), { cli: ARI_CLI }),
-          m(msg("The {ari} relay needs {cli}, the {ari} command line tool."), {
-            ari: ARI,
-            cli: ARI_CLI,
-          }),
+          m(msg`${{ cli: ARI_CLI }} is not installed`),
+          m(
+            msg`The ${{ ari: ARI }} relay needs ${{ cli: ARI_CLI }}, the ${{ ari: ARI }} command line tool.`,
+          ),
         ];
       case "signedOut":
         return [
-          m(msg("Signed out of {ari}"), { ari: ARI }),
-          m(msg("Relay messages are not delivered to {appName} until you sign in again."), {
-            appName,
-          }),
+          m(msg`Signed out of ${{ ari: ARI }}`),
+          m(msg`Relay messages are not delivered to ${{ appName }} until you sign in again.`),
         ];
       case "unsupported":
         return [
-          m(msg("{cli} is out of date"), { cli: ARI_CLI }),
-          m(msg("This version of {cli} is too old for the relay in {appName}."), {
-            cli: ARI_CLI,
-            appName,
-          }),
+          m(msg`${{ cli: ARI_CLI }} is out of date`),
+          m(msg`This version of ${{ cli: ARI_CLI }} is too old for the relay in ${{ appName }}.`),
         ];
       case "forbidden":
         return [
-          m(msg("{ari} relay access denied"), { ari: ARI }),
-          m(msg("{ari} does not let this account read the relay."), { ari: ARI }),
+          m(msg`${{ ari: ARI }} relay access denied`),
+          m(msg`${{ ari: ARI }} does not let this account read the relay.`),
         ];
       case "notInstalled":
         return [
           m(msg("No relay listener on this Mac")),
-          m(msg("Messages to you are not delivered into {appName} threads."), { appName }),
+          m(msg`Messages to you are not delivered into ${{ appName }} threads.`),
         ];
       case "stopped":
         return [
@@ -139,40 +133,37 @@ function problemText(problem: ListenerProblem, appName: string) {
         ];
       case "unreachable":
         return [
-          m(msg("Cannot reach the {ari} relay"), { ari: ARI }),
-          m(msg("{cli} could not reach {ari}; the menu shows what it saw last."), {
-            cli: ARI_CLI,
-            ari: ARI,
-          }),
+          m(msg`Cannot reach the ${{ ari: ARI }} relay`),
+          m(
+            msg`${{ cli: ARI_CLI }} could not reach ${{ ari: ARI }}; the menu shows what it saw last.`,
+          ),
         ];
     }
   })();
   const fix =
     problem.fixCommand === null
       ? null
-      : m(msg("To fix it, run {command} in Terminal."), { command: problem.fixCommand });
+      : m(msg`To fix it, run ${{ command: problem.fixCommand }} in Terminal.`);
   return { title, detail, fix };
 }
 
 function inboxItemLabel(item: AriRelayInboxItem, unseen: boolean) {
   const label =
     item.status === "held"
-      ? m(msg("{from} (waits for your approval): {preview}"), {
-          from: item.from,
-          preview: item.preview,
-        })
-      : m(msg("{from}: {preview}", { $context: "relay message sender and its first line" }), {
-          from: item.from,
-          preview: item.preview,
-        });
+      ? m(msg`${{ from: item.from }} (waits for your approval): ${{ preview: item.preview }}`)
+      : m(
+          msg({
+            context: "relay message sender and its first line",
+          })`${{ from: item.from }}: ${{ preview: item.preview }}`,
+        );
   return truncate(`${unseen ? "● " : ""}${label}`);
 }
 
 function failureLabel(failure: AriRelaySendFailure, unseen: boolean) {
   const label =
     failure.reason === "declined"
-      ? m(msg("To {to}, declined: {preview}"), { to: failure.to, preview: failure.preview })
-      : m(msg("To {to}, paused: {preview}"), { to: failure.to, preview: failure.preview });
+      ? m(msg`To ${{ to: failure.to }}, declined: ${{ preview: failure.preview }}`)
+      : m(msg`To ${{ to: failure.to }}, paused: ${{ preview: failure.preview }}`);
   return truncate(`${unseen ? "● " : ""}${label}`);
 }
 
@@ -184,18 +175,18 @@ function notificationContent(event: MenuBarEvent, appName: string) {
         subtitle:
           event.item.status === "held"
             ? m(msg("Waits for your approval"))
-            : m(msg("{ari} relay"), { ari: ARI }),
+            : m(msg`${{ ari: ARI }} relay`),
         body: event.item.preview,
       };
     case "failure":
       return event.failure.reason === "declined"
         ? {
-            title: m(msg("Not delivered to {to}"), { to: event.failure.to }),
-            subtitle: m(msg("Declined", { $context: "relay message status" })),
+            title: m(msg`Not delivered to ${{ to: event.failure.to }}`),
+            subtitle: m(msg({ context: "relay message status" })`Declined`),
             body: event.failure.preview,
           }
         : {
-            title: m(msg("Paused: message to {to}"), { to: event.failure.to }),
+            title: m(msg`Paused: message to ${{ to: event.failure.to }}`),
             subtitle: m(msg("Waits for their approval: the agents went back and forth")),
             body: event.failure.preview,
           };
@@ -203,7 +194,7 @@ function notificationContent(event: MenuBarEvent, appName: string) {
       const text = problemText(event.problem, appName);
       return {
         title: text.title,
-        subtitle: m(msg("{ari} relay listener"), { ari: ARI }),
+        subtitle: m(msg`${{ ari: ARI }} relay listener`),
         body: text.fix === null ? text.detail : `${text.detail}\n${text.fix}`,
       };
     }
@@ -330,8 +321,8 @@ const make = Effect.gen(function* () {
         {
           label:
             state?.account == null
-              ? m(msg("{ari} relay"), { ari: ARI })
-              : m(msg("{ari} relay · {account}"), { ari: ARI, account: state.account }),
+              ? m(msg`${{ ari: ARI }} relay`)
+              : m(msg`${{ ari: ARI }} relay · ${{ account: state.account }}`),
           enabled: false,
         },
       ];
@@ -342,8 +333,7 @@ const make = Effect.gen(function* () {
         if (text.fix !== null) template.push({ label: text.fix, enabled: false });
       } else {
         template.push({
-          label:
-            state === null ? m(msg("Checking…")) : m(msg("Delivering to {appName}"), { appName }),
+          label: state === null ? m(msg("Checking…")) : m(msg`Delivering to ${{ appName }}`),
           enabled: false,
         });
       }
@@ -351,7 +341,7 @@ const make = Effect.gen(function* () {
       template.push({ type: "separator" });
       template.push({
         type: "header",
-        label: m(msg("Inbox", { $context: "menu section, relay messages to you" })),
+        label: m(msg({ context: "menu section, relay messages to you" })`Inbox`),
       });
       const inbox = state?.relay.inbox?.slice(0, INBOX_ITEMS) ?? [];
       if (inbox.length === 0) template.push({ label: m(msg("No messages")), enabled: false });
@@ -369,7 +359,7 @@ const make = Effect.gen(function* () {
         template.push({ type: "separator" });
         template.push({
           type: "header",
-          label: m(msg("Not delivered", { $context: "menu section, relay messages you sent" })),
+          label: m(msg({ context: "menu section, relay messages you sent" })`Not delivered`),
         });
         for (const failure of failures) {
           template.push({
@@ -389,16 +379,16 @@ const make = Effect.gen(function* () {
           click: threadSearch,
         },
         {
-          label: m(msg("Open {ari} Relay Inbox"), { ari: ARI }),
+          label: m(msg`Open ${{ ari: ARI }} Relay Inbox`),
           click: () => runAction("open-inbox", openExternal(relayPageUrl("inbox"))),
         },
         {
-          label: m(msg("{ari} Settings…"), { ari: ARI }),
+          label: m(msg`${{ ari: ARI }} Settings…`),
           click: () => runAction("open-settings", dispatchMenuAction("ari.openSettings")),
         },
         { type: "separator" },
         {
-          label: m(msg("Quit {appName}"), { appName }),
+          label: m(msg`Quit ${{ appName }}`),
           click: () =>
             runAction(
               "quit",
@@ -411,15 +401,14 @@ const make = Effect.gen(function* () {
 
     const toolTip = () => {
       if (model.problem !== null) {
-        return m(msg("{ari} relay: {problem}"), {
-          ari: ARI,
-          problem: problemText(model.problem, appName).title,
-        });
+        return m(
+          msg`${{ ari: ARI }} relay: ${{ problem: problemText(model.problem, appName).title }}`,
+        );
       }
       const count = model.memory.unseen.length + model.memory.unseenFailures.length;
       return count === 0
-        ? m(msg("{ari} relay"), { ari: ARI })
-        : m(msg("{ari} relay: {count} new"), { ari: ARI, count: String(count) });
+        ? m(msg`${{ ari: ARI }} relay`)
+        : m(msg`${{ ari: ARI }} relay: ${{ count: String(count) }} new`);
     };
 
     const persist = Effect.gen(function* () {
