@@ -12301,5 +12301,9 @@
   "27d76249d09eb69f": "Review-Leitfaden bereit",
   "faa3bb26abb39c93": "Review-Leitfaden fehlgeschlagen",
   "b7df38b7d8792d78": "Leitfaden öffnen",
-  "9e91e9a77b664e4e": "Review-Leitfaden konnte nicht gestartet werden"
+  "9e91e9a77b664e4e": "Review-Leitfaden konnte nicht gestartet werden",
+  "bf316a4107bf7b14": "Markierte Threads oben in der Seitenleiste unter den Überschriften Dringend, In Arbeit und Später gruppieren, mit einem Farbbalken an markierten Zeilen. Aus behält die übliche Reihenfolge, nur mit dem Markierungssymbol. Erfordert Thread-Markierungen.",
+  "63958a856d3a2d4e": "Markierungsabschnitte",
+  "801f63a165127638": "Ari in der macOS-Menüleiste anzeigen: Relay-Benachrichtigungen, ein Tastenkürzel ({shortcut}), um einen Thread nach vorne zu holen, und Beenden.",
+  "de37c49f858a6b2e": "Menüleiste"
 }

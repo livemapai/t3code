@@ -12308,5 +12308,9 @@
   "27d76249d09eb69f": "Granskningsguiden är klar",
   "faa3bb26abb39c93": "Granskningsguiden misslyckades",
   "b7df38b7d8792d78": "Öppna guiden",
-  "9e91e9a77b664e4e": "Kunde inte starta en granskningsguide"
+  "9e91e9a77b664e4e": "Kunde inte starta en granskningsguide",
+  "bf316a4107bf7b14": "Gruppera flaggade trådar under rubrikerna Brådskande, Pågår och Senare högst upp i sidofältet, med en färgad list på flaggade rader. Av behåller den vanliga ordningen med bara flaggikonen. Kräver Trådflaggor.",
+  "63958a856d3a2d4e": "Flaggsektioner",
+  "801f63a165127638": "Visa Ari i menyraden i macOS: relay-aviseringar, ett kortkommando ({shortcut}) för att ta fram en tråd och Avsluta.",
+  "de37c49f858a6b2e": "Menyrad"
 }

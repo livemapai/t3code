@@ -69,6 +69,7 @@ const clientSettings: ClientSettings = {
   ariThreadFlagSectionsEnabled: true,
   ariRelayShelfEnabled: true,
   ariLibraryLinksInAppEnabled: true,
+  ariMenuBarEnabled: true,
   threadDetailsUsageEnabled: false,
   threadDetailsItems: {},
   sidebarWorkingShelfEnabled: false,

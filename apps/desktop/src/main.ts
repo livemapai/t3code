@@ -16,6 +16,7 @@ import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+import * as Socket from "effect/socket/Socket";
 
 import * as Electron from "electron";
 
@@ -57,6 +58,8 @@ import * as DesktopServerExposure from "./backend/DesktopServerExposure.ts";
 import * as DesktopClientSettings from "./settings/DesktopClientSettings.ts";
 import * as DesktopSavedEnvironments from "./settings/DesktopSavedEnvironments.ts";
 import * as DesktopSnapShot from "./snapShot/DesktopSnapShot.ts";
+import * as DesktopAriRelayFeed from "./menuBar/DesktopAriRelayFeed.ts";
+import * as DesktopMenuBar from "./menuBar/DesktopMenuBar.ts";
 import * as DesktopAppSettings from "./settings/DesktopAppSettings.ts";
 import * as DesktopPreReadyFileSystem from "./app/DesktopPreReadyFileSystem.ts";
 import * as DesktopPreReadyPlatform from "./app/DesktopPreReadyPlatform.ts";
@@ -212,6 +215,13 @@ const layerDesktopApplication = Layer.mergeAll(
   DesktopLifecycle.layer,
   layerDesktopAppActivation,
   DesktopWebLinks.layer,
+  // The same DesktopWebLinks layer as above, so links still queue in one place.
+  DesktopMenuBar.layer.pipe(
+    Layer.provide(DesktopWebLinks.layer),
+    Layer.provide(
+      DesktopAriRelayFeed.layer.pipe(Layer.provide(Socket.layerWebSocketConstructorGlobal)),
+    ),
+  ),
   DesktopApplicationMenu.layer,
   DesktopLinuxUrlHandler.layer,
   DesktopCliCommand.layer,

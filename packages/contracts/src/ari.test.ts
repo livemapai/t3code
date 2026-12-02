@@ -1,6 +1,6 @@
 import { expect, it } from "vite-plus/test";
 import * as Schema from "effect/Schema";
-import { AriState, ariAttentionTarget } from "./ari.ts";
+import { AriState, ariAttentionTarget, ariMessageMarker } from "./ari.ts";
 
 const decode = Schema.decodeUnknownSync(AriState);
 const state: AriState = {
@@ -43,4 +43,17 @@ it("drops prompt text at the wire boundary", () => {
     relay: { ...state.relay, prompt: "private" },
   });
   expect(JSON.stringify(decoded)).not.toContain("private");
+});
+it.each([
+  [
+    "Relay message 3ec8b210-6c52-4a43-9c1e-0f5b2d7d9a11 from Tomas Witek. It reached this thread.",
+    { from: "Tomas Witek", messageId: "3ec8b210-6c52-4a43-9c1e-0f5b2d7d9a11" },
+  ],
+  [
+    "Body\nRelay message 3ec8b210-6c52-4a43-9c1e-0f5b2d7d9a11 from Ada, answering c0ffee00-0000-4000-8000-000000000001.",
+    { from: "Ada", messageId: "3ec8b210-6c52-4a43-9c1e-0f5b2d7d9a11" },
+  ],
+  ["Quoting: Relay message 3ec8b210-6c52-4a43-9c1e-0f5b2d7d9a11 from Ada.", null],
+])("reads the relay marker %#", (text, expected) => {
+  expect(ariMessageMarker(text)).toEqual(expected);
 });

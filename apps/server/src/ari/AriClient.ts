@@ -68,8 +68,12 @@ const make = Effect.gen(function* () {
           }),
       ),
     );
-    // Relay health failures retain a structured status envelope even with exit 1.
-    if (result.code === 1 && args[0] === "relay" && args[1] === "status") {
+    // Relay health failures keep a structured status envelope: ari exits 4, or 2 for a sign-in.
+    if (
+      (result.code === 1 || result.code === 2 || result.code === 4) &&
+      args[0] === "relay" &&
+      args[1] === "status"
+    ) {
       const status = yield* decodeJson(result.stdout).pipe(
         Effect.mapError((cause) => new AriReadError({ state: "unsupported", cause })),
       );
