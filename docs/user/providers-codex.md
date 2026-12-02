@@ -169,7 +169,9 @@ to your next conversation.
 
 On mobile, start voice with the app open. Once it shows **Listening** or **Speaking**,
 you can lock the phone or switch apps and keep talking. Return to the thread to mute
-or end the conversation. On Android you can tap the ongoing notification to return.
+or end the conversation. On iPhone, a Live Activity shows the microphone status in
+the Dynamic Island and on the Lock Screen. Tap it to return to the call. On Android
+you can tap the ongoing notification to return.
 Leaving the thread ends the conversation. Background voice requires a mobile build
 that includes this feature.
 

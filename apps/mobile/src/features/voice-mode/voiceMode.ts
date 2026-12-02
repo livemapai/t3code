@@ -17,6 +17,7 @@ import type * as WebRTC from "react-native-webrtc";
 import { connectionAtomRuntime } from "../../connection/runtime";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { setVoiceAudioActive } from "./voiceAudio";
+import { observeVoiceLiveActivity } from "./voiceLiveActivity";
 
 /**
  * False on binaries built before react-native-webrtc was added. Importing the
@@ -74,6 +75,8 @@ export const voiceMode = new VoiceModeController({
   playRemoteAudio: () => () => undefined,
   openSession: makeVoiceSessionOpener(runOnConnectionRuntime, m),
 });
+
+void observeVoiceLiveActivity(voiceMode);
 
 let previousPhase: VoiceModePhase = "idle";
 let routedAudio = false;
