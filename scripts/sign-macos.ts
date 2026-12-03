@@ -1,3 +1,4 @@
+// @effect-diagnostics nodeBuiltinImport:off - electron-builder invokes this hook directly.
 import * as NodePath from "node:path";
 import { sign as signApplication, type SignOptions } from "@electron/osx-sign";
 
