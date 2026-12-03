@@ -1,5 +1,12 @@
+import { presentThreadShell } from "@t3tools/client-runtime/state/models";
+import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
+import {
+  pendingSubagentRequestsByThread,
+  type RolledUpRequest,
+} from "@t3tools/client-runtime/state/threads";
 import {
   isListedThreadLineage,
+  type EnvironmentId,
   type OrchestrationProjectShell,
   type OrchestrationV2ShellStreamItem,
   type OrchestrationV2ShellThreadStatus,
@@ -32,33 +39,30 @@ export interface MenuBarShell {
 
 export const emptyMenuBarShell = (): MenuBarShell => ({ projects: new Map(), threads: new Map() });
 
-export function applyShellItem(shell: MenuBarShell, item: OrchestrationV2ShellStreamItem): void {
+export function applyShellItem(shell: MenuBarShell, item: OrchestrationV2ShellStreamItem): boolean {
   switch (item.kind) {
     case "snapshot":
-      // A snapshot naming resolved roots only refreshes those projects' repository identities.
-      if (item.resolvedRepositoryIdentityRoots === undefined) {
-        shell.projects.clear();
-        shell.threads.clear();
-        for (const thread of item.snapshot.threads) shell.threads.set(thread.id, thread);
-      }
+      // Marked snapshots only refresh repository identities, which the menu does not use.
+      if (item.resolvedRepositoryIdentityRoots !== undefined) return false;
+      shell.projects.clear();
+      shell.threads.clear();
+      for (const thread of item.snapshot.threads) shell.threads.set(thread.id, thread);
       for (const project of item.snapshot.projects) shell.projects.set(project.id, project);
-      return;
+      return true;
     case "project.updated":
       shell.projects.set(item.project.id, item.project);
-      return;
+      return true;
     case "project.removed":
-      shell.projects.delete(item.projectId);
-      return;
+      return shell.projects.delete(item.projectId);
     case "thread.updated":
-      if (item.location === "active") shell.threads.set(item.thread.id, item.thread);
-      else shell.threads.delete(item.thread.id);
-      return;
+      if (item.location !== "active") return shell.threads.delete(item.thread.id);
+      shell.threads.set(item.thread.id, item.thread);
+      return true;
     case "thread.removed":
-      if (item.location === "active") shell.threads.delete(item.threadId);
-      return;
+      return item.location === "active" && shell.threads.delete(item.threadId);
     case "synchronized":
     case "snapshot-required":
-      return;
+      return false;
   }
 }
 
@@ -85,19 +89,18 @@ function requestStatus(thread: OrchestrationV2ThreadShell): RequestStatus | null
 /** Null for a settled thread: nothing runs, nothing waits on the user, nothing new to read. */
 function threadStatus(
   thread: OrchestrationV2ThreadShell,
-  subagentRequest: RequestStatus | null,
+  subagentRequest: RolledUpRequest | null,
 ): MenuBarThreadStatus | null {
   const request = requestStatus(thread);
   if (request === "approval" || subagentRequest === "approval") return "approval";
-  if (request === "input" || subagentRequest === "input") return "input";
-  if (
-    (thread.activityRunStatus ?? null) !== null ||
-    LIVE_STATUSES[thread.status] === true ||
-    (thread.status !== "failed" &&
-      backgroundWorkHoldsCompletion(thread.pendingBackgroundTasks ?? []))
-  ) {
-    return "running";
-  }
+  if (request === "input" || subagentRequest !== null) return "input";
+  const runtimeStatus = thread.activityRunStatus ?? thread.status;
+  const waitingForBackground =
+    thread.status !== "failed" &&
+    backgroundWorkHoldsCompletion(thread.pendingBackgroundTasks ?? []);
+  if (waitingForBackground || (runtimeStatus === "running" && thread.blockedOnThreadWait === true))
+    return null;
+  if (LIVE_STATUSES[runtimeStatus] === true) return "running";
   if (thread.latestRunId === null) return null;
   const lastVisitedAt = millis(thread.lastVisitedAt);
   // Older shells without a completion time date a finished run by the shell's last change.
@@ -135,16 +138,15 @@ export interface MenuBarThreadGroup {
  * Unsettled listed threads, most urgent first and then most recently changed, capped per project
  * and in total. Projects keep the order of their first thread. A subagent's question is its root's.
  */
-export function menuBarThreadGroups(shell: MenuBarShell): ReadonlyArray<MenuBarThreadGroup> {
-  const subagentRequests = new Map<ThreadId, RequestStatus>();
-  for (const thread of shell.threads.values()) {
-    if (isListedThreadLineage(thread.lineage)) continue;
-    const request = requestStatus(thread);
-    if (request === null || subagentRequests.get(thread.lineage.rootThreadId) === "approval") {
-      continue;
-    }
-    subagentRequests.set(thread.lineage.rootThreadId, request);
-  }
+export function menuBarThreadView(
+  shell: MenuBarShell,
+  environmentId: EnvironmentId,
+  now: DateTime.Utc,
+): { readonly groups: ReadonlyArray<MenuBarThreadGroup>; readonly nextWakeAt: number | null } {
+  const subagentRequests = pendingSubagentRequestsByThread([...shell.threads.values()]);
+  const nowIso = DateTime.formatIso(now);
+  const nowMs = DateTime.toEpochMillis(now);
+  let nextWakeAt: number | null = null;
 
   const candidates: Array<{
     readonly thread: OrchestrationV2ThreadShell;
@@ -153,8 +155,22 @@ export function menuBarThreadGroups(shell: MenuBarShell): ReadonlyArray<MenuBarT
   }> = [];
   for (const thread of shell.threads.values()) {
     if (!isListedThreadLineage(thread.lineage) || !shell.projects.has(thread.projectId)) continue;
-    const status = threadStatus(thread, subagentRequests.get(thread.id) ?? null);
+    if (thread.settledOverride === "settled") continue;
+    const subagentRequest = subagentRequests.get(thread.id) ?? null;
+    const status = threadStatus(thread, subagentRequest);
     if (status === null) continue;
+    const snoozedUntil = millis(thread.snoozedUntil);
+    if (snoozedUntil !== null && snoozedUntil > nowMs) {
+      const presented = presentThreadShell(
+        environmentId,
+        thread,
+        subagentRequest === "user_only_input" ? "user_input" : subagentRequest,
+      );
+      if (effectiveSnoozed(presented, { now: nowIso })) {
+        nextWakeAt = Math.min(nextWakeAt ?? snoozedUntil, snoozedUntil);
+        continue;
+      }
+    }
     candidates.push({ thread, status, changedAt: DateTime.toEpochMillis(thread.updatedAt) });
   }
   candidates.sort(
@@ -175,11 +191,14 @@ export function menuBarThreadGroups(shell: MenuBarShell): ReadonlyArray<MenuBarT
     rows.push({ threadId: thread.id, title: thread.title, status });
     total += 1;
   }
-  return Array.from(groups, ([projectId, threads]) => ({
-    projectId,
-    title: shell.projects.get(projectId)!.title,
-    threads,
-  }));
+  return {
+    groups: Array.from(groups, ([projectId, threads]) => ({
+      projectId,
+      title: shell.projects.get(projectId)!.title,
+      threads,
+    })),
+    nextWakeAt,
+  };
 }
 
 export function sameThreadGroups(

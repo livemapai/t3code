@@ -3,9 +3,14 @@ import {
   type ClientSettings,
   DEFAULT_CLIENT_SETTINGS,
   EnvironmentId,
+  ProjectId,
+  ProviderInstanceId,
+  RunId,
+  RuntimeRequestId,
   ThreadId,
 } from "@t3tools/contracts";
 import { expect, it } from "@effect/vitest";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -14,6 +19,8 @@ import * as Path from "effect/Path";
 import * as PlatformError from "effect/PlatformError";
 import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
+import * as TestClock from "effect/testing/TestClock";
+import type { MenuItemConstructorOptions } from "electron";
 import { beforeEach, type Mock, vi } from "vite-plus/test";
 
 const native = vi.hoisted(() => ({
@@ -29,6 +36,7 @@ const native = vi.hoisted(() => ({
   }>,
   rendered: Promise.withResolvers<void>(),
   shown: Promise.withResolvers<void>(),
+  menu: [] as MenuItemConstructorOptions[],
 }));
 
 vi.mock("electron", () => {
@@ -71,8 +79,17 @@ vi.mock("electron", () => {
   return {
     Tray,
     Notification,
-    Menu: { buildFromTemplate: () => ({ on: () => undefined }) },
-    nativeImage: { createFromPath: image, createEmpty: () => image(null) },
+    Menu: {
+      buildFromTemplate: (template: MenuItemConstructorOptions[]) => {
+        native.menu = template;
+        return { on: () => undefined };
+      },
+    },
+    nativeImage: {
+      createFromPath: image,
+      createEmpty: () => image(null),
+      createFromBitmap: () => image(null),
+    },
     globalShortcut: { register: native.register, unregister: native.unregister },
   };
 });
@@ -92,6 +109,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   native.trays.length = 0;
   native.notifications.length = 0;
+  native.menu = [];
   native.rendered = Promise.withResolvers<void>();
   native.shown = Promise.withResolvers<void>();
   native.register.mockReturnValue(true);
@@ -130,6 +148,7 @@ const layerTest = (input: {
   readonly updates?: Stream.Stream<DesktopMenuBarFeed.MenuBarFeedUpdate>;
   readonly saved?: Option.Option<ClientSettings>;
   readonly onLink?: (url: string) => void;
+  readonly onActivate?: () => void;
 }) =>
   DesktopMenuBar.layer.pipe(
     Layer.provide(
@@ -170,7 +189,7 @@ const layerTest = (input: {
           }),
         ),
         Layer.succeed(DesktopWindow.DesktopWindow, {
-          activate: Effect.void,
+          activate: Effect.sync(() => input.onActivate?.()),
           dispatchMenuAction: () => Effect.void,
         } as unknown as DesktopWindow.DesktopWindow["Service"]),
         Layer.succeed(DesktopWebLinks.DesktopWebLinks, {
@@ -295,4 +314,111 @@ it.effect("stays off when the saved setting turned it off", () =>
     yield* (yield* DesktopMenuBar.DesktopMenuBar).start;
     expect(native.trays).toHaveLength(0);
   }).pipe(Effect.provide(layerTest({ platform: "darwin", saved: Option.some(settings(false)) }))),
+);
+
+it.effect("adds a snoozed thread to the native menu when due and opens it on click", () =>
+  Effect.gen(function* () {
+    const updates = yield* Queue.unbounded<DesktopMenuBarFeed.MenuBarFeedUpdate>();
+    const link = Promise.withResolvers<string>();
+    const activate = vi.fn();
+    const threadId = ThreadId.make("snoozed-thread");
+    const projectId = ProjectId.make("project");
+    const providerInstanceId = ProviderInstanceId.make("codex");
+    const now = yield* DateTime.now;
+
+    yield* Effect.gen(function* () {
+      yield* (yield* DesktopMenuBar.DesktopMenuBar).start;
+      native.rendered = Promise.withResolvers<void>();
+      yield* Queue.offer(updates, {
+        _tag: "shell",
+        environmentId,
+        item: {
+          kind: "snapshot",
+          snapshot: {
+            schemaVersion: 1,
+            snapshotSequence: 1,
+            projects: [
+              {
+                id: projectId,
+                title: "Test Project",
+                workspaceRoot: "/project",
+                repositoryIdentity: null,
+                defaultModelSelection: null,
+                scripts: [],
+                createdAt: DateTime.formatIso(now),
+                updatedAt: DateTime.formatIso(now),
+              },
+            ],
+            threads: [
+              {
+                id: threadId,
+                projectId,
+                title: "Snoozed thread",
+                providerInstanceId,
+                modelSelection: { instanceId: providerInstanceId, model: "gpt-5.4" },
+                runtimeMode: "full-access",
+                interactionMode: "default",
+                branch: null,
+                worktreePath: null,
+                activeProviderThreadId: null,
+                lineage: {
+                  rootThreadId: threadId,
+                  parentThreadId: null,
+                  relationshipToParent: null,
+                },
+                forkedFrom: null,
+                createdBy: "user",
+                creationSource: "web",
+                latestRunId: RunId.make("run"),
+                activeRunId: RunId.make("run"),
+                status: "waiting",
+                pendingRuntimeRequest: {
+                  id: RuntimeRequestId.make("question"),
+                  kind: "user_input",
+                  createdAt: now,
+                },
+                latestVisibleMessage: null,
+                latestUserMessageAt: null,
+                hasActionableProposedPlan: false,
+                itemCount: 0,
+                visibleItemCount: 0,
+                createdAt: now,
+                updatedAt: now,
+                archivedAt: null,
+                settledOverride: null,
+                settledAt: null,
+                lastVisitedAt: now,
+                deletedAt: null,
+                snoozedAt: now,
+                snoozedUntil: DateTime.add(now, { minutes: 1 }),
+              },
+            ],
+            archivedThreads: [],
+          },
+        },
+      });
+      yield* Effect.promise(() => native.rendered.promise);
+      expect(native.menu.some((item) => item.label === "Snoozed thread")).toBe(false);
+
+      native.rendered = Promise.withResolvers<void>();
+      yield* TestClock.adjust("1 minute");
+      yield* Effect.promise(() => native.rendered.promise);
+      const thread = native.menu.find((item) => item.label === "Snoozed thread");
+      expect(thread).toMatchObject({ icon: expect.anything(), toolTip: "Awaiting Input" });
+      (thread?.click as (() => void) | undefined)?.();
+      expect(yield* Effect.promise(() => link.promise)).toBe(
+        "t3code://threads/env-1/snoozed-thread",
+      );
+      expect(activate).toHaveBeenCalledOnce();
+    }).pipe(
+      Effect.provide(
+        layerTest({
+          platform: "darwin",
+          updates: Stream.fromQueue(updates),
+          onActivate: activate,
+          onLink: link.resolve,
+        }),
+      ),
+    );
+  }),
 );

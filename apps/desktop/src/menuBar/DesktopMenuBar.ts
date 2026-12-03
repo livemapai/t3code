@@ -7,8 +7,11 @@ import {
 } from "@t3tools/contracts";
 import { promptLinkDeepLink } from "@t3tools/shared/promptLinks";
 import * as Context from "effect/Context";
+import * as DateTime from "effect/DateTime";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
+import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -52,7 +55,7 @@ import {
   emptyMenuBarShell,
   type MenuBarThreadGroup,
   type MenuBarThreadStatus,
-  menuBarThreadGroups,
+  menuBarThreadView,
   sameThreadGroups,
 } from "./menuBarThreads.ts";
 
@@ -318,6 +321,7 @@ const make = Effect.gen(function* () {
 
   const startSession = Effect.gen(function* () {
     const sessionMutex = yield* Semaphore.make(1);
+    const sessionScope = yield* Effect.scope;
     let model = initialMenuBarModel(yield* readMemory);
     let writtenMemory = yield* encodeMemory(model.memory).pipe(Effect.orElseSucceed(() => ""));
     let environmentId: EnvironmentId | null = null;
@@ -325,6 +329,7 @@ const make = Effect.gen(function* () {
     // Null until the shell's snapshot arrives, and again once the connection is lost.
     let shellEnvironmentId: EnvironmentId | null = null;
     let threadGroups: ReadonlyArray<MenuBarThreadGroup> = [];
+    let snoozeWake: { readonly at: number; readonly fiber: Fiber.Fiber<void> } | null = null;
     let dark = yield* theme.shouldUseDarkColors;
     const shown = new Set<Electron.Notification>();
     yield* Effect.addFinalizer(() => Effect.sync(() => shown.clear()));
@@ -502,6 +507,37 @@ const make = Effect.gen(function* () {
       tray.setContextMenu(menu);
     });
 
+    const refreshThreadMenu = Effect.fnUntraced(function* (
+      environmentId: EnvironmentId,
+      firstSnapshot = false,
+    ): Effect.fn.Return<void> {
+      const now = yield* DateTime.now;
+      const { groups, nextWakeAt } = menuBarThreadView(shell, environmentId, now);
+      if ((snoozeWake?.at ?? null) !== nextWakeAt) {
+        if (snoozeWake !== null) yield* Fiber.interrupt(snoozeWake.fiber);
+        snoozeWake = null;
+        if (nextWakeAt !== null) {
+          const fiber = yield* Effect.sleep(
+            Duration.millis(nextWakeAt - DateTime.toEpochMillis(now)),
+          ).pipe(
+            Effect.andThen(
+              sessionMutex.withPermits(1)(
+                Effect.gen(function* () {
+                  snoozeWake = null;
+                  yield* refreshThreadMenu(environmentId);
+                }),
+              ),
+            ),
+            Effect.forkIn(sessionScope),
+          );
+          snoozeWake = { at: nextWakeAt, fiber };
+        }
+      }
+      if (!firstSnapshot && sameThreadGroups(groups, threadGroups)) return;
+      threadGroups = groups;
+      yield* render;
+    });
+
     const acknowledge = sessionMutex.withPermits(1)(
       Effect.gen(function* () {
         const next = acknowledgeMenuBar(model);
@@ -571,20 +607,20 @@ const make = Effect.gen(function* () {
             environmentId = null;
             shellEnvironmentId = null;
             threadGroups = [];
+            shell.projects.clear();
+            shell.threads.clear();
+            if (snoozeWake !== null) yield* Fiber.interrupt(snoozeWake.fiber);
+            snoozeWake = null;
             yield* render;
             if (announce) yield* notify({ _tag: "listener", problem }, null);
             return;
           }
           if (update._tag === "shell") {
-            applyShellItem(shell, update.item);
+            if (!applyShellItem(shell, update.item)) return;
             const loaded = shellEnvironmentId !== null;
             if (update.item.kind === "snapshot") shellEnvironmentId = update.environmentId;
             if (shellEnvironmentId === null) return;
-            // Most shell changes are progress inside a thread that leaves the list as it was.
-            const next = menuBarThreadGroups(shell);
-            if (loaded && sameThreadGroups(next, threadGroups)) return;
-            threadGroups = next;
-            yield* render;
+            yield* refreshThreadMenu(shellEnvironmentId, !loaded);
             return;
           }
           const result = applySnapshot(model, update.state);

@@ -157,7 +157,7 @@ function subagentRequest(thread: OrchestrationV2ThreadShell): PendingSubagentReq
 }
 
 /** A user-only card keeps its mark through roll-ups; clients see it as user_input. */
-type RolledUpRequest = PendingSubagentRequest | "user_only_input";
+export type RolledUpRequest = PendingSubagentRequest | "user_only_input";
 
 const rolledUpRequest = (
   thread: OrchestrationV2ThreadShell,
@@ -185,7 +185,7 @@ const asksParent = (thread: OrchestrationV2ThreadShell) =>
  * environment's threads delegated to linked environments, with what each one, or its
  * own subagents, asks.
  */
-function pendingSubagentRequestsByThread(
+export function pendingSubagentRequestsByThread(
   threads: ReadonlyArray<OrchestrationV2ThreadShell>,
   delegated: ReadonlyArray<{
     readonly parentThreadId: ThreadId;

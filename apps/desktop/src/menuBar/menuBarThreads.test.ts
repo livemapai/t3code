@@ -1,4 +1,5 @@
 import {
+  EnvironmentId,
   type OrchestrationProjectShell,
   type OrchestrationV2ThreadShell,
   ProjectId,
@@ -14,7 +15,7 @@ import {
   applyShellItem,
   emptyMenuBarShell,
   type MenuBarShell,
-  menuBarThreadGroups,
+  menuBarThreadView,
 } from "./menuBarThreads.ts";
 
 const at = (minute: number) =>
@@ -32,6 +33,7 @@ const project = (id: string): OrchestrationProjectShell => ({
 });
 
 const provider = ProviderInstanceId.make("codex");
+const environmentId = EnvironmentId.make("local");
 
 const thread = (
   id: string,
@@ -96,8 +98,10 @@ const shellOf = (
   return shell;
 };
 
-const listed = (shell: MenuBarShell) =>
-  menuBarThreadGroups(shell).map((group) => ({
+const view = (shell: MenuBarShell, now = at(10)) => menuBarThreadView(shell, environmentId, now);
+
+const listed = (shell: MenuBarShell, now = at(10)) =>
+  view(shell, now).groups.map((group) => ({
     project: group.title,
     threads: group.threads.map((row) => `${row.threadId}:${row.status}`),
   }));
@@ -202,6 +206,92 @@ describe("menuBarThreadGroups", () => {
     ]);
   });
 
+  it("uses the listed parent of a subagent and only surfaces questions for the user", () => {
+    const shell = shellOf(
+      [project("a")],
+      [
+        thread("original"),
+        thread("fork", {
+          lineage: {
+            rootThreadId: ThreadId.make("original"),
+            parentThreadId: ThreadId.make("original"),
+            relationshipToParent: "fork",
+          },
+        }),
+        thread("child", {
+          ...run,
+          status: "waiting",
+          pendingRuntimeRequest: { ...request("user_input"), userOnly: true },
+          lineage: {
+            rootThreadId: ThreadId.make("original"),
+            parentThreadId: ThreadId.make("fork"),
+            relationshipToParent: "subagent",
+          },
+        }),
+        thread("coordinator"),
+        thread("asks-coordinator", {
+          ...run,
+          status: "waiting",
+          pendingRuntimeRequest: request("user_input"),
+          lineage: {
+            rootThreadId: ThreadId.make("coordinator"),
+            parentThreadId: ThreadId.make("coordinator"),
+            relationshipToParent: "subagent",
+          },
+        }),
+      ],
+    );
+
+    expect(listed(shell)).toEqual([{ project: "Project a", threads: ["fork:input"] }]);
+  });
+
+  it("omits settled and quietly waiting threads, and brings snoozed questions back when due", () => {
+    const shell = shellOf(
+      [project("a")],
+      [
+        thread("settled", {
+          ...run,
+          status: "failed",
+          latestRunCompletedAt: at(4),
+          lastVisitedAt: at(3),
+          settledOverride: "settled",
+          settledAt: at(5),
+        }),
+        { ...running("blocked"), blockedOnThreadWait: true },
+        thread("awaiting-background", {
+          ...run,
+          status: "completed",
+          latestRunCompletedAt: at(4),
+          lastVisitedAt: at(3),
+          pendingBackgroundTasks: [
+            { taskId: "monitor", description: "Watch build", kind: "monitor", awaited: true },
+          ],
+        }),
+        thread("snoozed", {
+          ...run,
+          status: "waiting",
+          pendingRuntimeRequest: request("user_input"),
+          snoozedAt: at(2),
+          snoozedUntil: at(12),
+        }),
+        thread("new-question", {
+          ...run,
+          status: "waiting",
+          pendingRuntimeRequest: { ...request("user_input"), createdAt: at(4) },
+          snoozedAt: at(2),
+          snoozedUntil: at(13),
+        }),
+      ],
+    );
+
+    expect(view(shell).nextWakeAt).toBe(DateTime.toEpochMillis(at(12)));
+    expect(listed(shell)).toEqual([{ project: "Project a", threads: ["new-question:input"] }]);
+    expect(view(shell, at(12)).nextWakeAt).toBeNull();
+    expect(listed(shell, at(12))).toEqual([
+      { project: "Project a", threads: ["snoozed:input", "new-question:input"] },
+    ]);
+  });
+
   it("keeps five threads per project and twenty in all", () => {
     const projects = ["a", "b", "c", "d", "e"].map(project);
     // Seven threads in each project; earlier projects changed more recently.
@@ -211,7 +301,7 @@ describe("menuBarThreadGroups", () => {
       ),
     );
 
-    const groups = menuBarThreadGroups(shellOf(projects, threads));
+    const { groups } = view(shellOf(projects, threads));
 
     expect(groups.map((group) => group.projectId)).toEqual(["a", "b", "c", "d"]);
     expect(groups.every((group) => group.threads.length === 5)).toBe(true);
@@ -238,13 +328,18 @@ describe("menuBarThreadGroups", () => {
       location: "archive",
       thread: running("stays", 4),
     });
-    // Repository identity refreshes carry some projects and no threads; they replace nothing.
+    applyShellItem(shell, {
+      kind: "project.updated",
+      sequence: 5,
+      project: { ...project("a"), title: "Renamed" },
+    });
+    // A racing repository-identity snapshot must not overwrite live project or thread data.
     applyShellItem(shell, {
       kind: "snapshot",
       snapshot: {
         schemaVersion: 1,
         snapshotSequence: 4,
-        projects: [{ ...project("a"), title: "Renamed" }],
+        projects: [project("a")],
         threads: [],
         archivedThreads: [],
       },
