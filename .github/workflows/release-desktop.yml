@@ -588,6 +588,7 @@ jobs:
           path: wsl-runtime
 
       - name: Build desktop artifact
+        id: build_desktop
         shell: bash
         env:
           # pnpm only goes to the registry for packages or versions the cache lacks.
@@ -652,6 +653,7 @@ jobs:
               fi
 
               echo "macOS signing enabled."
+              echo "signed=true" >> "$GITHUB_OUTPUT"
               args+=(--signed)
             else
               echo "macOS signing disabled (missing one or more Apple signing secrets)."
@@ -759,6 +761,13 @@ jobs:
             trap 'hdiutil detach "$mount" -force >/dev/null || true' EXIT
             app=$(ls -d "$mount"/*.app)
             executable=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$app/Contents/Info.plist")
+            if [[ "${{ steps.build_desktop.outputs.signed }}" == "true" ]]; then
+              for bundle in "$app" "$app/Contents/Frameworks/$executable Helper.app"; do
+                audio_input=$(codesign -d --xml --entitlements - "$bundle" | plutil -extract 'com\.apple\.security\.device\.audio-input' raw -expect bool -)
+                [[ "$audio_input" == "true" ]]
+              done
+              echo "Signed app and audio helper have the audio input entitlement."
+            fi
             "${check[@]}" --executable "$app/Contents/MacOS/$executable"
           else
             sudo apt-get install -y xvfb
