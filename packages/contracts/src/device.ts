@@ -69,6 +69,45 @@ export const EasDeviceHostConfig = Schema.Struct({
 );
 export type EasDeviceHostConfig = typeof EasDeviceHostConfig.Type;
 
+export const LimrunJurisdiction = Schema.Literals(["us", "eu", "as"]);
+export type LimrunJurisdiction = typeof LimrunJurisdiction.Type;
+
+/**
+ * Cloud iOS Simulators and Android Emulators from Limrun. Every instance bills
+ * the Limrun organization until it ends, so each one is bounded.
+ */
+export const LimrunDeviceHostConfig = Schema.Struct({
+  kind: Schema.Literal("limrun"),
+  id: ConfiguredDeviceHostId,
+  label: TrimmedNonEmptyString,
+  /**
+   * Limrun API key, kept in the secret store. When empty the server uses
+   * LIM_API_KEY, then the `lim login` session.
+   */
+  apiKey: TrimmedString.pipe(
+    Schema.withDecodingDefaultKey(Effect.succeed("")),
+    Schema.annotateKey({ settingsSecret: true }),
+  ),
+  /** Where instances run; Limrun picks the nearest region when unset. */
+  jurisdiction: Schema.optional(LimrunJurisdiction),
+  maxSessionMinutes: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 240 })).pipe(
+    Schema.withDecodingDefaultKey(Effect.succeed(30)),
+  ),
+  idleMinutes: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 60 })).pipe(
+    Schema.withDecodingDefaultKey(Effect.succeed(10)),
+  ),
+  maxConcurrentSessions: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 20 })).pipe(
+    Schema.withDecodingDefaultKey(Effect.succeed(2)),
+  ),
+}).check(
+  Schema.makeFilter(
+    (host: { readonly idleMinutes: number; readonly maxSessionMinutes: number }) =>
+      host.idleMinutes < host.maxSessionMinutes ||
+      "Idle minutes must be smaller than session minutes.",
+  ),
+);
+export type LimrunDeviceHostConfig = typeof LimrunDeviceHostConfig.Type;
+
 /**
  * Alpha: devices leased from a Simlock gateway (https://incubator.callstack.com/simlock).
  * T3 never installs Simlock; the gateway and its workers are the user's own.
@@ -97,7 +136,11 @@ export const SimlockDeviceHostConfig = Schema.Struct({
 });
 export type SimlockDeviceHostConfig = typeof SimlockDeviceHostConfig.Type;
 
-export type DeviceHostConfig = SshDeviceHostConfig | EasDeviceHostConfig | SimlockDeviceHostConfig;
+export type DeviceHostConfig =
+  | SshDeviceHostConfig
+  | EasDeviceHostConfig
+  | LimrunDeviceHostConfig
+  | SimlockDeviceHostConfig;
 
 const uniqueHostIds = Schema.makeFilter(
   (hosts: ReadonlyArray<{ readonly id: string }>) =>
@@ -114,6 +157,8 @@ export const SshDeviceHostConfigs = Schema.Array(SshDeviceHostConfig).check(uniq
  */
 export const EasDeviceHostConfigs = Schema.Array(EasDeviceHostConfig).check(uniqueHostIds);
 
+/** Kept apart for the same reason as Expo hosts. */
+export const LimrunDeviceHostConfigs = Schema.Array(LimrunDeviceHostConfig).check(uniqueHostIds);
 /** Kept apart from the other host lists for the same reason as Expo hosts. */
 export const SimlockDeviceHostConfigs = Schema.Array(SimlockDeviceHostConfig).check(uniqueHostIds);
 
@@ -220,6 +265,10 @@ const EasDeviceHostSummary = Schema.Struct({
   ...deviceHostSummaryFields,
   kind: Schema.Literal("eas"),
 });
+const LimrunDeviceHostSummary = Schema.Struct({
+  ...deviceHostSummaryFields,
+  kind: Schema.Literal("limrun"),
+});
 const SimlockDeviceHostSummary = Schema.Struct({
   ...deviceHostSummaryFields,
   kind: Schema.Literal("simlock"),
@@ -227,6 +276,7 @@ const SimlockDeviceHostSummary = Schema.Struct({
 export const DeviceHostSummary = Schema.Union([
   MachineDeviceHostSummary,
   EasDeviceHostSummary,
+  LimrunDeviceHostSummary,
   SimlockDeviceHostSummary,
 ]);
 export type DeviceHostSummary = typeof DeviceHostSummary.Type;
@@ -266,6 +316,7 @@ const deviceServiceStateFields = {
   supportsToolInspection: Schema.optional(Schema.Boolean),
   /** Servers from before Expo hosts ignore `easDeviceHosts`, so clients offer them only when set. */
   supportsEasHosts: Schema.optional(Schema.Boolean),
+  supportsLimrunHosts: Schema.optional(Schema.Boolean),
   /** Servers from before Simlock hosts ignore `simlockDeviceHosts`. */
   supportsSimlockHosts: Schema.optional(Schema.Boolean),
   hostStatus: DeviceHostStatus,
@@ -283,14 +334,15 @@ const deviceServiceStateFields = {
 };
 
 /**
- * Expo host summaries travel as `easHosts`: clients from before Expo hosts
- * decode `hosts` with a `local | ssh` kind and would reject the whole state.
- * Decoded, every host is in `hosts`.
+ * Expo, Limrun, and Simlock host summaries travel as `easHosts`, `limrunHosts`, and `simlockHosts`:
+ * clients from before them decode `hosts` with a `local | ssh` kind and
+ * would reject the whole state. Decoded, every host is in `hosts`.
  */
 const DeviceServiceStateWire = Schema.Struct({
   ...deviceServiceStateFields,
   hosts: Schema.Array(MachineDeviceHostSummary),
   easHosts: Schema.optional(Schema.Array(EasDeviceHostSummary)),
+  limrunHosts: Schema.optional(Schema.Array(LimrunDeviceHostSummary)),
   simlockHosts: Schema.optional(Schema.Array(SimlockDeviceHostSummary)),
 });
 const DeviceServiceStateDecoded = Schema.Struct({
@@ -305,9 +357,14 @@ export const DeviceServiceState = DeviceServiceStateWire.pipe(
       typeof DeviceServiceStateDecoded.Type,
       typeof DeviceServiceStateWire.Type
     >({
-      decode: ({ easHosts, simlockHosts, ...state }) => ({
+      decode: ({ easHosts, limrunHosts, simlockHosts, ...state }) => ({
         ...state,
-        hosts: [...state.hosts, ...(easHosts ?? []), ...(simlockHosts ?? [])],
+        hosts: [
+          ...state.hosts,
+          ...(easHosts ?? []),
+          ...(limrunHosts ?? []),
+          ...(simlockHosts ?? []),
+        ],
       }),
       encode: (state) => ({
         ...state,
@@ -317,6 +374,9 @@ export const DeviceServiceState = DeviceServiceStateWire.pipe(
         ),
         easHosts: state.hosts.filter(
           (host): host is typeof EasDeviceHostSummary.Type => host.kind === "eas",
+        ),
+        limrunHosts: state.hosts.filter(
+          (host): host is typeof LimrunDeviceHostSummary.Type => host.kind === "limrun",
         ),
         simlockHosts: state.hosts.filter(
           (host): host is typeof SimlockDeviceHostSummary.Type => host.kind === "simlock",

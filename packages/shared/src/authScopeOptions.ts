@@ -1,4 +1,5 @@
 import {
+  AuthAriReadScope,
   AuthAccessReadScope,
   AuthAccessWriteScope,
   AuthDiagnosticsReadScope,
@@ -19,13 +20,18 @@ import {
   AuthTerminalReadScope,
 } from "@t3tools/contracts";
 import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import type { M } from "gt-i18n";
 
 export const AUTH_SCOPE_OPTIONS: ReadonlyArray<{
   readonly scope: AuthGrantScope;
   readonly title: string;
   readonly description: string;
 }> = [
+  {
+    scope: AuthAriReadScope,
+    title: "View Ari",
+    description: "Read this host’s Ari account and relay status.",
+  },
   {
     scope: AuthOrchestrationReadScope,
     title: msg("View environment"),
@@ -124,7 +130,7 @@ export function sessionPermissionsUnavailableMessage(
     /** The environment answered that this session is not signed in; retrying will not change that. */
     readonly rejected: boolean;
   },
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string {
   if (!input.connected)
     return resolve(msg("Connect to this environment to view this session’s permissions."));

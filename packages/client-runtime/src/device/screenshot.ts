@@ -15,16 +15,17 @@ export class DeviceScreenshotError extends Schema.TaggedError<DeviceScreenshotEr
   }
 
   get i18nMessage(): MarkedText {
-    return [
-      msg("Screenshot capture failed ({status}). Try again.", { status: String(this.status) }),
-    ];
+    return [msg`Screenshot capture failed (${{ status: String(this.status) }}). Try again.`];
   }
 }
 
 export async function captureDeviceScreenshot(target: DeviceStreamTarget, signal: AbortSignal) {
-  const vendor = target.platform === "ios" ? "serve-sim" : "serve-emu";
+  const route =
+    target.transport === "limrun"
+      ? `limrun/screenshot?platform=${target.platform}&`
+      : `${target.platform === "ios" ? "serve-sim" : "serve-emu"}/api/screenshot?`;
   const url = withDeviceHubQuery(
-    `${target.access.httpBase}/vendor/${vendor}/api/screenshot?device=${encodeURIComponent(target.deviceId)}`,
+    `${target.access.httpBase}/vendor/${route}device=${encodeURIComponent(target.deviceId)}`,
     target.access,
   );
   const response = await fetch(url, {

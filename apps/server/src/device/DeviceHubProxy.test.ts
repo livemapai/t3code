@@ -3,6 +3,7 @@ import {
   AuthOrchestrationReadScope,
   AuthOrchestrationOperateScope,
   AuthSessionId,
+  DeviceOperationError,
   LOCAL_DEVICE_HOST_ID,
   type AuthEnvironmentScope,
 } from "@t3tools/contracts";
@@ -25,10 +26,13 @@ const fixture = (
   fail = false,
   authError?: EnvironmentAuth.ServerAuthCredentialError | EnvironmentAuth.ServerAuthInternalError,
   upstream?: DeviceHost.DeviceHostReady["upstream"],
+  hostScreenshot: DeviceHost.DeviceHostReady["devices"]["screenshot"] = () =>
+    Effect.succeed(HOST_PNG),
   stream?: ReadableStream<Uint8Array>,
   invalidated?: Promise<void>,
 ) => {
   let finalized = 0;
+  const hostScreenshots: Array<DeviceHost.HostDevice> = [];
   const requests: string[] = [];
   const screenshots: Array<Parameters<DeviceService.DeviceService["Service"]["screenshot"]>[0]> =
     [];
@@ -44,7 +48,14 @@ const fixture = (
       if (fail) return yield* Effect.die(new Error("upstream failed"));
       return HttpClientResponse.fromWeb(
         request,
-        new Response(stream ?? "frame", { headers: { "set-cookie": "upstream=1" } }),
+        new Response(stream ?? "frame", {
+          headers: {
+            "set-cookie": "upstream=1",
+            "clear-site-data": '"*"',
+            "content-type": "text/html",
+            "content-security-policy": "script-src *",
+          },
+        }),
       );
     }),
   );
@@ -69,13 +80,16 @@ const fixture = (
             Effect.succeed({
               hostId: hostId ?? LOCAL_DEVICE_HOST_ID,
               nodePath: "node",
-              hub: { origin: "http://hub.test" },
+              hub: { origin: "http://hub.test", token: "hub-token" },
               devices: {
                 list: unexpectedOperation,
                 boot: () => unexpectedOperation,
                 attach: () => unexpectedOperation,
                 shutdown: () => unexpectedOperation,
-                screenshot: () => unexpectedOperation,
+                screenshot: (device: DeviceHost.HostDevice) => {
+                  hostScreenshots.push(device);
+                  return hostScreenshot(device);
+                },
               },
               run: () => unexpectedOperation,
               helpers: { serveSimAxSettings: null, serveSimCli: null },
@@ -94,7 +108,7 @@ const fixture = (
                   booted: true,
                   physical: false,
                 },
-                png: new Uint8Array([137, 80, 78, 71]),
+                png: SERVICE_PNG,
               };
             }),
         }),
@@ -111,8 +125,18 @@ const fixture = (
     { disableLogger: true },
   );
   disposers.push(dispose);
-  return { handler, requests, screenshots, headers, finalized: () => finalized };
+  return {
+    handler,
+    requests,
+    screenshots,
+    headers,
+    hostScreenshots,
+    finalized: () => finalized,
+  };
 };
+
+const HOST_PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1]);
+const SERVICE_PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
 
 describe("device hub proxy", () => {
   it("releases the upstream response after forwarding its body and strips tickets", async () => {
@@ -122,6 +146,11 @@ describe("device hub proxy", () => {
     );
     expect(response.status).toBe(200);
     expect(await response.text()).toBe("frame");
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(response.headers.get("clear-site-data")).toBeNull();
+    // Opened as a page, a hub response gets an opaque origin and no script.
+    expect(response.headers.get("content-security-policy")).toBe("default-src 'none'; sandbox");
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
     expect(requests).toEqual(["http://hub.test/api/devices"]);
     expect(finalized()).toBe(1);
   });
@@ -134,6 +163,7 @@ describe("device hub proxy", () => {
     const { handler, finalized } = fixture(
       [AuthOrchestrationReadScope],
       false,
+      undefined,
       undefined,
       undefined,
       stream,
@@ -214,6 +244,7 @@ describe("device hub proxy", () => {
     await response.text();
     expect(headers).toHaveLength(1);
     expect(headers[0]?.origin).toBe("http://hub.test");
+    expect(headers[0]?.authorization).toBe("Bearer hub-token");
     expect(headers[0]).not.toHaveProperty("x-forwarded-proto");
   });
 
@@ -289,6 +320,86 @@ describe("device hub proxy", () => {
     );
     expect(unrouted.status).toBe(404);
     expect(requests).toHaveLength(1);
+  });
+
+  it("captures serve-sim screenshots through the device service on hub hosts", async () => {
+    const { handler, requests, hostScreenshots, screenshots } = fixture([
+      AuthOrchestrationReadScope,
+    ]);
+    const response = await handler(
+      new Request(
+        "http://t3.test/api/device-hub/vendor/serve-sim/api/screenshot?device=udid-1&hostId=local&wsTicket=secret",
+      ),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("image/png");
+    expect(response.headers.get("cache-control")).toBe("no-store, no-transform");
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(SERVICE_PNG);
+    expect(screenshots).toEqual([{ hostId: LOCAL_DEVICE_HOST_ID, deviceId: "udid-1" }]);
+    expect(hostScreenshots).toEqual([]);
+    expect(requests).toEqual([]);
+  });
+
+  it("captures Limrun screenshots from the host, ahead of its upstream routing", async () => {
+    const limrunUpstream: DeviceHost.DeviceHostReady["upstream"] = (hubPath) =>
+      Effect.succeed(
+        hubPath === "/vendor/limrun/ws"
+          ? { url: "wss://instance.test/signal", headers: {}, protocols: [] }
+          : null,
+      );
+    const { handler, requests, hostScreenshots, screenshots } = fixture(
+      [AuthOrchestrationReadScope],
+      false,
+      undefined,
+      limrunUpstream,
+    );
+    const response = await handler(
+      new Request(
+        "http://t3.test/api/device-hub/vendor/limrun/screenshot?device=instance-1&platform=ios&hostId=limrun&wsTicket=secret",
+      ),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("image/png");
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(HOST_PNG);
+    expect(hostScreenshots).toMatchObject([{ id: "instance-1", platform: "ios" }]);
+    expect(screenshots).toEqual([]);
+    expect(requests).toEqual([]);
+  });
+
+  it("answers a failed Limrun capture with 502 without exposing its cause", async () => {
+    const { handler, hostScreenshots } = fixture(
+      [AuthOrchestrationReadScope],
+      false,
+      undefined,
+      undefined,
+      () =>
+        Effect.fail(
+          new DeviceOperationError({
+            operation: "screenshot",
+            reason: "request_failed",
+            cause: "private instance diagnostic",
+          }),
+        ),
+    );
+    const response = await handler(
+      new Request("http://t3.test/api/device-hub/vendor/limrun/screenshot?device=instance-1"),
+    );
+    expect(response.status).toBe(502);
+    expect(await response.text()).toBe("Screenshot failed");
+    expect(hostScreenshots).toMatchObject([{ id: "instance-1", platform: "android" }]);
+  });
+
+  it.each([
+    "/vendor/serve-sim/api/screenshot?device=udid-1",
+    "/vendor/limrun/screenshot?device=i-1",
+  ])("requires read scope before capturing %s", async (path) => {
+    const { handler, requests, hostScreenshots, screenshots } = fixture([]);
+    const response = await handler(new Request(`http://t3.test/api/device-hub${path}`));
+    expect(response.status).toBe(403);
+    expect(hostScreenshots).toEqual([]);
+    expect(screenshots).toEqual([]);
+    expect(requests).toEqual([]);
   });
 
   it("never forwards the vendor shell endpoint", async () => {

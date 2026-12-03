@@ -1,0 +1,459 @@
+diff --git a/android/src/main/java/expo/modules/widgets/ExpoWidgetsPeekWidget.kt b/android/src/main/java/expo/modules/widgets/ExpoWidgetsPeekWidget.kt
+index edabde8f51b3bd9162b634e46f2f09686c3a3b8a..1a17f3b12972bff9849d39dc257cf1b63a80c5a9 100644
+--- a/android/src/main/java/expo/modules/widgets/ExpoWidgetsPeekWidget.kt
++++ b/android/src/main/java/expo/modules/widgets/ExpoWidgetsPeekWidget.kt
+@@ -25,7 +25,8 @@ internal class ExpoWidgetsPeekWidget(
+     val layout = WidgetsLayoutRegistry.layout(appContext, widgetName)
+       ?: return createErrorRoot("No layout found for $widgetName")
+     val props = WidgetsLayoutRegistry.props(appContext, widgetName)
+-    val environment = getWidgetEnvironment(appContext)
++    val environment = getWidgetEnvironment(appContext) +
++      mapOf("width" to size.width.value.toDouble(), "height" to size.height.value.toDouble())
+     val node = evaluateLayout(appContext, layout, props, environment)
+ 
+     return node.toPeekRoot(appContext, InteractionSource.Widget(widgetName), size)
+diff --git a/build/ExpoWidgets.js b/build/ExpoWidgets.js
+index 85f3fbdddade637ed6a96fd0c532a22c675d45c5..05b8dd87f58bfc4acf66652ea04cec777f9be7ca 100644
+--- a/build/ExpoWidgets.js
++++ b/build/ExpoWidgets.js
+@@ -34,6 +34,7 @@ class LiveActivityFactoryStub {
+     getInstances() {
+         return [];
+     }
++    dismissEnded() {}
+ }
+ class CustomNotificationStub {
+     getId() {
+diff --git a/build/Widgets.d.ts b/build/Widgets.d.ts
+index fb37d5dd61d34768907ac397d4a6ddfce675bccb..fdabc2b537f8ad21939a38cb3c856d35cdd26c72 100644
+--- a/build/Widgets.d.ts
++++ b/build/Widgets.d.ts
+@@ -94,12 +94,14 @@ export declare class LiveActivityFactory<T extends object = object> {
+      * @returns The new Live Activity instance.
+      * @platform ios
+      */
+-    start(props: T, url?: string, staleDate?: Date): LiveActivity<T>;
++    start(props: T, url?: string, staleDate?: Date, relevanceScore?: number): LiveActivity<T>;
+     /**
+      * Returns all currently active instances of this Live Activity type.
+      * @platform ios
+      */
+     getInstances(): LiveActivity<T>[];
++    /** Dismisses ended instances that iOS still shows on the Lock Screen. */
++    dismissEnded(): void;
+ }
+ /**
+  * Creates a dismissal policy that removes the Live Activity at the specified time within a four-hour window.
+diff --git a/build/Widgets.js b/build/Widgets.js
+index cc1efce0ce87337ac55d41a66659048c26698870..c4eb616de25f59181373414a3f7ce62322d72da2 100644
+--- a/build/Widgets.js
++++ b/build/Widgets.js
+@@ -125,7 +125,10 @@ import ExpoWidgetsModule from './ExpoWidgets';
+    * @param staleDate When set, the system may de-emphasize the activity after this date if content has not been refreshed.
+    * @returns The new Live Activity instance.
+    * @platform ios
+-   */ start(props, url, staleDate) {
++   */ start(props, url, staleDate, relevanceScore) {
++        if (relevanceScore !== undefined && this.nativeLiveActivityFactory.startWithRelevance) {
++            return new LiveActivity(this.nativeLiveActivityFactory.startWithRelevance(JSON.stringify(props), url, staleDate?.getTime(), relevanceScore));
++        }
+         return new LiveActivity(this.nativeLiveActivityFactory.start(JSON.stringify(props), url, staleDate?.getTime()));
+     }
+     /**
+@@ -134,6 +137,9 @@ import ExpoWidgetsModule from './ExpoWidgets';
+    */ getInstances() {
+         return this.nativeLiveActivityFactory.getInstances().map((instance)=>new LiveActivity(instance));
+     }
++    dismissEnded() {
++        this.nativeLiveActivityFactory.dismissEnded();
++    }
+ }
+ /**
+  * Creates a dismissal policy that removes the Live Activity at the specified time within a four-hour window.
+diff --git a/build/Widgets.types.d.ts b/build/Widgets.types.d.ts
+index 4c474bb2730376c8e182159c096a6031da4864de..f15aa6cb2d9cf5321feb6e42429e1271bbed660c 100644
+--- a/build/Widgets.types.d.ts
++++ b/build/Widgets.types.d.ts
+@@ -50,6 +50,12 @@ export type WidgetEnvironment<T extends object | undefined = undefined> = {
+      * The color scheme of the widget's environment.
+      */
+     colorScheme?: 'light' | 'dark';
++    /**
++     * The widget's current size in dp.
++     * @platform android
++     */
++    width?: number;
++    height?: number;
+     /**
+      * A Boolean value that indicates whether the display or environment currently requires reduced luminance.
+      *
+@@ -98,6 +104,10 @@ export type LiveActivityEnvironment = {
+      * @platform ios
+      */
+     colorScheme: 'light' | 'dark';
++    /** The rendering mode supplied by WidgetKit for this presentation. */
++    widgetRenderingMode?: WidgetRenderingMode;
++    /** Whether the presentation OS supports Liquid Glass. @platform iOS 26+ */
++    isLiquidGlassAvailable?: boolean;
+     /**
+      * Whether the activity is displayed in a context with reduced luminance.
+      * @platform iOS 16+
+@@ -170,6 +180,8 @@ export type ExpoTimelineEntry = {
+  * @platform ios
+  */
+ export type LiveActivityLayout = {
++  /** Tap destination for the current content. Falls back to the initial URL. */
++  activityURL?: string;
+     /**
+      * The main banner content displayed in Notifications Center.
+      */
+@@ -306,7 +318,9 @@ export declare class NativeWidgetObject extends SharedObject {
+ export declare class NativeLiveActivityFactory extends SharedObject {
+     constructor(name: string, layout: string);
+     start(props?: string, url?: string, staleDate?: number): NativeLiveActivity;
++    startWithRelevance?(props: string, url: string | undefined, staleDate: number | undefined, score: number): NativeLiveActivity;
+     getInstances(): NativeLiveActivity[];
++    dismissEnded(): void;
+ }
+ export declare class NativeLiveActivity extends SharedObject<LiveActivityEvents> {
+     getId(): string;
+diff --git a/ios/LiveActivityFactory.swift b/ios/LiveActivityFactory.swift
+index 29e4f1566d188665e301d32bc1ad85640f83e68c..5d653e255c74d0da487e4bbc100ca0075479cb42 100644
+--- a/ios/LiveActivityFactory.swift
++++ b/ios/LiveActivityFactory.swift
+@@ -14,16 +14,28 @@ final class LiveActivityFactory: SharedObject {
+     WidgetsStorage.set(layout, forKey: "__expo_widgets_live_activity_\(name)_layout")
+   }
+ 
+-  func start(props: String?, url: URL?, staleDate: Date?) throws -> LiveActivity {
++  // iOS ends an activity after 8 hours but leaves it frozen on the Lock Screen for up to
++  // 4 more. getInstances() can't see it, so dismiss the ended ones directly.
++  func dismissEnded() {
++    for activity in Activity<LiveActivityAttributes>.activities
++    where activity.content.state.name == name && activity.activityState == .ended {
++      Task { await activity.end(nil, dismissalPolicy: .immediate) }
++    }
++  }
++
++  func start(props: String?, url: URL?, staleDate: Date?, relevanceScore: Double = 0) throws -> LiveActivity {
+     guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+       throw LiveActivitiesNotSupportedException()
+     }
+ 
++    // A replacement started beside an ended card would leave both visible.
++    dismissEnded()
++
+     do {
+       let initialState = LiveActivityAttributes.ContentState(name: name, props: props)
+       let activity = try Activity.request(
+         attributes: LiveActivityAttributes(url: url?.absoluteString),
+-        content: .init(state: initialState, staleDate: staleDate),
++        content: .init(state: initialState, staleDate: staleDate, relevanceScore: relevanceScore),
+         pushType: LiveActivityFactory.pushNotificationsEnabled ? .token : nil
+       )
+
+diff --git a/ios/Widgets/Utils.swift b/ios/Widgets/Utils.swift
+index 76b2199c2d3f879463fed5d2bd49038b0428a2e7..6cb52c3de4ad9696bc0c51ad62401cce96f405e7 100644
+--- a/ios/Widgets/Utils.swift
++++ b/ios/Widgets/Utils.swift
+@@ -125,6 +125,10 @@ func getLiveActivityEnvironment(for environment: EnvironmentValues, in context:
+     "isStale": context.isStale
+   ]
+ 
++  if #available(iOS 26.0, *) {
++    env["isLiquidGlassAvailable"] = true
++  }
++  env["widgetRenderingMode"] = environment.widgetRenderingMode.description
+   if #available(iOS 18.0, *) {
+     env["isActivityUpdateReduced"] = environment.isActivityUpdateReduced
+     env["activityFamily"] = "\(environment.activityFamily)"
+diff --git a/ios/Widgets/WidgetLiveActivity.swift b/ios/Widgets/WidgetLiveActivity.swift
+index 4d135c4e4eb1f846315654ed9d835a935d120d42..2233539aa19e75112944ecebaf862a9630c4759e 100644
+--- a/ios/Widgets/WidgetLiveActivity.swift
++++ b/ios/Widgets/WidgetLiveActivity.swift
+@@ -19,55 +19,40 @@ struct LiveActivityAttributes: ActivityAttributes {
+ }
+ 
+ public struct WidgetLiveActivity: Widget {
+-  @Environment(\.self) var env
+-  
++  @Environment(\.self) private var environment
+   let widgetContext: AppContext = AppContext()
+ 
+   public init() {}
+ 
+   public var body: some WidgetConfiguration {
+     ActivityConfiguration(for: LiveActivityAttributes.self) { context in
+-      let nodes = getLiveActivityNodes(
+-        forName: context.state.name,
+-        props: context.state.props,
+-        environment: getLiveActivityEnvironment(for: env, in: context)
+-      )
+-      // Only apply widgetURL when the activity has one: a hierarchy with more than one
+-      // widgetURL modifier is undefined behavior, and layouts can set their own through
+-      // the widgetURL modifier from @expo/ui.
+-      let banner = LiveActivityBannerView(context: context, nodes: nodes)
+-      if let url = context.attributes.url.flatMap(URL.init(string:)) {
+-        banner.widgetURL(url)
+-      } else {
+-        banner
+-      }
++      LiveActivityBannerView(context: context)
+     } dynamicIsland: { context in
+-      let nodes = getLiveActivityNodes(
+-        forName: context.state.name,
+-        props: context.state.props,
+-        environment: getLiveActivityEnvironment(for: env, in: context)
+-      )
+       let island = DynamicIsland {
+         DynamicIslandExpandedRegion(.center) {
+-          LiveActivitySectionView(context: context, nodes: nodes, sectionName: "expandedCenter")
++          LiveActivitySectionView(context: context, sectionName: "expandedCenter")
+         }
+         DynamicIslandExpandedRegion(.leading) {
+-          LiveActivitySectionView(context: context, nodes: nodes, sectionName: "expandedLeading")
++          LiveActivitySectionView(context: context, sectionName: "expandedLeading")
+         }
+         DynamicIslandExpandedRegion(.trailing) {
+-          LiveActivitySectionView(context: context, nodes: nodes, sectionName: "expandedTrailing")
++          LiveActivitySectionView(context: context, sectionName: "expandedTrailing")
+         }
+         DynamicIslandExpandedRegion(.bottom) {
+-          LiveActivitySectionView(context: context, nodes: nodes, sectionName: "expandedBottom")
++          LiveActivitySectionView(context: context, sectionName: "expandedBottom")
+         }
+       } compactLeading: {
+-        LiveActivitySectionView(context: context, nodes: nodes, sectionName: "compactLeading")
++        LiveActivitySectionView(context: context, sectionName: "compactLeading")
+       } compactTrailing: {
+-        LiveActivitySectionView(context: context, nodes: nodes, sectionName: "compactTrailing")
++        LiveActivitySectionView(context: context, sectionName: "compactTrailing")
+       } minimal: {
+-        LiveActivitySectionView(context: context, nodes: nodes, sectionName: "minimal")
++        LiveActivitySectionView(context: context, sectionName: "minimal")
+       }
+-      if let url = context.attributes.url.flatMap(URL.init(string:)) {
++      let nodes = getLiveActivityNodes(
++        forName: context.state.name, props: context.state.props,
++        environment: getLiveActivityEnvironment(for: environment, in: context)
++      )
++      if let url = liveActivityURL(nodes, context) {
+         return island.widgetURL(url)
+       }
+       return island
+@@ -77,11 +62,16 @@ public struct WidgetLiveActivity: Widget {
+ }
+ 
+ private struct LiveActivitySectionView: View {
++  @Environment(\.self) var env
+   let context: ActivityViewContext<LiveActivityAttributes>
+-  let nodes: [String: Any]
+   let sectionName: String
+ 
+   var body: some View {
++    let nodes = getLiveActivityNodes(
++      forName: context.state.name,
++      props: context.state.props,
++      environment: getLiveActivityEnvironment(for: env, in: context)
++    )
+     if let node = nodes[sectionName] as? [String: Any] {
+       WidgetsDynamicView(name: context.activityID, kind: .liveActivity, node: node)
+     } else {
+@@ -91,17 +81,40 @@ private struct LiveActivitySectionView: View {
+ }
+ 
+ private struct LiveActivityBannerView: View {
++  // Read inside the rendered view: Widget-level values do not include the
++  // presentation's color scheme, rendering mode, or reduced-luminance state.
++  @Environment(\.self) var env
+   var context: ActivityViewContext<LiveActivityAttributes>
+-  let nodes: [String: Any]
+ 
+   var body: some View {
+-    if #available(iOS 18.0, *) {
+-      LiveActivityBanner(context: context, nodes: nodes)
+-    } else if let node = nodes["banner"] as? [String: Any] {
+-      WidgetsDynamicView(name: context.activityID, kind: .liveActivity, node: node)
+-    } else {
+-      EmptyView()
++    let nodes = getLiveActivityNodes(
++      forName: context.state.name,
++      props: context.state.props,
++      environment: getLiveActivityEnvironment(for: env, in: context)
++    )
++    Group {
++      if #available(iOS 18.0, *) {
++        LiveActivityBanner(context: context, nodes: nodes)
++      } else if let node = nodes["banner"] as? [String: Any] {
++        WidgetsDynamicView(name: context.activityID, kind: .liveActivity, node: node)
++      } else {
++        EmptyView()
++      }
+     }
++    .modifier(LiveActivityURLModifier(url: liveActivityURL(nodes, context)))
++  }
++}
++
++// A tap targets the current content, including a replacement delivered by APNs.
++// Layouts without a destination keep the URL from Activity.request.
++private func liveActivityURL(_ nodes: [String: Any], _ context: ActivityViewContext<LiveActivityAttributes>) -> URL? {
++  (nodes["activityURL"] as? String).flatMap(URL.init(string:)) ?? context.attributes.url.flatMap(URL.init(string:))
++}
++
++private struct LiveActivityURLModifier: ViewModifier {
++  let url: URL?
++  @ViewBuilder func body(content: Content) -> some View {
++    if let url { content.widgetURL(url) } else { content }
+   }
+ }
+
+diff --git a/ios/WidgetsModule.swift b/ios/WidgetsModule.swift
+index 285136b3774e531b35c1a3e832506f93f61654be..c3785121549a686a8f0b89147da17f15ec1ab5be 100644
+--- a/ios/WidgetsModule.swift
++++ b/ios/WidgetsModule.swift
+@@ -94,9 +94,17 @@ public final class WidgetsModule: Module {
+         return try liveActivity.start(props: props, url: url, staleDate: staleDate)
+       }
+
++      Function("startWithRelevance") { (factory: LiveActivityFactory, props: String?, url: URL?, staleDate: Date?, score: Double) in
++        try factory.start(props: props, url: url, staleDate: staleDate, relevanceScore: score)
++      }
++
+       Function("getInstances") { (liveActivity: LiveActivityFactory) in
+         try liveActivity.getInstances()
+       }
++
++      Function("dismissEnded") { (liveActivity: LiveActivityFactory) in
++        liveActivity.dismissEnded()
++      }
+     }
+ 
+     Class("LiveActivity", LiveActivity.self) {
+diff --git a/src/ExpoWidgets.ts b/src/ExpoWidgets.ts
+index db1500090738cca841ded2967078b8c594bac738..6863dc94a3bb61196920489e3f10f21b77c0cce9 100644
+--- a/src/ExpoWidgets.ts
++++ b/src/ExpoWidgets.ts
+@@ -59,6 +59,7 @@ class LiveActivityFactoryStub {
+   getInstances(): NativeLiveActivity[] {
+     return [];
+   }
++  dismissEnded(): void {}
+ }
+ 
+ class CustomNotificationStub {
+diff --git a/src/Widgets.ts b/src/Widgets.ts
+index 814b3120b254aaea5ccefab0ab52804ca48ecaf8..81591d473c6845d73f93214d6a1d7b6006fbb151 100644
+--- a/src/Widgets.ts
++++ b/src/Widgets.ts
+@@ -198,7 +198,12 @@ export class LiveActivityFactory<T extends object = object> {
+    * @returns The new Live Activity instance.
+    * @platform ios
+    */
+-  start(props: T, url?: string, staleDate?: Date) {
++  start(props: T, url?: string, staleDate?: Date, relevanceScore?: number) {
++    if (relevanceScore !== undefined && this.nativeLiveActivityFactory.startWithRelevance) {
++      return new LiveActivity<T>(this.nativeLiveActivityFactory.startWithRelevance(
++        JSON.stringify(props), url, staleDate?.getTime(), relevanceScore
++      ));
++    }
+     return new LiveActivity<T>(
+       this.nativeLiveActivityFactory.start(JSON.stringify(props), url, staleDate?.getTime())
+     );
+@@ -213,6 +218,11 @@ export class LiveActivityFactory<T extends object = object> {
+       .getInstances()
+       .map((instance) => new LiveActivity<T>(instance));
+   }
++
++  /** Dismisses ended instances that iOS still shows on the Lock Screen. */
++  dismissEnded(): void {
++    this.nativeLiveActivityFactory.dismissEnded();
++  }
+ }
+ 
+ /**
+diff --git a/src/Widgets.types.ts b/src/Widgets.types.ts
+index 690d0695c726dd4f260ba3aeb4edb82b9a72cd39..319eb2634d9d526a8cbf0739cba6833b5d191df5 100644
+--- a/src/Widgets.types.ts
++++ b/src/Widgets.types.ts
+@@ -63,6 +63,12 @@ export type WidgetEnvironment<T extends object | undefined = undefined> = {
+    * The color scheme of the widget's environment.
+    */
+   colorScheme?: 'light' | 'dark';
++  /**
++   * The widget's current size in dp.
++   * @platform android
++   */
++  width?: number;
++  height?: number;
+   /**
+    * A Boolean value that indicates whether the display or environment currently requires reduced luminance.
+    *
+@@ -112,6 +118,10 @@ export type LiveActivityEnvironment = {
+    * @platform ios
+    */
+   colorScheme: 'light' | 'dark';
++  /** The rendering mode supplied by WidgetKit for this presentation. */
++  widgetRenderingMode?: WidgetRenderingMode;
++  /** Whether the presentation OS supports Liquid Glass. @platform iOS 26+ */
++  isLiquidGlassAvailable?: boolean;
+   /**
+    * Whether the activity is displayed in a context with reduced luminance.
+    * @platform iOS 16+
+@@ -188,6 +198,8 @@ export type ExpoTimelineEntry = {
+  * @platform ios
+  */
+ export type LiveActivityLayout = {
++  /** Tap destination for the current content. Falls back to the initial URL. */
++  activityURL?: string;
+   /**
+    * The main banner content displayed in Notifications Center.
+    */
+@@ -336,7 +348,9 @@ export declare class NativeWidgetObject extends SharedObject {
+ export declare class NativeLiveActivityFactory extends SharedObject {
+   constructor(name: string, layout: string);
+   start(props?: string, url?: string, staleDate?: number): NativeLiveActivity;
++  startWithRelevance?(props: string, url: string | undefined, staleDate: number | undefined, score: number): NativeLiveActivity;
+   getInstances(): NativeLiveActivity[];
++  dismissEnded(): void;
+ }
+ 
+ export declare class NativeLiveActivity extends SharedObject<LiveActivityEvents> {
+diff --git a/plugin/build/android/withAndroidWidgetFiles.js b/plugin/build/android/withAndroidWidgetFiles.js
+index 0fcc4a9..b26dd41 100644
+--- a/plugin/build/android/withAndroidWidgetFiles.js
++++ b/plugin/build/android/withAndroidWidgetFiles.js
+@@ -149,7 +149,9 @@ const createWidgetInfoXml = (widget)=>{
+     return `<?xml version="1.0" encoding="utf-8"?>
+ <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+   android:minWidth="${android.minWidth}dp"
+-  android:minHeight="${android.minHeight}dp"
++  android:minHeight="${android.minHeight}dp"${android.minResizeWidth === undefined ? '' : `
++  android:minResizeWidth="${android.minResizeWidth}dp"`}${android.minResizeHeight === undefined ? '' : `
++  android:minResizeHeight="${android.minResizeHeight}dp"`}
+   android:targetCellWidth="${android.targetCellWidth}"
+   android:targetCellHeight="${android.targetCellHeight}"
+   android:updatePeriodMillis="0"
+@@ -177,6 +179,8 @@ const getAndroidWidgetConfig = (widget)=>{
+     return {
+         minWidth: widget.android?.minWidth ?? 180,
+         minHeight: widget.android?.minHeight ?? 110,
++        minResizeWidth: widget.android?.minResizeWidth,
++        minResizeHeight: widget.android?.minResizeHeight,
+         targetCellWidth: widget.android?.targetCellWidth ?? 4,
+         targetCellHeight: widget.android?.targetCellHeight ?? 2
+     };
+diff --git a/plugin/build/types/WidgetConfig.type.d.ts b/plugin/build/types/WidgetConfig.type.d.ts
+index d617583..e998182 100644
+--- a/plugin/build/types/WidgetConfig.type.d.ts
++++ b/plugin/build/types/WidgetConfig.type.d.ts
+@@ -23,6 +23,10 @@ export type WidgetConfig = {
+     android?: {
+         minWidth?: number;
+         minHeight?: number;
++        /** Smallest width in dp the user can resize the widget to. Defaults to minWidth. */
++        minResizeWidth?: number;
++        /** Smallest height in dp the user can resize the widget to. Defaults to minHeight. */
++        minResizeHeight?: number;
+         targetCellWidth?: number;
+         targetCellHeight?: number;
+         resizeMode?: 'none' | 'horizontal' | 'vertical' | 'both';

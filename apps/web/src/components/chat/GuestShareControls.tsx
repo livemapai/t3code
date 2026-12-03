@@ -7,17 +7,19 @@ import {
   AuthOrchestrationOperateScope,
   type ChatAttachment,
   type GuestMessageId,
+  type GuestShareId,
   type ScopedThreadRef,
   type ThreadGuestShare,
 } from "@t3tools/contracts";
-import { msg, T, useGT } from "gt-react";
+import { msg, T, useGT, Var, plural, part } from "gt-react";
 import { CheckIcon, CopyIcon, UserIcon } from "lucide-react";
 import { useState } from "react";
 
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
-import { useNowMinute } from "~/hooks/useNowMinute";
+import { useDeadlinePassed } from "~/hooks/useDeadline";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
-import { useQuietThreadProjection } from "~/state/entities";
+import { ariTeamEnvironment, useAriPeople } from "~/state/ari";
+import { useEnvironmentAriTeamThreadsEnabled, useQuietThreadProjection } from "~/state/entities";
 import { serverEnvironment } from "~/state/server";
 import { useEnvironmentScope } from "~/state/session";
 import { threadEnvironment } from "~/state/threads";
@@ -35,11 +37,13 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { Input } from "../ui/input";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { useAssetUrls } from "~/assets/assetUrls";
 import { type ChatFileAttachment, isImageAttachment } from "../../types";
 import { buildExpandedImagePreview, type ExpandedImagePreview } from "./ExpandedImagePreview";
 import { GuestMessageAttachments } from "./GuestMessageAttachments";
 import { GuestMessageName, guestBubbleClassName } from "./guestMessageStyle";
+import { quotable } from "../sidebar/teamThreads.logic";
 import { guestShareDialogThreadAtom } from "./guestShareDialogState";
 
 function useThreadGuestShare(threadRef: ScopedThreadRef | null): ThreadGuestShare | null {
@@ -61,7 +65,7 @@ export function GuestShareDialogHost() {
 type CreateState =
   | { readonly status: "idle" }
   | { readonly status: "creating" }
-  | { readonly status: "created"; readonly url: string }
+  | { readonly status: "created"; readonly url: string; readonly shareId: GuestShareId }
   | { readonly status: "failed"; readonly message: string };
 
 function GuestShareDialog({
@@ -95,7 +99,7 @@ function GuestShareDialog({
       input: { threadId: threadRef.threadId },
     });
     if (result._tag === "Success") {
-      setState({ status: "created", url: result.value.url });
+      setState({ status: "created", url: result.value.url, shareId: result.value.share.id });
       return;
     }
     if (isAtomCommandInterrupted(result)) {
@@ -105,7 +109,7 @@ function GuestShareDialog({
     const error = squashAtomCommandFailure(result);
     setState({
       status: "failed",
-      message: error instanceof Error ? error.message : gt("Could not create a guest link."),
+      message: error instanceof Error ? error.message : gt`Could not create a guest link.`,
     });
   };
 
@@ -130,23 +134,26 @@ function GuestShareDialog({
         </DialogHeader>
         <DialogPanel>
           {state.status === "created" ? (
-            <div className="flex items-center gap-2">
-              <Input
-                readOnly
-                aria-label={gt("Guest link")}
-                value={state.url}
-                onFocus={(event) => event.currentTarget.select()}
-              />
-              <Button size="sm" variant="outline" onClick={() => copyToClipboard(state.url)}>
-                {isCopied ? <CheckIcon /> : <CopyIcon />}
-                {isCopied ? gt("Copied") : gt("Copy", { $context: "verb, copy the link" })}
-              </Button>
-            </div>
+            <>
+              <div className="flex items-center gap-2">
+                <Input
+                  readOnly
+                  aria-label={gt`Guest link`}
+                  value={state.url}
+                  onFocus={(event) => event.currentTarget.select()}
+                />
+                <Button size="sm" variant="outline" onClick={() => copyToClipboard(state.url)}>
+                  {isCopied ? <CheckIcon /> : <CopyIcon />}
+                  {isCopied ? gt`Copied` : gt({ context: "verb, copy the link" })`Copy`}
+                </Button>
+              </div>
+              <SendToTeammate threadRef={threadRef} shareId={state.shareId} />
+            </>
           ) : (
             <p className="text-muted-foreground text-sm">
               {activeShare !== null
-                ? gt("A new link ends the current one.")
-                : gt("The link works once and expires in 24 hours.")}
+                ? gt`A new link ends the current one.`
+                : gt`The link works once and expires in 24 hours.`}
             </p>
           )}
           {state.status === "failed" ? (
@@ -175,13 +182,122 @@ function GuestShareDialog({
                 onClick={() => void create()}
                 disabled={!canCreate || state.status === "creating"}
               >
-                {state.status === "creating" ? gt("Creating...") : gt("Create link")}
+                {state.status === "creating" ? gt`Creating...` : gt`Create link`}
               </Button>
             </>
           )}
         </DialogFooter>
       </DialogPopup>
     </Dialog>
+  );
+}
+
+/**
+ * Shown only when this connection may send invites and Team threads is on for the thread's
+ * machine; otherwise no team is read.
+ */
+function SendToTeammate(props: {
+  readonly threadRef: ScopedThreadRef;
+  readonly shareId: GuestShareId;
+}) {
+  const canInvite = useAtomValue(
+    ariTeamEnvironment.invite.permissionAtom(props.threadRef.environmentId),
+  );
+  const teamThreads = useEnvironmentAriTeamThreadsEnabled(props.threadRef.environmentId);
+  return canInvite && teamThreads ? <TeammatePicker {...props} /> : null;
+}
+
+type SendState =
+  | { readonly status: "idle" }
+  | { readonly status: "sending" }
+  | { readonly status: "sent"; readonly name: string }
+  | { readonly status: "failed"; readonly message: string };
+
+/** The server sends the thread's current link through `ari`; it never passes through an agent. */
+function TeammatePicker({
+  threadRef,
+  shareId,
+}: {
+  readonly threadRef: ScopedThreadRef;
+  readonly shareId: GuestShareId;
+}) {
+  const gt = useGT();
+  const { data } = useAriPeople(threadRef.environmentId);
+  const invite = useAtomCommand(ariTeamEnvironment.invite, { reportFailure: false });
+  const [handle, setHandle] = useState<string | null>(null);
+  const [state, setState] = useState<SendState>({ status: "idle" });
+  // An `ari` without the team, or one older than invites, shows no picker.
+  if (data?.state !== "ok" || data.people.length === 0) return null;
+  // Names come from the team's accounts; shown as one plain line.
+  const people = data.people.map((candidate) => ({
+    ...candidate,
+    name: quotable(candidate.name, 80),
+  }));
+  const person = people.find((candidate) => candidate.handle === handle) ?? null;
+  const send = async () => {
+    if (person === null) return;
+    setState({ status: "sending" });
+    const result = await invite({
+      environmentId: threadRef.environmentId,
+      input: { threadId: threadRef.threadId, shareId, to: person.handle },
+    });
+    if (result._tag === "Success") {
+      setState({ status: "sent", name: person.name });
+      return;
+    }
+    if (isAtomCommandInterrupted(result)) {
+      setState({ status: "idle" });
+      return;
+    }
+    const error = squashAtomCommandFailure(result);
+    setState({
+      status: "failed",
+      message: error instanceof Error ? error.message : gt`Could not send the invite.`,
+    });
+  };
+  return (
+    <div className="mt-3 flex flex-col gap-1.5">
+      <div className="flex items-center gap-2">
+        <Select
+          value={handle}
+          onValueChange={(next) => {
+            if (typeof next !== "string") return;
+            setHandle(next);
+            setState({ status: "idle" });
+          }}
+        >
+          <SelectTrigger size="sm" className="min-w-0 flex-1" aria-label={gt`Teammate`}>
+            <SelectValue>{person?.name ?? gt`Send to a teammate`}</SelectValue>
+          </SelectTrigger>
+          <SelectPopup>
+            {people.map((candidate) => (
+              <SelectItem key={candidate.handle} value={candidate.handle}>
+                {candidate.name}
+              </SelectItem>
+            ))}
+          </SelectPopup>
+        </Select>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={person === null || state.status === "sending"}
+          onClick={() => void send()}
+        >
+          {state.status === "sending" ? gt`Sending...` : gt`Send`}
+        </Button>
+      </div>
+      {state.status === "sent" ? (
+        <p role="status" className="text-muted-foreground text-xs">
+          <T>
+            Sent to <Var>{state.name}</Var>. It shows in their Team section.
+          </T>
+        </p>
+      ) : state.status === "failed" ? (
+        <p role="alert" className="text-destructive text-xs">
+          {state.message}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -218,9 +334,9 @@ export function GuestShareIndicator({ threadRef }: { readonly threadRef: ScopedT
 
 function GuestShareStatus({ share }: { readonly share: ThreadGuestShare }) {
   const gt = useGT();
-  const nowMinute = useNowMinute();
+  const expired = useDeadlinePassed(Date.parse(share.expiresAt));
   // The share stays on the thread after it expires, until the owner clears it.
-  if (share.expiresAt.slice(0, 16) <= nowMinute) {
+  if (expired) {
     return (
       <span>
         <T>Guest link expired</T>
@@ -230,8 +346,8 @@ function GuestShareStatus({ share }: { readonly share: ThreadGuestShare }) {
   return (
     <span>
       {share.guestName !== null
-        ? gt("{guestName} is a guest", { guestName: share.guestName })
-        : gt("Guest link active")}
+        ? gt`${{ guestName: share.guestName }} is a guest`
+        : gt`Guest link active`}
     </span>
   );
 }
@@ -270,7 +386,7 @@ export function GuestPendingMessages({
     }),
   );
   if (share === null || pending.length === 0) return null;
-  const guestName = share.guestName ?? gt("Guest");
+  const guestName = share.guestName ?? gt`Guest`;
   const openImage = (attachment: ChatAttachment) => {
     const preview = buildExpandedImagePreview(
       images.map((image) => ({ ...image, previewUrl: imageUrlById.get(image.id) ?? "" })),
@@ -295,10 +411,13 @@ export function GuestPendingMessages({
   return (
     <ol
       className="chat-content-lane flex flex-col gap-4 pb-4"
-      aria-label={gt(
-        "{count, plural, one {{count} guest message waiting} other {{count} guest messages waiting}}",
+      aria-label={gt`${plural(
         { count: pending.length },
-      )}
+        {
+          one: part`${{ count: pending.length }} guest message waiting`,
+          other: part`${{ count: pending.length }} guest messages waiting`,
+        },
+      )}`}
       aria-live="polite"
     >
       {pending.map((message) => {
@@ -330,7 +449,7 @@ export function GuestPendingMessages({
                   size="xs"
                   variant="ghost-muted"
                   disabled={busy}
-                  aria-label={gt("Dismiss message from {guestName}", { guestName })}
+                  aria-label={gt`Dismiss message from ${{ guestName }}`}
                   onClick={() => void resolve(message.id, "dismiss")}
                 >
                   <T>Dismiss</T>
@@ -338,7 +457,7 @@ export function GuestPendingMessages({
                 <Button
                   size="xs"
                   disabled={busy}
-                  aria-label={gt("Send message from {guestName}", { guestName })}
+                  aria-label={gt`Send message from ${{ guestName }}`}
                   onClick={() => void resolve(message.id, "send")}
                 >
                   <T>Send</T>

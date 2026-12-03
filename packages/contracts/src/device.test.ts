@@ -6,12 +6,15 @@ import {
   EasDeviceHostConfig,
   SimlockDeviceHostConfig,
   EasDeviceHostConfigs,
+  LimrunDeviceHostConfig,
+  LimrunDeviceHostConfigs,
   SshDeviceHostConfigs,
 } from "./device.ts";
 import { secretSettingsFields } from "./settings.ts";
 
 const decodeSshHosts = Schema.decodeUnknownSync(SshDeviceHostConfigs);
 const decodeEas = Schema.decodeUnknownSync(EasDeviceHostConfigs);
+const decodeLimrun = Schema.decodeUnknownSync(LimrunDeviceHostConfigs);
 const encodeState = Schema.encodeSync(DeviceServiceState);
 const decodeState = Schema.decodeUnknownSync(DeviceServiceState);
 // The host summary as clients decoded it before Expo hosts existed.
@@ -52,6 +55,27 @@ describe("configured device hosts", () => {
     expect(secretSettingsFields(EasDeviceHostConfig)).toEqual(["accessToken"]);
     expect(secretSettingsFields(SimlockDeviceHostConfig)).toEqual(["agentToken"]);
   });
+
+  it("bounds Limrun instances and keeps the API key secret", () => {
+    expect(decodeLimrun([{ kind: "limrun", id: "limrun", label: "Limrun" }])).toEqual([
+      {
+        kind: "limrun",
+        id: "limrun",
+        label: "Limrun",
+        apiKey: "",
+        maxSessionMinutes: 30,
+        idleMinutes: 10,
+        maxConcurrentSessions: 2,
+      },
+    ]);
+    expect(() =>
+      decodeLimrun([{ kind: "limrun", id: "limrun", label: "Limrun", jurisdiction: "mars" }]),
+    ).toThrow();
+    expect(() =>
+      decodeLimrun([{ kind: "limrun", id: "limrun", label: "Limrun", maxSessionMinutes: 10 }]),
+    ).toThrow();
+    expect(secretSettingsFields(LimrunDeviceHostConfig)).toEqual(["apiKey"]);
+  });
 });
 
 describe("device state for clients from before Expo hosts", () => {
@@ -65,6 +89,7 @@ describe("device state for clients from before Expo hosts", () => {
     hosts: [
       { ...summary, id: "local", kind: "local" as const },
       { ...summary, id: "eas", kind: "eas" as const },
+      { ...summary, id: "limrun", kind: "limrun" as const },
       { ...summary, id: "pool", kind: "simlock" as const },
     ],
     hostStatus: "ready" as const,
@@ -77,7 +102,7 @@ describe("device state for clients from before Expo hosts", () => {
     revision: 1,
   };
 
-  it("sends Expo and Simlock hosts where an older client does not look, and reads them back", () => {
+  it("sends Expo, Limrun, and Simlock hosts where an older client does not look, and reads them back", () => {
     const wire = encodeState(state);
     expect(decodeOlderState(wire).hosts.map((host) => host.id)).toEqual(["local"]);
     expect(decodeState(wire).hosts).toEqual(state.hosts);

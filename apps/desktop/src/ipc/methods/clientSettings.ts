@@ -5,6 +5,7 @@ import * as Schema from "effect/Schema";
 
 import { applyLanguage } from "../../i18n/messages.ts";
 import * as DesktopClientSettings from "../../settings/DesktopClientSettings.ts";
+import * as DesktopMenuBar from "../../menuBar/DesktopMenuBar.ts";
 import * as DesktopSnapShot from "../../snapShot/DesktopSnapShot.ts";
 import * as IpcChannels from "../channels.ts";
 import * as DesktopIpc from "../DesktopIpc.ts";
@@ -28,6 +29,7 @@ export const setClientSettings = DesktopIpc.makeIpcMethod({
     const snapShot = yield* DesktopSnapShot.DesktopSnapShot;
     yield* clientSettings.set(settings);
     yield* snapShot.configure(settings);
+    yield* (yield* DesktopMenuBar.DesktopMenuBar).configure(settings);
     yield* applyLanguage(settings.language);
   }),
 });

@@ -7,17 +7,22 @@ const baseState: ThreadActionMenuState = {
   branch: null,
   projectFilter: null,
   isPinned: false,
+  flag: null,
+  teamShared: false,
   isSettled: false,
   autoSettleEnabled: true,
   isSnoozed: false,
   canSnoozeNow: true,
   isRegeneratingTitle: false,
   isRunning: false,
+  hasCompletedRun: true,
   supports: {
     settlement: true,
     autoSettleOptOut: true,
     snooze: true,
     pinning: true,
+    flags: true,
+    teamThreads: true,
     titleRegeneration: true,
   },
   snoozePresets: [
@@ -35,12 +40,16 @@ describe("buildThreadActionMenuItems", () => {
         isPinned: reversed,
         isSettled: reversed,
         isSnoozed: reversed,
+        teamShared: reversed,
       });
       const expected = reversed
         ? [
             "unpin",
             "unsettle",
             "unsnooze",
+            "flag",
+            "team:hide",
+            "team:hand-over",
             "rename",
             "regenerate-title",
             "auto-settle",
@@ -51,6 +60,9 @@ describe("buildThreadActionMenuItems", () => {
             "pin",
             "settle",
             "snooze",
+            "flag",
+            "team:show",
+            "team:hand-over",
             "rename",
             "regenerate-title",
             "auto-settle",
@@ -65,13 +77,51 @@ describe("buildThreadActionMenuItems", () => {
     },
   );
 
-  it("disables archive and turning into a project while the thread is running", () => {
+  it("disables archive, moving and turning into a project while the thread is running", () => {
     const items = buildThreadActionMenuItems({
       ...baseState,
       isRunning: true,
       canTurnIntoProject: true,
+      canContinueElsewhere: true,
     });
     expect(items.find((item) => item.id === "archive")?.disabled).toBe(true);
     expect(items.find((item) => item.id === "turn-into-project")?.disabled).toBe(true);
+    expect(items.find((item) => item.id === "continue-elsewhere")?.disabled).toBe(true);
+  });
+
+  it.each([
+    ["while the thread is running", { isRunning: true }],
+    ["before any run has completed", { hasCompletedRun: false }],
+  ])("omits mark unread %s", (_, overrides) => {
+    const items = buildThreadActionMenuItems({ ...baseState, ...overrides });
+    expect(items.map((item) => item.id)).not.toContain("mark-unread");
+  });
+
+  it.each([
+    [false, []],
+    [true, ["team:hide"]],
+  ])("with Team threads off, a thread shown to the team (%s) offers %j", (teamShared, offered) => {
+    const items = buildThreadActionMenuItems({
+      ...baseState,
+      teamShared,
+      supports: { ...baseState.supports, teamThreads: false },
+    });
+    expect(items.filter((item) => item.id.startsWith("team:")).map((item) => item.id)).toEqual(
+      offered,
+    );
+  });
+
+  it("checks the thread's current flag", () => {
+    const items = buildThreadActionMenuItems({ ...baseState, flag: "later" });
+    const checked = items
+      .find((item) => item.id === "flag")
+      ?.children?.filter((child) => child.checked)
+      .map((child) => child.id);
+    expect(checked).toEqual(["flag:later"]);
+  });
+
+  it("disables only rename where no inline title editor exists", () => {
+    const items = buildThreadActionMenuItems({ ...baseState, canRename: false });
+    expect(items.filter((item) => item.disabled).map((item) => item.id)).toEqual(["rename"]);
   });
 });

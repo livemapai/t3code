@@ -50,7 +50,12 @@ export function DeviceWorkspace(props: {
     setScreenshotPending(true);
     setScreenshotError(null);
     return captureDeviceScreenshot(
-      { access, platform: props.device.platform, deviceId: props.device.id },
+      {
+        access,
+        platform: props.device.platform,
+        deviceId: props.device.id,
+        transport: props.hostKind === "limrun" ? "limrun" : "hub",
+      },
       // Never aborted: see `capturing` above.
       new AbortController().signal,
     )
@@ -69,7 +74,7 @@ export function DeviceWorkspace(props: {
         if (isDeviceScreenshotError(cause) && cause.status === 401)
           refreshDeviceHubAccess(props.environmentId);
         setScreenshotError(
-          thrownErrorMessage(cause, m) ?? gt("Screenshot capture failed. Try again."),
+          thrownErrorMessage(cause, m) ?? gt`Screenshot capture failed. Try again.`,
         );
       })
       .finally(() => {

@@ -44,6 +44,7 @@ export interface DeviceStreamKey {
   readonly platform: DevicePlatform;
   readonly deviceId: string;
   readonly access: DeviceHubAccess;
+  readonly transport: "hub" | "limrun";
   /** See `DeviceStreamTarget.serveSimOnly`. */
   readonly serveSimOnly: boolean;
   /** Each mounted view owns its own client: one canvas cannot be in two places. */
@@ -96,6 +97,7 @@ export const deviceStreamSessionAtom = Atom.family((key: DeviceStreamKey) =>
         platform: key.platform,
         deviceId: key.deviceId,
         access: key.access,
+        transport: key.transport,
         serveSimOnly: key.serveSimOnly,
       },
       createCanvasFrameSink(canvas, () => frameListener?.()),

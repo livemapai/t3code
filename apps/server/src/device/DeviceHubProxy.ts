@@ -21,6 +21,7 @@ import * as NodeSocket from "@effect/platform-node/NodeSocket";
 import { authenticateMediaRequest, failEnvironmentInternal } from "../auth/http.ts";
 import * as SessionStore from "../auth/SessionStore.ts";
 import * as DeviceService from "./DeviceService.ts";
+import { LIMRUN_SCREENSHOT_PATH } from "./LimrunDeviceHost.ts";
 import { repeatStillFrame } from "./mjpegStillFrame.ts";
 
 const ALLOWED_PATHS: ReadonlyArray<RegExp> = [
@@ -35,6 +36,7 @@ const ALLOWED_PATHS: ReadonlyArray<RegExp> = [
   /^\/vendor\/serve-emu\/api$/,
   /^\/vendor\/serve-emu\/api\/(devices|screenshot|stream-mode|stream-settings|accessibility|fold)$/,
   /^\/vendor\/serve-emu\/health$/,
+  /^\/vendor\/limrun\/screenshot$/,
 ];
 
 // Paths that take methods besides GET; one missing from ALLOWED_PATHS takes no GET.
@@ -45,12 +47,15 @@ const MUTABLE_PATHS: ReadonlyArray<RegExp> = [
   /^\/vendor\/serve-emu\/webrtc\/(offer|close)$/,
   /^\/vendor\/serve-emu\/api\/(screenshot|stream-mode|stream-settings)$/,
   /^\/vendor\/serve-emu\/api\/fold$/,
+  /^\/vendor\/limrun\/screenshot$/,
 ];
 
 const ALLOWED_WS_PATHS: ReadonlyArray<RegExp> = [
   /^\/api\/devices\/ws$/,
   /^\/vendor\/serve-sim\/helper\/ws$/,
   /^\/vendor\/serve-emu\/ws$/,
+  // Limrun signalling, routed by the Limrun host to the instance with its token added.
+  /^\/vendor\/limrun\/ws$/,
 ];
 
 const DROPPED_REQUEST_HEADERS = new Set([
@@ -164,11 +169,13 @@ const proxyHttp = Effect.fn("DeviceHubProxy.proxyHttp")(function* (
   const headers: Record<string, string> = {};
   for (const [name, value] of Object.entries(response.headers)) {
     // A cookie from an upstream such as an Expo Simulators session's preview host would land on T3's origin.
+    // Clear-Site-Data likewise applies to the origin that serves it.
     if (
       name === "content-encoding" ||
       name === "transfer-encoding" ||
       name === "connection" ||
-      name === "set-cookie"
+      name === "set-cookie" ||
+      name === "clear-site-data"
     ) {
       continue;
     }
@@ -176,6 +183,9 @@ const proxyHttp = Effect.fn("DeviceHubProxy.proxyHttp")(function* (
   }
   // Long-lived MJPEG and AVCC responses must not be buffered by compression.
   headers["cache-control"] = "no-store, no-transform";
+  // Hub responses are data and streams; none renders as a page on this origin.
+  headers["x-content-type-options"] = "nosniff";
+  headers["content-security-policy"] = "default-src 'none'; sandbox";
   const body = headers["content-type"]?.startsWith("multipart/x-mixed-replace")
     ? repeatStillFrame(response.stream)
     : response.stream;
@@ -228,6 +238,29 @@ const handler = Effect.gen(function* () {
   upstreamSearch.delete("wsTicket");
   upstreamSearch.delete("hostId");
   const search = upstreamSearch.size > 0 ? `?${upstreamSearch.toString()}` : "";
+  // Limrun captures over its own socket, which the host holds; there is no HTTP route to proxy.
+  if (hubPath === LIMRUN_SCREENSHOT_PATH) {
+    const device = upstreamSearch.get("device") ?? "";
+    const platform = upstreamSearch.get("platform") === "ios" ? "ios" : "android";
+    return yield* ready.devices
+      .screenshot({
+        id: device,
+        platform,
+        name: device,
+        version: "",
+        booted: true,
+        physical: false,
+      })
+      .pipe(
+        Effect.map((png) =>
+          HttpServerResponse.uint8Array(png, {
+            contentType: "image/png",
+            headers: { "cache-control": "no-store" },
+          }),
+        ),
+        Effect.orElseSucceed(() => HttpServerResponse.text("Screenshot failed", { status: 502 })),
+      );
+  }
   const screenshotDevice = upstreamSearch.get("device");
   if (
     screenshotDevice &&
@@ -245,18 +278,21 @@ const handler = Effect.gen(function* () {
     return HttpServerResponse.text("Not Found", { status: 404 });
   }
   const upstreamUrl = routed?.url ?? `${ready.hub.origin}${hubPath}${search}`;
+  const upstreamHeaders =
+    routed?.headers ??
+    (ready.hub.token === undefined ? undefined : { authorization: `Bearer ${ready.hub.token}` });
   if (upgrade) {
     return yield* Effect.raceFirst(
       proxyWebSocket(
         request,
         upstreamUrl.replace(/^http/, "ws"),
         routed?.protocols,
-        routed?.headers,
+        upstreamHeaders,
       ),
       invalidated.pipe(Effect.as(HttpServerResponse.empty())),
     );
   }
-  return yield* proxyHttp(request, upstreamUrl, invalidated, routed?.headers);
+  return yield* proxyHttp(request, upstreamUrl, invalidated, upstreamHeaders);
 });
 
 export const layer = HttpRouter.add("*", `${DeviceService.DEVICE_HUB_ROUTE_PREFIX}/*`, handler);

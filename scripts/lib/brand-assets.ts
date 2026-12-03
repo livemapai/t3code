@@ -27,6 +27,16 @@ export const BRAND_ASSET_PATHS = {
   nightlyWebIcon192Png: "assets/nightly/nightly-web-icon-192x192.png",
   nightlyWebIcon512Png: "assets/nightly/nightly-web-icon-512x512.png",
 
+  livemapMacIconPng: "assets/livemap/livemap-macos-1024.png",
+  livemapLinuxIconPng: "assets/livemap/livemap-universal-1024.png",
+  livemapWindowsIconIco: "assets/livemap/livemap-windows.ico",
+  livemapWebFaviconIco: "assets/livemap/livemap-web-favicon.ico",
+  livemapWebFavicon16Png: "assets/livemap/livemap-web-favicon-16x16.png",
+  livemapWebFavicon32Png: "assets/livemap/livemap-web-favicon-32x32.png",
+  livemapWebAppleTouchIconPng: "assets/livemap/livemap-web-apple-touch-180.png",
+  livemapWebIcon192Png: "assets/livemap/livemap-web-icon-192x192.png",
+  livemapWebIcon512Png: "assets/livemap/livemap-web-icon-512x512.png",
+
   developmentDesktopIconPng: "assets/dev/blueprint-macos-1024.png",
   developmentWindowsIconIco: "assets/dev/blueprint-windows.ico",
   developmentWebFaviconIco: "assets/dev/blueprint-web-favicon.ico",
@@ -37,7 +47,7 @@ export const BRAND_ASSET_PATHS = {
   developmentWebIcon512Png: "assets/dev/blueprint-web-icon-512x512.png",
 } as const;
 
-export type WebAssetBrand = "development" | "nightly" | "production";
+export type WebAssetBrand = "development" | "livemap" | "nightly" | "production";
 
 export const WEB_ASSET_CHANNELS = ["latest", "nightly"] as const;
 
@@ -69,6 +79,14 @@ const WEB_ICON_SOURCE_PATHS_BY_BRAND = {
     appleTouchIconPng: BRAND_ASSET_PATHS.developmentWebAppleTouchIconPng,
     icon192Png: BRAND_ASSET_PATHS.developmentWebIcon192Png,
     icon512Png: BRAND_ASSET_PATHS.developmentWebIcon512Png,
+  },
+  livemap: {
+    faviconIco: BRAND_ASSET_PATHS.livemapWebFaviconIco,
+    favicon16Png: BRAND_ASSET_PATHS.livemapWebFavicon16Png,
+    favicon32Png: BRAND_ASSET_PATHS.livemapWebFavicon32Png,
+    appleTouchIconPng: BRAND_ASSET_PATHS.livemapWebAppleTouchIconPng,
+    icon192Png: BRAND_ASSET_PATHS.livemapWebIcon192Png,
+    icon512Png: BRAND_ASSET_PATHS.livemapWebIcon512Png,
   },
   nightly: {
     faviconIco: BRAND_ASSET_PATHS.nightlyWebFaviconIco,

@@ -11,7 +11,12 @@ import { DialogClose } from "~/components/ui/dialog";
 import { WizardHeader, WizardPanel, WizardSteps, WizardFooter } from "~/components/ui/wizard";
 import { Spinner } from "~/components/ui/spinner";
 import { Switch } from "~/components/ui/switch";
-import { deviceEnvironment, deviceHostProbeAtom, NO_DEVICE_PROBE_ATOM } from "~/state/device";
+import {
+  deviceEnvironment,
+  deviceHostIds,
+  deviceHostProbeAtom,
+  NO_DEVICE_PROBE_ATOM,
+} from "~/state/device";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { readEnvironmentScope, useEnvironmentScope } from "~/state/session";
 import { cn } from "~/lib/utils";
@@ -118,7 +123,7 @@ export function platformSetupStatus(
       ready: false,
       message:
         availabilities[0]?.reason ??
-        resolve(msg("{platform} support was not detected.", { platform: platformName(platform) })),
+        resolve(msg`${{ platform: platformName(platform) }} support was not detected.`),
     };
   }
   const readyHosts = supportingHosts.filter(
@@ -135,9 +140,7 @@ export function platformSetupStatus(
       return {
         ready: false,
         message: resolve(
-          msg("No {platform} devices were listed because device discovery reported a problem.", {
-            platform: platformName(platform),
-          }),
+          msg`No ${{ platform: platformName(platform) }} devices were listed because device discovery reported a problem.`,
         ),
       };
     }
@@ -152,7 +155,7 @@ export function platformSetupStatus(
             )
           : resolve(
               msg(
-                "The Android SDK is installed, but no virtual device exists. Create one in Android Studio → Device Manager.",
+                "The Android SDK is installed, but no Android device was found. Connect a phone with USB debugging on, or create a virtual device in Android Studio → Device Manager.",
               ),
             ),
     };
@@ -166,19 +169,19 @@ export function platformSetupStatus(
     message:
       remoteHost?.kind === "eas"
         ? platform === "ios"
-          ? resolve(
-              msg("{host} starts iOS Simulators in the cloud with Expo Simulators.", { host }),
-            )
-          : resolve(
-              msg("{host} starts Android emulators in the cloud with Expo Simulators.", { host }),
-            )
-        : platform === "ios"
-          ? host
-            ? resolve(msg("Xcode and iOS Simulator are available on {host}.", { host }))
-            : resolve(msg("Xcode and iOS Simulator are available."))
-          : host
-            ? resolve(msg("The Android SDK and Emulator are available on {host}.", { host }))
-            : resolve(msg("The Android SDK and Emulator are available.")),
+          ? resolve(msg`${{ host }} starts iOS Simulators in the cloud with Expo Simulators.`)
+          : resolve(msg`${{ host }} starts Android emulators in the cloud with Expo Simulators.`)
+        : remoteHost?.kind === "limrun"
+          ? platform === "ios"
+            ? resolve(msg`${{ host }} starts iOS Simulators in the cloud with Limrun.`)
+            : resolve(msg`${{ host }} starts Android emulators in the cloud with Limrun.`)
+          : platform === "ios"
+            ? host
+              ? resolve(msg`Xcode and iOS Simulator are available on ${{ host }}.`)
+              : resolve(msg("Xcode and iOS Simulator are available."))
+            : host
+              ? resolve(msg`The Android SDK and Emulator are available on ${{ host }}.`)
+              : resolve(msg("The Android SDK is available.")),
   };
 }
 
@@ -200,7 +203,14 @@ export function DeviceSetup(props: {
     (host) => host.kind === "local" && !host.platforms.some((platform) => platform.available),
   );
 
-  useAtomMount(enabled ? deviceHostProbeAtom(props.environmentId) : NO_DEVICE_PROBE_ATOM);
+  useAtomMount(
+    enabled
+      ? deviceHostProbeAtom({
+          environmentId: props.environmentId,
+          hostIds: deviceHostIds(props.state),
+        })
+      : NO_DEVICE_PROBE_ATOM,
+  );
 
   const update = async (
     kind: NonNullable<typeof pending>,
@@ -216,13 +226,11 @@ export function DeviceSetup(props: {
   return (
     <>
       <WizardHeader
-        title={gt("Set up devices")}
-        description={gt(
-          "Review what runs on this environment before using simulators and emulators.",
-        )}
+        title={gt`Set up devices`}
+        description={gt`Review what runs on this environment before using simulators and emulators.`}
       >
         <WizardSteps
-          steps={[gt("Device hub"), gt("Simulators"), gt("Agent access")]}
+          steps={[gt`Device hub`, gt`Simulators`, gt`Agent access`]}
           currentStep={step}
           onStepChange={setStep}
           isStepDisabled={(requested) => busy || pending !== null || requested > step}
@@ -241,7 +249,7 @@ export function DeviceSetup(props: {
               <Switch
                 checked={enabled}
                 disabled={!canConfigure || busy || pending !== null}
-                aria-label={gt("Enable device hub")}
+                aria-label={gt`Enable device hub`}
                 onCheckedChange={(checked) =>
                   void update("hub", {
                     enabled: Boolean(checked),
@@ -286,7 +294,7 @@ export function DeviceSetup(props: {
               <Switch
                 checked={props.state.agentAccessEnabled}
                 disabled={!canConfigure || !enabled || busy || pending !== null}
-                aria-label={gt("Allow agents to control devices")}
+                aria-label={gt`Allow agents to control devices`}
                 onCheckedChange={(checked) =>
                   void update("agent", { agentAccessEnabled: Boolean(checked) })
                 }
@@ -328,7 +336,7 @@ export function DeviceSetup(props: {
             disabled={!canConfigure || !ready || pending !== null}
             onClick={() => void update("complete", { onboardingCompleted: true })}
           >
-            {pending === "complete" ? gt("Saving…") : gt("Done")}
+            {pending === "complete" ? gt`Saving…` : gt`Done`}
           </Button>
         )}
       </WizardFooter>
@@ -353,16 +361,16 @@ export function DeviceHubSetupStatus({
       {pending
         ? state.hostStatus === "installing"
           ? compact
-            ? gt("Installing…")
-            : gt("Installing device hub…")
+            ? gt`Installing…`
+            : gt`Installing device hub…`
           : state.hostStatus === "starting"
             ? compact
-              ? gt("Starting…")
-              : gt("Starting device hub…")
+              ? gt`Starting…`
+              : gt`Starting device hub…`
             : compact
-              ? gt("Updating…")
-              : gt("Updating device hub…")
-        : gt("Device hub is ready.")}
+              ? gt`Updating…`
+              : gt`Updating device hub…`
+        : gt`Device hub is ready.`}
     </p>
   );
 }
@@ -385,7 +393,7 @@ function DevicePlatformSetup(props: {
       </p>
       <Button size="compact" variant="outline" disabled={props.disabled} onClick={props.onCheck}>
         {props.checking ? <Spinner size="xs" /> : null}
-        {props.checking ? gt("Checking…") : gt("Check again")}
+        {props.checking ? gt`Checking…` : gt`Check again`}
       </Button>
     </div>
   );
@@ -401,15 +409,15 @@ export function AgentDeviceSetupStatus(props: {
     const label =
       props.state.hostStatus === "installing"
         ? props.compact
-          ? gt("Installing…")
-          : gt("Installing agent tools…")
+          ? gt`Installing…`
+          : gt`Installing agent tools…`
         : props.state.hostStatus === "starting"
           ? props.compact
-            ? gt("Starting…")
-            : gt("Starting agent tools…")
+            ? gt`Starting…`
+            : gt`Starting agent tools…`
           : props.compact
-            ? gt("Updating…")
-            : gt("Updating agent access…");
+            ? gt`Updating…`
+            : gt`Updating agent access…`;
     return (
       <p role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
         <Spinner size="xs" />
@@ -451,7 +459,7 @@ function PlatformStatus(props: {
         <p className="font-medium">{props.platform}</p>
         <p className="text-xs text-muted-foreground">
           {props.compact && props.status.ready
-            ? gt("Ready", { $context: "platform status" })
+            ? gt({ context: "platform status" })`Ready`
             : props.status.message}
         </p>
       </div>

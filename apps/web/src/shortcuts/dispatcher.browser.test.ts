@@ -1,6 +1,7 @@
 import type { KeybindingCommand, ResolvedKeybindingsConfig } from "@t3tools/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
+import { fakeTimers } from "../../test/render";
 import { dispatchMenuAction, registerCommands, registerMenuAction } from "./dispatcher";
 
 function bindings(entries: ReadonlyArray<[string, KeybindingCommand]>): ResolvedKeybindingsConfig {
@@ -130,6 +131,29 @@ describe("command dispatcher", () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
+  it("skips capture scopes for keydowns inside a keybinding recorder", () => {
+    const command = vi.fn((event: KeyboardEvent) => {
+      event.preventDefault();
+    });
+    const recorder = document.createElement("div");
+    recorder.setAttribute("data-keybinding-capture", "");
+    const target = document.createElement("button");
+    recorder.append(target);
+    document.body.append(recorder);
+    using stack = new DisposableStack();
+    stack.defer(() => recorder.remove());
+    stack.defer(registerCommands({ "chat.new": command }, { keybindings, capture: true }));
+
+    const event = new KeyboardEvent("keydown", { key: "k", cancelable: true, bubbles: true });
+    target.dispatchEvent(event);
+
+    expect(command).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+
+    press("k");
+    expect(command).toHaveBeenCalledOnce();
+  });
+
   it("routes a menu action to its newest handler", () => {
     const older = vi.fn();
     const newer = vi.fn();
@@ -143,5 +167,33 @@ describe("command dispatcher", () => {
 
     expect(newer).toHaveBeenCalledOnce();
     expect(older).toHaveBeenCalledOnce();
+  });
+
+  it("runs a menu action that arrived before its handler once, on the handler that stays", async () => {
+    const removed = vi.fn();
+    const handler = vi.fn();
+    using stack = new DisposableStack();
+
+    dispatchMenuAction("early-action");
+    registerMenuAction("early-action", removed)();
+    stack.defer(registerMenuAction("early-action", handler));
+    await Promise.resolve();
+
+    expect(removed).not.toHaveBeenCalled();
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
+  it("drops a menu action that waited too long for its handler", () => {
+    const handler = vi.fn();
+    using _timers = fakeTimers();
+    using stack = new DisposableStack();
+
+    dispatchMenuAction("stale-action");
+    vi.advanceTimersByTime(31_000);
+
+    stack.defer(registerMenuAction("stale-action", handler));
+    dispatchMenuAction("stale-action");
+
+    expect(handler).toHaveBeenCalledOnce();
   });
 });

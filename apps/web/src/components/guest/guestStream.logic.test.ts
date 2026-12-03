@@ -19,8 +19,10 @@ import {
   applyGuestStreamEvent,
   formatGuestExpiry,
   guestFilesProblem,
+  guestJoinHash,
   initialGuestStreamState,
   inviteShareId,
+  readGuestHash,
   parseGuestStreamEvent,
   unplacedGuestMessages,
   type GuestStreamState,
@@ -283,6 +285,7 @@ describe("formatGuestExpiry", () => {
   it("shows whole hours, then minutes, then expired", () => {
     expect(formatGuestExpiry("2026-10-23T23:59:00.000Z", now)).toBe("23h left");
     expect(formatGuestExpiry("2026-10-23T00:45:30.000Z", now)).toBe("45m left");
+    expect(formatGuestExpiry("2026-10-23T00:00:30.000Z", now)).toBe("1m left");
     expect(formatGuestExpiry("2026-10-23T00:00:00.000Z", now)).toBe("Expired");
   });
 });
@@ -293,6 +296,15 @@ describe("inviteShareId", () => {
     expect(inviteShareId("no-signature")).toBeNull();
     expect(inviteShareId(".sig")).toBeNull();
     expect(inviteShareId("")).toBeNull();
+  });
+
+  it("reads a name a link carries after the credential, for the name field only", () => {
+    const credential = "k3J9xQ2mT8vL5nR1pW7yZa.sig";
+    expect(readGuestHash(`#${credential}`)).toEqual({ credential, name: "" });
+    const named = `#${guestJoinHash(credential, "Anna & Bo Nováková")}`;
+    expect(readGuestHash(named)).toEqual({ credential, name: "Anna & Bo Nováková" });
+    expect(readGuestHash(`#${guestJoinHash(credential, "x".repeat(60))}`).name).toHaveLength(40);
+    expect(readGuestHash("#%E0%A4%A")).toEqual({ credential: "", name: "" });
   });
 });
 
