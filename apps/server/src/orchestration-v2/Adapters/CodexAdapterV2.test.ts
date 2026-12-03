@@ -3408,7 +3408,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
               message: { ...completedInput.message, messageId: completed!.messageId! },
             }),
           );
-          assert.include(String(duplicate.cause), "already been claimed");
+          assert.include(String(duplicate.cause), "The work was not run again.");
           const request = harness.continuationRequests[1];
           assert.equal(request?.origin, "voice");
           assert.equal(request?.delivery, "message_text");

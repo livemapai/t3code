@@ -7,6 +7,7 @@ import {
 } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import type * as Fiber from "effect/Fiber";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
@@ -63,6 +64,11 @@ export function makeVoiceSessionOpener(
         }),
       ),
     );
+    fiber.addObserver((exit) => {
+      if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
+        handlers.onError(failureMessage(exit.cause, resolveMessage));
+      }
+    });
     return () => fiber.interruptUnsafe();
   };
 }
@@ -74,7 +80,7 @@ export function makeVoiceSessionValidator(
 ): NonNullable<VoiceModePlatform["validateTarget"]> {
   return ({ environmentId, threadId }) =>
     new Promise((resolve, reject) => {
-      runFork(
+      const fiber = runFork(
         Effect.gen(function* () {
           const registry = yield* EnvironmentRegistry;
           const projection = yield* registry.run(
@@ -102,5 +108,8 @@ export function makeVoiceSessionValidator(
           }),
         ),
       );
+      fiber.addObserver((exit) => {
+        if (Exit.isFailure(exit)) reject(new Error(failureMessage(exit.cause, resolveMessage)));
+      });
     });
 }

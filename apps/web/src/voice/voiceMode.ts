@@ -21,6 +21,7 @@ import { useSyncExternalStore } from "react";
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
 import { connectionAtomRuntime } from "../connection/runtime";
 import { appAtomRegistry } from "../rpc/atomRegistry";
+import { isDictationActive } from "../speech/voiceInputSession";
 import type { VoiceAvailability } from "./voiceAvailability";
 
 function getMicrophone(): Promise<MediaStream> {
@@ -119,6 +120,10 @@ export function toggleThreadVoice(target: VoiceSessionTarget, availability: Voic
   if (availability.kind === "unsupported") return;
   if (availability.kind === "unavailable") {
     toastManager.add({ type: "info", title: availability.reason });
+    return;
+  }
+  if (isDictationActive()) {
+    toastManager.add({ type: "info", title: m(msg("Another voice recording is already active.")) });
     return;
   }
   void voiceMode.start(target);

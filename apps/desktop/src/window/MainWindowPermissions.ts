@@ -32,11 +32,17 @@ export function isMainWindowPermissionAllowed(
   permission: string,
   origin: string | undefined,
   appUrl: string,
-  media?: { readonly platform: NodeJS.Platform; readonly microphoneStatus: () => string },
+  media?: {
+    readonly platform: NodeJS.Platform;
+    readonly mediaType: Electron.PermissionCheckHandlerHandlerDetails["mediaType"];
+    readonly microphoneStatus: () => string;
+  },
 ): boolean {
   return permission === "media"
     ? isAppUrl(origin, appUrl) &&
-        (media?.platform !== "darwin" || media.microphoneStatus() !== "not-determined")
+        (media?.platform !== "darwin" ||
+          media.mediaType !== "audio" ||
+          media.microphoneStatus() === "granted")
     : permission !== "deprecated-sync-clipboard-read" && permission !== "openExternal";
 }
 
@@ -68,9 +74,10 @@ export function installMainWindowPermissionHandlers(
       callback(false);
     });
   });
-  session.setPermissionCheckHandler((_webContents, permission, requestingOrigin) =>
+  session.setPermissionCheckHandler((_webContents, permission, requestingOrigin, details) =>
     isMainWindowPermissionAllowed(permission, requestingOrigin, options.appUrl, {
       platform: options.platform,
+      mediaType: details.mediaType,
       microphoneStatus: () => Electron.systemPreferences.getMediaAccessStatus("microphone"),
     }),
   );

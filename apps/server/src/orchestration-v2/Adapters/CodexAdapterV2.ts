@@ -9266,29 +9266,39 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                   }
                   completedVoice.claimed = true;
                   completedVoice.handoff.adoptionRunId = turnInput.runId;
-                  const context = yield* registerRootTurn({
-                    turnInput,
-                    nativeTurnId: completedVoice.turn.id,
-                    startedAt: codexTimestamp(completedVoice.turn.startedAt),
-                  });
-                  while (true) {
-                    const notification = yield* Ref.modify(voiceResubmits, (current) => {
-                      const nextNotification = completedVoice.handoff.notifications.shift();
-                      if (nextNotification !== undefined)
-                        return [nextNotification, current] as const;
+                  try {
+                    const context = yield* registerRootTurn({
+                      turnInput,
+                      nativeTurnId: completedVoice.turn.id,
+                      startedAt: codexTimestamp(completedVoice.turn.startedAt),
+                    });
+                    while (true) {
+                      const notification = yield* Ref.modify(voiceResubmits, (current) => {
+                        const nextNotification = completedVoice.handoff.notifications.shift();
+                        if (nextNotification !== undefined)
+                          return [nextNotification, current] as const;
+                        const next = new Map(current);
+                        next.delete(completedVoice.turn.id);
+                        return [undefined, next] as const;
+                      });
+                      if (notification === undefined) break;
+                      yield* notification;
+                    }
+                    yield* finalizeCodexTurn({
+                      context,
+                      nativeTurnId: completedVoice.turn.id,
+                      status: "completed",
+                      completedAt: codexTimestamp(completedVoice.turn.completedAt),
+                    });
+                  } finally {
+                    yield* Ref.update(voiceResubmits, (current) => {
+                      if (!current.has(completedVoice.turn.id)) return current;
                       const next = new Map(current);
                       next.delete(completedVoice.turn.id);
-                      return [undefined, next] as const;
+                      return next;
                     });
-                    if (notification === undefined) break;
-                    yield* notification;
+                    completedVoiceHandoffs.delete(turnInput.message.messageId);
                   }
-                  yield* finalizeCodexTurn({
-                    context,
-                    nativeTurnId: completedVoice.turn.id,
-                    status: "completed",
-                    completedAt: codexTimestamp(completedVoice.turn.completedAt),
-                  });
                 }).pipe(
                   Effect.uninterruptible,
                   Effect.mapError(
@@ -9314,7 +9324,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                     cause: new ProviderAdapter.ProviderAdapterProtocolError({
                       driver: CODEX_PROVIDER,
                       detail:
-                        "Completed voice history is unavailable after reconnecting; the work was not run again.",
+                        "The completed voice turn was already imported or its history is unavailable. The work was not run again.",
                     }),
                   }),
                 );

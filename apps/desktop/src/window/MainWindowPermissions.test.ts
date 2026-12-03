@@ -41,13 +41,34 @@ describe("decideMainWindowMediaRequest", () => {
     expect(
       isMainWindowPermissionAllowed("media", APP_URL, APP_URL, {
         platform: "darwin",
+        mediaType: "audio",
         microphoneStatus: () => "not-determined",
       }),
     ).toBe(false);
     expect(
       isMainWindowPermissionAllowed("media", APP_URL, APP_URL, {
         platform: "darwin",
+        mediaType: "audio",
         microphoneStatus: () => "granted",
+      }),
+    ).toBe(true);
+  });
+
+  it("checks macOS microphone consent for audio without affecting video", () => {
+    const macMediaCheck = {
+      platform: "darwin" as const,
+      microphoneStatus: () => "denied",
+    };
+    expect(
+      isMainWindowPermissionAllowed("media", APP_URL, APP_URL, {
+        ...macMediaCheck,
+        mediaType: "audio",
+      }),
+    ).toBe(false);
+    expect(
+      isMainWindowPermissionAllowed("media", APP_URL, APP_URL, {
+        ...macMediaCheck,
+        mediaType: "video",
       }),
     ).toBe(true);
   });
