@@ -8,9 +8,11 @@ Threads containing an Ari relay marker show the sender in a badge. In the web an
 
 ## Menu bar (macOS)
 
-The desktop app on macOS shows Ari in the menu bar while it runs, also with its window closed. The dot of the "i" turns yellow when relay messages arrive and red when a message you sent was declined or paused, or when relay delivery on this Mac needs attention; opening the menu clears new messages. Each new message, failed send and delivery problem also shows a notification.
+The desktop app on macOS shows Ari in the menu bar while it runs, also with its window closed. The dot of the "i" turns yellow when relay messages arrive and red when relay delivery on this Mac needs attention; opening the menu clears new messages. Each new message, failed send and delivery problem also shows a notification.
 
-Click a message, in the menu or its notification, to open the thread it was delivered to. A message not delivered yet opens on the Ari relay site, as does a failed send. A delivery problem opens Settings → Ari, which shows the fix command.
+The menu starts with this Mac's unsettled threads, grouped by project. It shows up to 5 per project and 20 in all, with threads waiting on you first. The dot is amber for a pending approval or question, red for an unseen failure, green for an unseen completion, and blue while the thread is working. Snoozed threads stay hidden until they wake. Click a thread to open it and bring the app forward. The list shows threads from this Mac.
+
+Click a message, in the menu or its notification, to open the thread it was delivered to. A message not delivered yet opens on the Ari relay site, as does the notification of a failed send. A delivery problem opens Settings → Ari, which shows the fix command.
 
 **Bring Thread to Front…** in the menu, or ⌘⌥⇧/ from any app, opens thread search in Ari Code. **Quit Ari Code** quits the app completely. Settings → Ari → Menu bar removes the item and frees the shortcut.
 

@@ -1,6 +1,5 @@
 import {
   type AriRelayInboxItem,
-  type AriRelaySendFailure,
   type ClientSettings,
   DEFAULT_CLIENT_SETTINGS,
   type EnvironmentId,
@@ -8,8 +7,11 @@ import {
 } from "@t3tools/contracts";
 import { promptLinkDeepLink } from "@t3tools/shared/promptLinks";
 import * as Context from "effect/Context";
+import * as DateTime from "effect/DateTime";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
+import * as Fiber from "effect/Fiber";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -47,18 +49,36 @@ import {
   relayPageUrl,
   sendFailureUrl,
 } from "./ariMenuBarModel.ts";
-import * as DesktopAriRelayFeed from "./DesktopAriRelayFeed.ts";
+import * as DesktopMenuBarFeed from "./DesktopMenuBarFeed.ts";
+import {
+  applyShellItem,
+  emptyMenuBarShell,
+  type MenuBarThreadGroup,
+  type MenuBarThreadStatus,
+  menuBarThreadView,
+  sameThreadGroups,
+} from "./menuBarThreads.ts";
 
 export const THREAD_SEARCH_ACCELERATOR = "CommandOrControl+Alt+Shift+/";
 const MENU_BAR_MEMORY_FILE = "ari-menu-bar.json";
 const INBOX_ITEMS = 8;
-const FAILURE_ITEMS = 5;
 const MENU_LABEL_LENGTH = 70;
 // Shown notifications are kept so their click handlers survive garbage collection.
 const KEPT_NOTIFICATIONS = 20;
 // Product and command names stay as they are in every language.
 const ARI = "Ari";
 const ARI_CLI = "ari";
+// The sidebar's status dot colours (Tailwind 500s); approvals and questions share amber.
+const STATUS_DOT_RGB: Record<MenuBarThreadStatus, readonly [number, number, number]> = {
+  running: [14, 165, 233],
+  approval: [245, 158, 11],
+  input: [245, 158, 11],
+  failed: [239, 68, 68],
+  completed: [16, 185, 129],
+};
+// A 12pt square drawn at 2x holding an 8pt dot.
+const DOT_IMAGE_PX = 24;
+const DOT_RADIUS_PX = 8;
 const MENU_BAR_ICON_FILES = [
   menuBarIconFile("idle", false),
   menuBarIconFile("newMessages", true),
@@ -159,12 +179,46 @@ function inboxItemLabel(item: AriRelayInboxItem, unseen: boolean) {
   return truncate(`${unseen ? "● " : ""}${label}`);
 }
 
-function failureLabel(failure: AriRelaySendFailure, unseen: boolean) {
-  const label =
-    failure.reason === "declined"
-      ? m(msg`To ${{ to: failure.to }}, declined: ${{ preview: failure.preview }}`)
-      : m(msg`To ${{ to: failure.to }}, paused: ${{ preview: failure.preview }}`);
-  return truncate(`${unseen ? "● " : ""}${label}`);
+function threadStatusLabel(status: MenuBarThreadStatus) {
+  switch (status) {
+    case "approval":
+      return m(msg("Pending Approval"));
+    case "input":
+      return m(msg("Awaiting Input"));
+    case "failed":
+      return m(msg({ context: "thread status" })`Failed`);
+    case "completed":
+      return m(msg({ context: "thread status: finished, not opened since" })`Completed`);
+    case "running":
+      return m(msg({ context: "thread status" })`Working`);
+  }
+}
+
+/** Native menus take images, not styles, so each status dot is drawn as a bitmap. */
+function statusDotImage([red, green, blue]: readonly [number, number, number]) {
+  const pixels = Buffer.alloc(DOT_IMAGE_PX * DOT_IMAGE_PX * 4);
+  const center = DOT_IMAGE_PX / 2;
+  for (let y = 0; y < DOT_IMAGE_PX; y += 1) {
+    for (let x = 0; x < DOT_IMAGE_PX; x += 1) {
+      // How much of the pixel the circle covers, which antialiases its rim.
+      const coverage = Math.min(
+        1,
+        Math.max(0, DOT_RADIUS_PX + 0.5 - Math.hypot(x + 0.5 - center, y + 0.5 - center)),
+      );
+      if (coverage === 0) continue;
+      // BGRA with premultiplied alpha, the layout of `NativeImage.toBitmap()`.
+      const offset = (y * DOT_IMAGE_PX + x) * 4;
+      pixels[offset] = Math.round(blue * coverage);
+      pixels[offset + 1] = Math.round(green * coverage);
+      pixels[offset + 2] = Math.round(red * coverage);
+      pixels[offset + 3] = Math.round(255 * coverage);
+    }
+  }
+  return Electron.nativeImage.createFromBitmap(pixels, {
+    width: DOT_IMAGE_PX,
+    height: DOT_IMAGE_PX,
+    scaleFactor: 2,
+  });
 }
 
 function notificationContent(event: MenuBarEvent, appName: string) {
@@ -204,7 +258,7 @@ function notificationContent(event: MenuBarEvent, appName: string) {
 const make = Effect.gen(function* () {
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
   const clientSettings = yield* DesktopClientSettings.DesktopClientSettings;
-  const feed = yield* DesktopAriRelayFeed.DesktopAriRelayFeed;
+  const feed = yield* DesktopMenuBarFeed.DesktopMenuBarFeed;
   const assets = yield* DesktopAssets.DesktopAssets;
   const theme = yield* ElectronTheme.ElectronTheme;
   const fileSystem = yield* FileSystem.FileSystem;
@@ -267,9 +321,15 @@ const make = Effect.gen(function* () {
 
   const startSession = Effect.gen(function* () {
     const sessionMutex = yield* Semaphore.make(1);
+    const sessionScope = yield* Effect.scope;
     let model = initialMenuBarModel(yield* readMemory);
     let writtenMemory = yield* encodeMemory(model.memory).pipe(Effect.orElseSucceed(() => ""));
     let environmentId: EnvironmentId | null = null;
+    const shell = emptyMenuBarShell();
+    // Null until the shell's snapshot arrives, and again once the connection is lost.
+    let shellEnvironmentId: EnvironmentId | null = null;
+    let threadGroups: ReadonlyArray<MenuBarThreadGroup> = [];
+    let snoozeWake: { readonly at: number; readonly fiber: Fiber.Fiber<void> } | null = null;
     let dark = yield* theme.shouldUseDarkColors;
     const shown = new Set<Electron.Notification>();
     yield* Effect.addFinalizer(() => Effect.sync(() => shown.clear()));
@@ -282,6 +342,15 @@ const make = Effect.gen(function* () {
       if (Option.isSome(resolved)) iconPaths.set(fileName, resolved.value);
       else yield* logWarning("menu bar icon missing", { fileName });
     }
+    const statusDots = new Map<MenuBarThreadStatus, Electron.NativeImage>();
+    const statusDot = (status: MenuBarThreadStatus) => {
+      let image = statusDots.get(status);
+      if (image === undefined) {
+        image = statusDotImage(STATUS_DOT_RGB[status]);
+        statusDots.set(status, image);
+      }
+      return image;
+    };
     const icon = () => {
       const { fileName, template } = menuBarIconFile(menuBarIndicator(model), dark);
       const iconPath = iconPaths.get(fileName);
@@ -316,8 +385,28 @@ const make = Effect.gen(function* () {
     const menuTemplate = (): Electron.MenuItemConstructorOptions[] => {
       const state = model.state;
       const unseen = new Set(model.memory.unseen);
-      const unseenFailures = new Set(model.memory.unseenFailures);
-      const template: Electron.MenuItemConstructorOptions[] = [
+      const template: Electron.MenuItemConstructorOptions[] = [];
+      const threadsEnvironmentId = shellEnvironmentId;
+      if (threadsEnvironmentId === null) {
+        template.push({ label: m(msg("Checking threads…")), enabled: false });
+      } else if (threadGroups.length === 0) {
+        template.push({ label: m(msg("No active threads")), enabled: false });
+      } else {
+        for (const group of threadGroups) {
+          template.push({ type: "header", label: truncate(group.title) });
+          for (const row of group.threads) {
+            template.push({
+              label: truncate(row.title),
+              icon: statusDot(row.status),
+              toolTip: threadStatusLabel(row.status),
+              click: () => runAction("open-thread", openThread(threadsEnvironmentId, row.threadId)),
+            });
+          }
+        }
+      }
+
+      template.push(
+        { type: "separator" },
         {
           label:
             state?.account == null
@@ -325,7 +414,7 @@ const make = Effect.gen(function* () {
               : m(msg`${{ ari: ARI }} relay · ${{ account: state.account }}`),
           enabled: false,
         },
-      ];
+      );
       if (model.problem !== null) {
         const text = problemText(model.problem, appName);
         template.push({ label: `⚠︎ ${text.title}`, enabled: false });
@@ -352,22 +441,6 @@ const make = Effect.gen(function* () {
           toolTip: item.preview,
           click: () => runAction("open-message", openInboxItem(item, currentEnvironmentId)),
         });
-      }
-
-      const failures = state?.relay.failures?.slice(0, FAILURE_ITEMS) ?? [];
-      if (failures.length > 0) {
-        template.push({ type: "separator" });
-        template.push({
-          type: "header",
-          label: m(msg({ context: "menu section, relay messages you sent" })`Not delivered`),
-        });
-        for (const failure of failures) {
-          template.push({
-            label: failureLabel(failure, unseenFailures.has(failure.id)),
-            toolTip: failure.preview,
-            click: () => runAction("open-failure", openExternal(sendFailureUrl(failure))),
-          });
-        }
       }
 
       template.push(
@@ -405,7 +478,7 @@ const make = Effect.gen(function* () {
           msg`${{ ari: ARI }} relay: ${{ problem: problemText(model.problem, appName).title }}`,
         );
       }
-      const count = model.memory.unseen.length + model.memory.unseenFailures.length;
+      const count = model.memory.unseen.length;
       return count === 0
         ? m(msg`${{ ari: ARI }} relay`)
         : m(msg`${{ ari: ARI }} relay: ${{ count: String(count) }} new`);
@@ -432,6 +505,37 @@ const make = Effect.gen(function* () {
         runFork(acknowledge);
       });
       tray.setContextMenu(menu);
+    });
+
+    const refreshThreadMenu = Effect.fnUntraced(function* (
+      environmentId: EnvironmentId,
+      firstSnapshot = false,
+    ): Effect.fn.Return<void> {
+      const now = yield* DateTime.now;
+      const { groups, nextWakeAt } = menuBarThreadView(shell, environmentId, now);
+      if ((snoozeWake?.at ?? null) !== nextWakeAt) {
+        if (snoozeWake !== null) yield* Fiber.interrupt(snoozeWake.fiber);
+        snoozeWake = null;
+        if (nextWakeAt !== null) {
+          const fiber = yield* Effect.sleep(
+            Duration.millis(nextWakeAt - DateTime.toEpochMillis(now)),
+          ).pipe(
+            Effect.andThen(
+              sessionMutex.withPermits(1)(
+                Effect.gen(function* () {
+                  snoozeWake = null;
+                  yield* refreshThreadMenu(environmentId);
+                }),
+              ),
+            ),
+            Effect.forkIn(sessionScope),
+          );
+          snoozeWake = { at: nextWakeAt, fiber };
+        }
+      }
+      if (!firstSnapshot && sameThreadGroups(groups, threadGroups)) return;
+      threadGroups = groups;
+      yield* render;
     });
 
     const acknowledge = sessionMutex.withPermits(1)(
@@ -487,7 +591,7 @@ const make = Effect.gen(function* () {
         notification.show();
       });
 
-    const onUpdate = (update: DesktopAriRelayFeed.AriRelayUpdate | null) =>
+    const onUpdate = (update: DesktopMenuBarFeed.MenuBarFeedUpdate | null) =>
       sessionMutex.withPermits(1)(
         Effect.gen(function* () {
           if (update === null) {
@@ -501,8 +605,22 @@ const make = Effect.gen(function* () {
               announcedProblem: problem.kind,
             };
             environmentId = null;
+            shellEnvironmentId = null;
+            threadGroups = [];
+            shell.projects.clear();
+            shell.threads.clear();
+            if (snoozeWake !== null) yield* Fiber.interrupt(snoozeWake.fiber);
+            snoozeWake = null;
             yield* render;
             if (announce) yield* notify({ _tag: "listener", problem }, null);
+            return;
+          }
+          if (update._tag === "shell") {
+            if (!applyShellItem(shell, update.item)) return;
+            const loaded = shellEnvironmentId !== null;
+            if (update.item.kind === "snapshot") shellEnvironmentId = update.environmentId;
+            if (shellEnvironmentId === null) return;
+            yield* refreshThreadMenu(shellEnvironmentId, !loaded);
             return;
           }
           const result = applySnapshot(model, update.state);

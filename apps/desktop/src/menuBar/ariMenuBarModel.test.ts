@@ -103,7 +103,6 @@ describe("relay messages", () => {
       unseen: [],
       failuresBaselined: true,
       failures: { f: "declined" },
-      unseenFailures: [],
     });
     expect(menuBarIndicator(model)).toBe("idle");
   });
@@ -120,7 +119,7 @@ describe("relay messages", () => {
     expect(menuBarIndicator(model)).toBe("newMessages");
   });
 
-  it("announces a failure again only when its reason changes", () => {
+  it("announces a failure again only when its reason changes, without lighting the icon", () => {
     const { model, events } = run(
       fresh,
       snapshot(),
@@ -129,8 +128,7 @@ describe("relay messages", () => {
       snapshot({ failures: [failure("t", "declined")] }),
     );
     expect(events).toEqual(["paused:t", "declined:t"]);
-    expect(model.memory.unseenFailures).toEqual(["t"]);
-    expect(menuBarIndicator(model)).toBe("error");
+    expect(menuBarIndicator(model)).toBe("idle");
   });
 
   it("keeps what it knew while the server could not list messages", () => {
@@ -195,7 +193,7 @@ describe("relay messages", () => {
     expect(model.memory.unseen).toEqual(["a", "b"]);
   });
 
-  it("clears unseen messages and failures when the menu is opened", () => {
+  it("clears unseen messages when the menu is opened", () => {
     const { model } = run(
       fresh,
       snapshot(),
@@ -203,7 +201,6 @@ describe("relay messages", () => {
     );
     const seen = acknowledgeMenuBar(model);
     expect(seen.memory.unseen).toEqual([]);
-    expect(seen.memory.unseenFailures).toEqual([]);
     expect(menuBarIndicator(seen)).toBe("idle");
     expect(acknowledgeMenuBar(seen)).toBe(seen);
   });

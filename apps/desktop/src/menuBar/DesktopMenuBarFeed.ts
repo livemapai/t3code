@@ -1,7 +1,14 @@
 import { resolveRemoteWebSocketConnectionUrl } from "@t3tools/client-runtime/authorization";
 import { appendOrchestrationProtocol } from "@t3tools/client-runtime/connection";
 import { fetchRemoteEnvironmentDescriptor } from "@t3tools/client-runtime/environment";
-import { type AriState, type EnvironmentId, WS_METHODS, WsRpcGroup } from "@t3tools/contracts";
+import {
+  type AriState,
+  type EnvironmentId,
+  ORCHESTRATION_V2_WS_METHODS,
+  type OrchestrationV2ShellStreamItem,
+  WS_METHODS,
+  WsRpcGroup,
+} from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
@@ -28,30 +35,36 @@ const RECONNECT_SCHEDULE = Schedule.min([
   Schedule.spaced("1 minute"),
 ]);
 
-export interface AriRelayUpdate {
-  readonly environmentId: EnvironmentId;
-  readonly state: AriState;
-}
+export type MenuBarFeedUpdate =
+  | { readonly _tag: "ari"; readonly environmentId: EnvironmentId; readonly state: AriState }
+  | {
+      readonly _tag: "shell";
+      readonly environmentId: EnvironmentId;
+      readonly item: OrchestrationV2ShellStreamItem;
+    };
 
-class DesktopAriRelayFeedError extends Schema.TaggedError<DesktopAriRelayFeedError>()(
-  "DesktopAriRelayFeedError",
+class DesktopMenuBarFeedError extends Schema.TaggedError<DesktopMenuBarFeedError>()(
+  "DesktopMenuBarFeedError",
   {
     stage: Schema.Literals(["backend", "connect", "subscribe"]),
     cause: Schema.optional(Schema.Defect()),
   },
 ) {
   override get message(): string {
-    return `The Ari relay feed from the local server failed at ${this.stage}.`;
+    return `The menu bar feed from the local server failed at ${this.stage}.`;
   }
 }
 
-export class DesktopAriRelayFeed extends Context.Service<
-  DesktopAriRelayFeed,
+export class DesktopMenuBarFeed extends Context.Service<
+  DesktopMenuBarFeed,
   {
-    /** The primary local server's Ari state. Reconnects with backoff until interrupted. */
-    readonly updates: Stream.Stream<AriRelayUpdate | null>;
+    /**
+     * The primary local server's Ari state and thread shell over one socket. `null` marks a lost
+     * connection; a reconnect starts the shell again from a snapshot. Retries until interrupted.
+     */
+    readonly updates: Stream.Stream<MenuBarFeedUpdate | null>;
   }
->()("@t3tools/desktop/menuBar/DesktopAriRelayFeed") {}
+>()("@t3tools/desktop/menuBar/DesktopMenuBarFeed") {}
 
 const { logWarning } = makeComponentLogger("desktop-menu-bar");
 
@@ -67,7 +80,7 @@ const make = Effect.gen(function* () {
     const ready = yield* primary.waitForReady(Duration.infinity);
     const config = yield* primary.currentConfig;
     if (!ready || Option.isNone(config)) {
-      return yield* new DesktopAriRelayFeedError({ stage: "backend" });
+      return yield* new DesktopMenuBarFeedError({ stage: "backend" });
     }
     const httpBaseUrl = config.value.httpBaseUrl.href;
     const wsBaseUrl = new URL(httpBaseUrl);
@@ -85,7 +98,7 @@ const make = Effect.gen(function* () {
       ),
     }).pipe(
       Effect.provideService(HttpClient.HttpClient, httpClient),
-      Effect.mapError((cause) => new DesktopAriRelayFeedError({ stage: "connect", cause })),
+      Effect.mapError((cause) => new DesktopMenuBarFeedError({ stage: "connect", cause })),
     );
     const protocol = yield* Layer.build(
       Layer.effect(
@@ -109,9 +122,18 @@ const make = Effect.gen(function* () {
       ),
     );
     const client = yield* RpcClient.make(WsRpcGroup).pipe(Effect.provide(protocol));
-    return client[WS_METHODS.ariSubscribe]({ includeMessages: true }).pipe(
-      Stream.map((state): AriRelayUpdate => ({ environmentId: descriptor.environmentId, state })),
-      Stream.mapError((cause) => new DesktopAriRelayFeedError({ stage: "subscribe", cause })),
+    const { environmentId, capabilities } = descriptor;
+    // The same shell flags the app's own clients send this server.
+    const omitIdleSubagents = capabilities.shellThreadFamilies === true;
+    const ari = client[WS_METHODS.ariSubscribe]({ includeMessages: true }).pipe(
+      Stream.map((state): MenuBarFeedUpdate => ({ _tag: "ari", environmentId, state })),
+    );
+    const shell = client[ORCHESTRATION_V2_WS_METHODS.subscribeShell]({
+      omitIdleSubagents,
+      omitOlderSettled: omitIdleSubagents && capabilities.shellOlderSettled === true,
+    }).pipe(Stream.map((item): MenuBarFeedUpdate => ({ _tag: "shell", environmentId, item })));
+    return Stream.merge(ari, shell, { haltStrategy: "either" }).pipe(
+      Stream.mapError((cause) => new DesktopMenuBarFeedError({ stage: "subscribe", cause })),
     );
   });
 
@@ -124,7 +146,7 @@ const make = Effect.gen(function* () {
         }),
       ),
       // A subscription that ends means the server went away; connect again.
-      Stream.concat(Stream.fail(new DesktopAriRelayFeedError({ stage: "subscribe" }))),
+      Stream.concat(Stream.fail(new DesktopMenuBarFeedError({ stage: "subscribe" }))),
       Stream.catchCause((cause) =>
         Cause.hasInterruptsOnly(cause)
           ? Stream.failCause(cause)
@@ -132,11 +154,11 @@ const make = Effect.gen(function* () {
               Option.getOrElse(
                 Cause.findErrorOption(cause),
                 () =>
-                  new DesktopAriRelayFeedError({ stage: "subscribe", cause: Cause.squash(cause) }),
+                  new DesktopMenuBarFeedError({ stage: "subscribe", cause: Cause.squash(cause) }),
               ),
             ),
       ),
-      Stream.tapError((error) => logWarning("Ari relay feed disconnected", { error })),
+      Stream.tapError((error) => logWarning("menu bar feed disconnected", { error })),
       Stream.catch((error) => {
         if (disconnected) return Stream.fail(error);
         disconnected = true;
@@ -147,7 +169,7 @@ const make = Effect.gen(function* () {
     );
   });
 
-  return DesktopAriRelayFeed.of({ updates });
+  return DesktopMenuBarFeed.of({ updates });
 });
 
-export const layer = Layer.effect(DesktopAriRelayFeed, make);
+export const layer = Layer.effect(DesktopMenuBarFeed, make);

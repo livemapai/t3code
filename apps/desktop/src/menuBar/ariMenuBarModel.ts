@@ -28,7 +28,6 @@ export const MenuBarMemory = Schema.Struct({
   unseen: Schema.Array(Schema.String),
   failuresBaselined: Schema.Boolean,
   failures: Schema.Record(Schema.String, AriRelaySendFailure.fields.reason),
-  unseenFailures: Schema.Array(Schema.String),
 });
 export type MenuBarMemory = typeof MenuBarMemory.Type;
 
@@ -39,7 +38,6 @@ export const EMPTY_MENU_BAR_MEMORY: MenuBarMemory = {
   unseen: [],
   failuresBaselined: false,
   failures: {},
-  unseenFailures: [],
 };
 
 export interface MenuBarModel {
@@ -119,11 +117,9 @@ function diffMessages(
     };
   }
   if (failures) {
-    const unseenFailures = new Set(memory.unseenFailures);
     for (const failure of failures.toReversed()) {
       if (!memory.failuresBaselined || memory.failures[failure.id] === failure.reason) continue;
       events.push({ _tag: "failure", failure });
-      unseenFailures.add(failure.id);
     }
     const reasons = Object.fromEntries(
       failures.map((failure) => [failure.id, failure.reason] as const),
@@ -132,7 +128,6 @@ function diffMessages(
       ...next,
       failuresBaselined: true,
       failures: reasons,
-      unseenFailures: [...unseenFailures].filter((id) => Object.hasOwn(reasons, id)),
     };
   }
   return next;
@@ -169,12 +164,12 @@ export function applySnapshot(
 
 /** Opening the menu shows everything new, so nothing stays unseen. */
 export function acknowledgeMenuBar(model: MenuBarModel): MenuBarModel {
-  if (model.memory.unseen.length === 0 && model.memory.unseenFailures.length === 0) return model;
-  return { ...model, memory: { ...model.memory, unseen: [], unseenFailures: [] } };
+  if (model.memory.unseen.length === 0) return model;
+  return { ...model, memory: { ...model.memory, unseen: [] } };
 }
 
 export function menuBarIndicator(model: MenuBarModel): MenuBarIndicator {
-  if (model.problem !== null || model.memory.unseenFailures.length > 0) return "error";
+  if (model.problem !== null) return "error";
   return model.memory.unseen.length > 0 ? "newMessages" : "idle";
 }
 
