@@ -1708,7 +1708,7 @@ describe("DesktopWindow", () => {
         if (!answerPermission) {
           return yield* Effect.die("permission request handler was not registered");
         }
-        const answers = (["openExternal", "media"] as const).map((permission) => {
+        const answers = (["openExternal", "media", "fullscreen"] as const).map((permission) => {
           const callback = vi.fn();
           answerPermission(fakeWindow.window.webContents, permission, callback, {
             isMainFrame: false,
@@ -1716,7 +1716,7 @@ describe("DesktopWindow", () => {
           });
           return callback.mock.lastCall?.[0];
         });
-        assert.deepEqual(answers, [false, true]);
+        assert.deepEqual(answers, [false, false, true]);
       }).pipe(Effect.provide(layer));
     }),
   );
