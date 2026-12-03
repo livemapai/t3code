@@ -449,6 +449,7 @@ export function layerWithRegistry<Error>(
   }).pipe(
     Layer.provide(
       Layer.mergeAll(
+        layerRuntime,
         layerCommandOutputHubProvided,
         layerProvidedRegistry,
         layerEventSinkProvided,

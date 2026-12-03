@@ -2906,7 +2906,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         NSCameraUsageDescription:
           "Ari Code lets commands run by terminals and coding agents use the camera.",
         NSMicrophoneUsageDescription:
-          "Ari Code lets commands run by terminals and coding agents use the microphone.",
+          "Ari Code uses the microphone for voice conversations and commands run by terminals and coding agents.",
         NSAppleEventsUsageDescription:
           "Ari Code lets commands run by terminals and coding agents control other apps.",
         NSSpeechRecognitionUsageDescription:

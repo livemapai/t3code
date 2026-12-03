@@ -375,6 +375,13 @@ export class VoiceInputSession {
 }
 
 const sessions = new Map<VoiceInputSession, number>();
+
+export function isDictationActive(): boolean {
+  for (const session of sessions.keys()) {
+    if (voiceInputBlocksSubmission(session.state)) return true;
+  }
+  return false;
+}
 const registryListeners = new Set<() => void>();
 
 function sameKey(session: VoiceInputSession, key: SessionKey): boolean {

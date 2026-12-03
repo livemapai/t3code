@@ -1,3 +1,4 @@
+import { voiceMode } from "../voice/voiceMode";
 import {
   cancelEnvironmentSpeechModelDownload,
   downloadEnvironmentSpeechModel,
@@ -391,15 +392,25 @@ export function useEnvironmentSpeechInput(input: HookInput) {
       return;
     }
     if (!session || voiceInputBlocksSubmission(session.state)) return;
+    const startRecording = (onStatus?: (status: EnvironmentSpeechStatus) => void) => {
+      if (voiceMode.getState().phase !== "idle") {
+        toastManager.add({
+          type: "info",
+          title: m(msg("Another voice recording is already active.")),
+        });
+        return;
+      }
+      return session.start(createTarget(), onStatus);
+    };
     const request = ++startRequestRef.current;
     const owner = latestRef.current.input.ownerKey;
     if (onDevice) {
-      await session.start(createTarget());
+      await startRecording();
       return;
     }
     if (!prepared) return;
     if (cloudProvider) {
-      await session.start(createTarget());
+      await startRecording();
       return;
     }
     setSetup(INITIAL_SETUP);
@@ -442,7 +453,7 @@ export function useEnvironmentSpeechInput(input: HookInput) {
         return;
     }
 
-    await session.start(createTarget(), (latestStatus) => void handleStatus(latestStatus));
+    await startRecording((latestStatus) => void handleStatus(latestStatus));
   });
 
   const downloadSetupModel = useStableCallback(async () => {

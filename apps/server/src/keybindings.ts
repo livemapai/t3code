@@ -1,3 +1,5 @@
+// @effect-diagnostics-next-line nodeBuiltinImport:off -- Detect same-size edits between millisecond timestamps.
+import * as NodeFSP from "node:fs/promises";
 import {
   KeybindingRule,
   KeybindingsConfigError,
@@ -20,11 +22,9 @@ import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Layer from "effect/Layer";
-import * as Option from "effect/Option";
 import * as Predicate from "effect/Predicate";
 import * as PubSub from "effect/PubSub";
 import * as Result from "effect/Result";
-import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as SchemaIssue from "effect/SchemaIssue";
 import * as SchemaTransformation from "effect/SchemaTransformation";
@@ -36,7 +36,6 @@ import * as Semaphore from "effect/Semaphore";
 import * as ServerConfig from "./config.ts";
 import { watchDirectoryReplacements } from "./watchDirectoryReplacements.ts";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
-import { resolveSymlinkTarget } from "@t3tools/shared/symlink";
 import { fromJsonStringPretty, fromLenientJson } from "@t3tools/shared/schemaJson";
 import {
   DEFAULT_KEYBINDINGS,
@@ -118,19 +117,21 @@ const LATE_DEFAULT_KEYBINDINGS: ReadonlyArray<{
   },
 ];
 
-function keybindingShortcutContext(rule: KeybindingRule): string | null {
+function encodedRuleShortcut(rule: KeybindingRule): string | null {
   const parsed = parseKeybindingShortcut(rule.key);
-  if (!parsed) return null;
-  const encoded = encodeShortcut(parsed);
-  if (!encoded) return null;
-  return `${encoded}\u0000${rule.when ?? ""}`;
+  return parsed ? encodeShortcut(parsed) : null;
 }
 
-function hasSameShortcutContext(left: KeybindingRule, right: KeybindingRule): boolean {
-  const leftContext = keybindingShortcutContext(left);
-  const rightContext = keybindingShortcutContext(right);
-  if (!leftContext || !rightContext) return false;
-  return leftContext === rightContext;
+// Persisted custom rules follow defaults, so a conditional override leaves the default available elsewhere.
+function shadowsShortcut(existing: KeybindingRule, rule: KeybindingRule): boolean {
+  const existingShortcut = encodedRuleShortcut(existing);
+  if (!existingShortcut || existingShortcut !== encodedRuleShortcut(rule)) return false;
+  if (existing.when === undefined) return true;
+  if (rule.when === undefined) return false;
+  return (
+    JSON.stringify(parseKeybindingWhenExpression(existing.when)) ===
+    JSON.stringify(parseKeybindingWhenExpression(rule.when))
+  );
 }
 
 function keybindingRuleFromInput(input: ServerRemoveKeybindingInput): KeybindingRule {
@@ -517,9 +518,7 @@ const make = Effect.gen(function* () {
         if (existingCommands.has(defaultRule.command)) {
           continue;
         }
-        const conflictingEntry = customConfig.find((entry) =>
-          hasSameShortcutContext(entry, defaultRule),
-        );
+        const conflictingEntry = customConfig.find((entry) => shadowsShortcut(entry, defaultRule));
         if (conflictingEntry) {
           shortcutConflictWarnings.push({
             defaultCommand: defaultRule.command,
@@ -536,7 +535,7 @@ const make = Effect.gen(function* () {
           customConfig.some((entry) => isSameKeybindingRule(entry, alongside)) &&
           !customConfig.some(
             (entry) =>
-              hasSameShortcutContext(entry, rule) ||
+              shadowsShortcut(entry, rule) ||
               isSameKeybindingRule(entry, { ...rule, when: "false" }),
           )
         ) {
@@ -612,90 +611,43 @@ const make = Effect.gen(function* () {
 
     const revalidateAndEmitSafely = revalidateAndEmit.pipe(Effect.ignoreCause({ log: true }));
 
-    // `ready` completes once the watch is registered, or once it fails to be.
-    const watchFileChanges = (filePath: string, ready: Deferred.Deferred<void>) => {
-      const directory = path.dirname(filePath);
-      const resolvedFilePath = path.resolve(filePath);
-      const markReady = () => Deferred.doneUnsafe(ready, Exit.void);
-      return fs.watch(directory, { onReady: markReady }).pipe(
-        Stream.filter((event) => path.resolve(directory, event.path) === resolvedFilePath),
-        Stream.as(undefined),
-        Stream.ensuring(Effect.sync(markReady)),
-      );
-    };
-
-    // A symlinked file (dotfiles) changes in its target's directory, which the watch below never sees.
-    // Re-resolve whenever the link itself is replaced so a retargeted link is followed.
-    const resolveLinkTarget = resolveSymlinkTarget(keybindingsConfigPath).pipe(
-      Effect.provideService(FileSystem.FileSystem, fs),
-      Effect.provideService(Path.Path, path),
-      Effect.option,
-      Effect.map(Option.getOrUndefined),
-    );
     const linkTargetReady = yield* Deferred.make<void>();
-    // `undefined` is an unresolvable chain (a cycle mid-retarget): nothing to watch yet, but keep polling.
-    const watchLinkTarget = (linkTargetPath: string | undefined) => {
-      if (linkTargetPath === undefined || linkTargetPath === keybindingsConfigPathResolved) {
-        return Stream.fromEffect(Deferred.succeed(linkTargetReady, undefined)).pipe(Stream.drain);
-      }
-      return watchDirectoryReplacements(
-        (parentReady) => watchFileChanges(path.dirname(linkTargetPath), parentReady),
-        Stream.unwrap(
-          Effect.gen(function* () {
-            const registered = yield* Deferred.make<void>();
-            return Stream.merge(
-              watchFileChanges(linkTargetPath, registered).pipe(Stream.ignoreCause({ log: true })),
-              // Startup reloads once ready. Later watches trigger their own reload.
-              Stream.fromEffect(
-                Deferred.await(registered).pipe(
-                  Effect.andThen(Deferred.succeed(linkTargetReady, undefined)),
-                ),
-              ).pipe(
-                Stream.filter((completedStartup) => !completedStartup),
-                Stream.as(undefined),
-              ),
-            );
-          }),
-        ),
-      );
-    };
-    // A link further along the chain is replaced where no watch here sees it, so poll for it.
-    const linkTargetWatch = Stream.unwrap(
-      Effect.gen(function* () {
-        const linkTargetPath = yield* resolveLinkTarget;
-        const retargeted =
-          linkTargetPath === keybindingsConfigPathResolved
-            ? Stream.never
-            : Stream.tick("1 second").pipe(
-                Stream.mapEffect(() => resolveLinkTarget),
-                Stream.filter((next) => next !== linkTargetPath),
-                Stream.as(true),
-              );
-        return Stream.merge(
-          watchLinkTarget(linkTargetPath).pipe(Stream.as(false)),
-          retargeted,
-        ).pipe(
-          Stream.takeUntil((moved) => moved),
-          Stream.as(undefined),
-        );
-      }),
-    ).pipe(Stream.repeat(Schedule.forever));
-    const linkTargetEvents = watchDirectoryReplacements(
-      (ready) => watchFileChanges(keybindingsConfigPath, ready),
-      linkTargetWatch,
+    // stat follows the entire link chain, including after an editor atomically replaces its target.
+    const targetRevision = Effect.promise(() =>
+      NodeFSP.stat(keybindingsConfigPath, { bigint: true }).then(
+        (file) => `${file.dev}:${file.ino}:${file.size}:${file.mtimeNs}:${file.ctimeNs}`,
+        () => null,
+      ),
     );
-
-    // Saves emit multiple events; fs.watch may fire before content is flushed.
-    const keybindingsEvents = fs.watch(keybindingsConfigDir).pipe(
-      Stream.filter((event) => {
-        return (
-          event.path === keybindingsConfigFile ||
-          event.path === keybindingsConfigPath ||
-          path.resolve(keybindingsConfigDir, event.path) === keybindingsConfigPathResolved
-        );
-      }),
+    const linkTargetEvents = Stream.unwrap(
+      fs.readLink(keybindingsConfigPath).pipe(
+        Effect.match({
+          onFailure: () => Stream.succeed(undefined),
+          onSuccess: () =>
+            Stream.tick("500 millis").pipe(
+              Stream.mapEffect(() => targetRevision),
+              Stream.changes,
+              Stream.as(undefined),
+            ),
+        }),
+      ),
     );
-    const debouncedKeybindingsEvents = Stream.merge(keybindingsEvents, linkTargetEvents).pipe(
+    const debouncedKeybindingsEvents = watchDirectoryReplacements(
+      (ready) =>
+        fs
+          .watch(keybindingsConfigDir, { onReady: () => Deferred.doneUnsafe(ready, Exit.void) })
+          .pipe(
+            Stream.filter(
+              (event) =>
+                event.path === keybindingsConfigFile ||
+                path.resolve(keybindingsConfigDir, event.path) === keybindingsConfigPathResolved,
+            ),
+          ),
+      linkTargetEvents,
+    ).pipe(
+      // The first observation arms the watcher. Startup loads the initial state itself.
+      Stream.tap(() => Deferred.succeed(linkTargetReady, undefined)),
+      Stream.drop(1),
       Stream.debounce(Duration.millis(100)),
     );
 

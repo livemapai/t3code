@@ -16,6 +16,8 @@ import {
   type OrchestrationV2Subagent,
   type ProviderDriverKind,
   ProviderInstanceId,
+  ProviderVoiceSessionError,
+  type ProviderVoiceSessionEvent,
   ProviderSessionId,
   type RunId,
   ThreadId,
@@ -90,6 +92,7 @@ import {
 } from "@t3tools/provider-core/server/subagentProjection";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
+import * as RuntimePolicy from "./RuntimePolicy.ts";
 
 const DEFAULT_IDLE_TIMEOUT_MS = 2 * 60 * 1000;
 // Without native resume, a released session comes back as a summary of the thread, so it stays longer.
@@ -256,6 +259,10 @@ export const ProviderSessionManagerV2Error = Schema.Union([
 export type ProviderSessionManagerV2Error = typeof ProviderSessionManagerV2Error.Type;
 
 export interface ProviderSessionManagerV2Shape {
+  readonly startVoiceSession: (input: {
+    readonly threadId: ThreadId;
+    readonly offerSdp: string;
+  }) => Stream.Stream<ProviderVoiceSessionEvent, ProviderVoiceSessionError>;
   readonly shutdown: Effect.Effect<void>;
   readonly open: (input: {
     readonly threadId: ThreadId;
@@ -487,6 +494,7 @@ export const layerWithOptions = (
   | McpProviderSessions.McpProviderSessions
   | McpSessionRegistry.McpSessionRegistry
   | ProjectionStore.ProjectionStoreV2
+  | RuntimePolicy.RuntimePolicyV2
   | ProviderEventIngestor.ProviderEventIngestorV2
   | ProviderAdapterRegistry.ProviderAdapterRegistryV2
   | ProviderInstallationGate.ProviderInstallationGate
@@ -536,6 +544,7 @@ export const layerWithOptions = (
       const idAllocator = yield* IdAllocator.IdAllocatorV2;
       const providerEventIngestor = yield* ProviderEventIngestor.ProviderEventIngestorV2;
       const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
+      const runtimePolicy = yield* RuntimePolicy.RuntimePolicyV2;
       const agentScope = yield* AgentScope;
       const installationGate = yield* ProviderInstallationGate.ProviderInstallationGate;
       // Labs flag, read live: Codex per turn (its shared session outlives a toggle), Claude per query.
@@ -2152,7 +2161,10 @@ export const layerWithOptions = (
             const key = sessionKey(providerSessionId);
             const marked = yield* Ref.modify(sessions, (current) => {
               const entry = current.get(key);
-              if (entry === undefined || entry.runtime !== runtime) {
+              if (
+                entry === undefined ||
+                (entry.runtime !== runtime && entry.exposedRuntime !== runtime)
+              ) {
                 return [undefined, current] as const;
               }
               const updated = new Map(current);
@@ -3451,7 +3463,99 @@ export const layerWithOptions = (
           ),
         );
 
-      return ProviderSessionManagerV2.of({
+      let nextVoiceOrdinal = -1;
+      const manager: ProviderSessionManagerV2Shape = {
+        startVoiceSession: (input) =>
+          Stream.unwrap(
+            Effect.gen(function* () {
+              const projection = yield* projectionStore.getThreadRecords(input.threadId, [
+                "providerThreads",
+                "providerSessions",
+              ]);
+              const providerThread = projection.providerThreads.find(
+                (thread) => thread.id === projection.thread.activeProviderThreadId,
+              );
+              const modelSelection = projection.thread.modelSelection;
+              if (
+                !providerThread?.providerSessionId ||
+                !providerThread.nativeThreadRef?.nativeId ||
+                providerThread.providerInstanceId !== modelSelection.instanceId
+              )
+                return yield* new ProviderVoiceSessionError({
+                  threadId: input.threadId,
+                  detail: "Send a message before starting voice.",
+                });
+              const providerSessionId = providerThread.providerSessionId;
+              const policy = yield* runtimePolicy.resolve({
+                thread: projection.thread,
+                modelSelection,
+              });
+              const persistedSession = projection.providerSessions.find(
+                (session) => session.id === providerSessionId,
+              );
+              const runtime = yield* manager.open({
+                threadId: input.threadId,
+                providerSessionId,
+                modelSelection,
+                runtimePolicy: policy,
+                initialNativeThreadId: providerThread.nativeThreadRef.nativeId,
+                ...(persistedSession === undefined ? {} : { resumeFromSession: persistedSession }),
+                ...(providerThread.nativeMetadata?.itemIdentityVersion === undefined
+                  ? {}
+                  : {
+                      initialProviderItemIdentityVersion:
+                        providerThread.nativeMetadata.itemIdentityVersion,
+                    }),
+              });
+              if (!runtime.startVoiceSession)
+                return yield* new ProviderVoiceSessionError({
+                  threadId: input.threadId,
+                  detail: `Provider '${runtime.driver}' does not support voice conversations.`,
+                });
+              const voiceOrdinal = nextVoiceOrdinal--;
+              yield* Effect.acquireRelease(
+                markBusy(
+                  providerSessionId,
+                  busyTurnKey(providerThread.id, voiceOrdinal),
+                  runtime,
+                ).pipe(
+                  Effect.flatMap((marked) =>
+                    marked
+                      ? Effect.void
+                      : Effect.fail(
+                          new ProviderVoiceSessionError({
+                            threadId: input.threadId,
+                            detail: "The provider session changed. Try starting voice again.",
+                          }),
+                        ),
+                  ),
+                ),
+                () =>
+                  markIdle(providerSessionId, providerThread.id, voiceOrdinal).pipe(Effect.ignore),
+              );
+              const loadedThread = yield* runtime.resumeThread({
+                providerThread,
+                modelSelection,
+                runtimePolicy: policy,
+                threadId: input.threadId,
+              });
+              return runtime.startVoiceSession({
+                providerThread: loadedThread,
+                offerSdp: input.offerSdp,
+              });
+            }),
+          ).pipe(
+            Stream.mapError((cause) =>
+              cause._tag === "ProviderVoiceSessionError"
+                ? cause
+                : new ProviderVoiceSessionError({
+                    threadId: input.threadId,
+                    detail:
+                      cause._tag === "ProviderAdapterProtocolError" ? cause.detail : cause.message,
+                    cause,
+                  }),
+            ),
+          ),
         shutdown,
         checkCompatible: Effect.fn("ProviderSessionManagerV2.checkCompatible")(function* (input) {
           const live = (yield* Ref.get(sessions)).get(sessionKey(input.providerSessionId));
@@ -4010,7 +4114,8 @@ export const layerWithOptions = (
             ),
             Stream.changes,
           ),
-      } satisfies ProviderSessionManagerV2Shape);
+      };
+      return ProviderSessionManagerV2.of(manager);
     }),
   );
 

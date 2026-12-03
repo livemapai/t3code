@@ -67,6 +67,17 @@ describe("ApnsClient", () => {
         nowIso: DateTime.formatIso(now),
       });
 
+      expect(request.payload).toMatchObject({ aps: { "relevance-score": 0 } });
+      for (const phase of ["waiting_for_approval", "waiting_for_input"] as const) {
+        const waiting = apns.makeLiveActivityRequest({
+          event: "update",
+          token: "token",
+          nowEpochSeconds: 0,
+          nowIso: state.updatedAt,
+          state: { ...state, activities: state.activities.map((row) => ({ ...row, phase })) },
+        });
+        expect(waiting.payload).toMatchObject({ aps: { "relevance-score": 100 } });
+      }
       expect(request.priority).toBe("10");
       expect(request.payload).toMatchObject({
         aps: {
