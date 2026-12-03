@@ -1,3 +1,4 @@
+import { threadShortcutContext } from "./Sidebar.logic";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { m, type MessageResolver } from "../i18n/messages";
@@ -198,6 +199,7 @@ import {
   newProjectId,
 } from "../lib/utils";
 import { buildThreadRouteParams } from "../threadRoutes";
+import { useVoicePaletteActions } from "../voice/useVoicePaletteActions";
 import {
   applyWslEnvironmentConfiguration,
   parseWslUncPath,
@@ -871,6 +873,10 @@ function OpenCommandPaletteDialog(props: {
     currentProjectId,
   );
   const currentProjectCwd = currentProject?.workspaceRoot ?? null;
+  const voiceActionItems = useVoicePaletteActions(
+    activeThread,
+    activeThread ? (providersByEnvironment.get(activeThread.environmentId) ?? []) : [],
+  );
   const currentThreadActionItems = useCommandPaletteThreadActions({
     threadRef: activeThread ? scopeThreadRef(activeThread.environmentId, activeThread.id) : null,
     projectCwd: currentProjectCwd,
@@ -1712,7 +1718,7 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  actionItems.push(...currentThreadActionItems);
+  actionItems.push(...voiceActionItems, ...currentThreadActionItems);
 
   actionItems.push({
     kind: "action",
@@ -2886,7 +2892,11 @@ function OpenCommandPaletteDialog(props: {
 
     const command = resolveShortcutCommand(event, keybindings, {
       platform: navigator.platform,
-      context: { modelPickerOpen: false, editableFocus: true },
+      context: {
+        ...threadShortcutContext(previewPanelThreadRef),
+        editableFocus: true,
+        draftThreadRoute: paletteRouteTarget?.kind === "draft",
+      },
     });
     if (command === "thread.pin") {
       const highlightedItem = findHighlightedCommandPaletteItem(
@@ -2910,7 +2920,10 @@ function OpenCommandPaletteDialog(props: {
         command === "chat.newLocal" ||
         command === "chat.newWithoutProject");
     const matchingItem =
-      isJump || isNewThread
+      isJump ||
+      isNewThread ||
+      (!(event.nativeEvent.isComposing || event.keyCode === 229) &&
+        (command === "voice.toggle" || command === "voice.toggleMute"))
         ? displayedGroups
             .flatMap((group) => group.items)
             .find((item) => item.shortcutCommand === command)

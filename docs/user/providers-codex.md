@@ -50,3 +50,34 @@ To switch accounts mid-thread, pick another compatible Codex instance sharing th
 ## OpenAI Chrome extension
 
 Using your signed-in Chrome profile via [OpenAI's Chrome extension](https://learn.chatgpt.com/docs/chrome-extension) requires a browser connection for the Codex thread. For remote environments, forward the remote page's port or use a reachable URL—T3 Code's built-in preview browser uses its own separate session.
+
+## Voice conversations
+
+A Codex thread can hold a spoken conversation. You talk with
+a voice model that hands coding requests to Codex and reads its answers back to
+you. Send one message to start a new thread. You can then return to it later
+and start voice directly, even after Codex has gone idle.
+
+Start or stop it with the waveform button in the composer. On web and desktop you
+can also send `/voice` or press `F8`. While it runs, the strip above the composer shows whether it is
+listening or speaking, with buttons to mute your microphone and stop. The command
+palette offers the same actions, and **Voice: Toggle Mute** can be bound in
+**Settings > Keybindings**.
+
+Choose the voice in **Settings > Providers > Codex > Voice**. The change applies
+to your next conversation.
+
+On mobile, start voice with the app open. Once it shows **Listening** or **Speaking**,
+you can lock the phone or switch apps and keep talking. On iPhone, a wave in the
+Dynamic Island shows the microphone is open. It flattens to dots when you mute.
+Touch and hold the Island to mute, unmute, or end the call. Tap it to return to T3.
+The Lock Screen also shows the microphone status. On Android, the ongoing
+notification takes you back to the call. Leaving the thread ends the conversation.
+Background voice requires a mobile build that includes this feature.
+
+![Expanded Dynamic Island with Mute and End call controls](./images/voice-island-controls.png)
+
+Voice needs a microphone and permission to use it. When you open T3 Code from
+another device, the page must be served over HTTPS for the browser to allow the
+microphone. Live captions are not saved: the thread keeps only the requests
+handed to Codex and Codex's replies.
