@@ -58,7 +58,7 @@ import * as DesktopServerExposure from "./backend/DesktopServerExposure.ts";
 import * as DesktopClientSettings from "./settings/DesktopClientSettings.ts";
 import * as DesktopSavedEnvironments from "./settings/DesktopSavedEnvironments.ts";
 import * as DesktopSnapShot from "./snapShot/DesktopSnapShot.ts";
-import * as DesktopAriRelayFeed from "./menuBar/DesktopAriRelayFeed.ts";
+import * as DesktopMenuBarFeed from "./menuBar/DesktopMenuBarFeed.ts";
 import * as DesktopMenuBar from "./menuBar/DesktopMenuBar.ts";
 import * as DesktopAppSettings from "./settings/DesktopAppSettings.ts";
 import * as DesktopPreReadyFileSystem from "./app/DesktopPreReadyFileSystem.ts";
@@ -221,7 +221,7 @@ const layerDesktopApplication = Layer.mergeAll(
   DesktopMenuBar.layer.pipe(
     Layer.provide(DesktopWebLinks.layer),
     Layer.provide(
-      DesktopAriRelayFeed.layer.pipe(Layer.provide(Socket.layerWebSocketConstructorGlobal)),
+      DesktopMenuBarFeed.layer.pipe(Layer.provide(Socket.layerWebSocketConstructorGlobal)),
     ),
   ),
   DesktopApplicationMenu.layer,
