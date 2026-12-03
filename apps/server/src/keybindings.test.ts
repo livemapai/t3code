@@ -904,7 +904,7 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
   );
 });
 
-it.live("reloads a symlinked keybindings file when its target is edited", () =>
+it.live("reloads same-size edits to a symlinked keybindings file without directory events", () =>
   Effect.gen(function* () {
     const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
     const fs = yield* FileSystem.FileSystem;
@@ -925,9 +925,6 @@ it.live("reloads a symlinked keybindings file when its target is edited", () =>
         Effect.timeoutOption("3 seconds"),
       );
 
-    // Setting up the link can leave one late event in the link's own directory, which reads
-    // whatever the target holds when it fires. The first edit absorbs it; only a watch on the
-    // target's directory can report the second.
     yield* writeKeybindingsConfig(target, [
       { key: "mod+j", command: "terminal.toggle" },
       { key: "mod+k", command: "script.first.run" },
@@ -937,13 +934,24 @@ it.live("reloads a symlinked keybindings file when its target is edited", () =>
 
     yield* writeKeybindingsConfig(target, [
       { key: "mod+j", command: "terminal.toggle" },
-      { key: "mod+k", command: "script.second.run" },
+      { key: "mod+k", command: "script.other.run" },
     ]);
-    const change = yield* awaitRule("script.second.run");
+    const change = yield* awaitRule("script.other.run");
     assert.isTrue(Option.isSome(change));
   }).pipe(
     Effect.scoped,
-    Effect.provide(Layer.provideMerge(layerKeybindings(), NodeServices.layer)),
+    Effect.provide(layerKeybindings()),
+    Effect.updateService(FileSystem.FileSystem, (fs) =>
+      FileSystem.FileSystem.of({
+        ...fs,
+        watch: (_directory, options) =>
+          Stream.suspend(() => {
+            options?.onReady?.();
+            return Stream.never;
+          }),
+      }),
+    ),
+    Effect.provide(NodeServices.layer),
   ),
 );
 
