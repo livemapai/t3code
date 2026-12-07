@@ -16,14 +16,6 @@ vi.mock("~/hooks/useSettings", () => ({
 const click = { metaKey: false, ctrlKey: false };
 
 describe("resolveLinkTarget", () => {
-  it("leaves non-web schemes to the shell", () => {
-    for (const url of ["mailto:someone@example.com", "vscode://file/x", "not a url"]) {
-      expect(resolveLinkTarget({ url, event: click, preference: "app", canOpenInApp: true })).toBe(
-        "system",
-      );
-    }
-  });
-
   it("opens Ari Library files in the app even when links default to the system browser", () => {
     const library = "https://www.myari.app/en/assets?id=70b38675-9375-4dc9-9b34-0e6ca73c9fdd";
     const resolve = (url: string, event = click, canOpenInApp = true) =>

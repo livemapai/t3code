@@ -50,7 +50,6 @@ export function DraftThreadHeader(props: {
   return (
     <ThreadHeader
       draft
-      detailRef={null}
       title={gt`New thread`}
       subtitle=""
       hasThreadCwd={props.cwd !== null}

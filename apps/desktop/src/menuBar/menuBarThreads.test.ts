@@ -308,6 +308,23 @@ describe("menuBarThreadGroups", () => {
     expect(groups[0]!.threads.map((row) => row.threadId)).toEqual(["a0", "a1", "a2", "a3", "a4"]);
   });
 
+  it("updates menu attention from sparse shell patches without losing the thread", () => {
+    const shell = shellOf([project("a")], [running("patched", 1)]);
+    expect(
+      applyShellItem(shell, {
+        kind: "thread.patched",
+        sequence: 2,
+        location: "active",
+        threadId: ThreadId.make("patched"),
+        patch: { status: "waiting", pendingRuntimeRequest: request("user_input") },
+      }),
+    ).toBe(true);
+    expect(listed(shell)).toEqual([{ project: "Project a", threads: ["patched:input"] }]);
+    expect(shell.threads.get(ThreadId.make("patched"))?.title).toBe("patched");
+    expect(applyShellItem(shell, { kind: "cursor", sequence: 3 })).toBe(false);
+    expect(listed(shell)).toEqual([{ project: "Project a", threads: ["patched:input"] }]);
+  });
+
   it("follows threads that change, leave, or get archived after the snapshot", () => {
     const shell = shellOf([project("a")], [running("stays", 1), running("goes", 2)]);
     applyShellItem(shell, {

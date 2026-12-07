@@ -1,5 +1,4 @@
 export {
-  INITIAL_VOICE_MODE_STATE,
   VoiceModeController,
   describeVoiceEnd,
   type VoiceCaption,

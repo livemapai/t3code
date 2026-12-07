@@ -1,5 +1,3 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
-import { AriProvenanceBadge } from "./AriProvenanceBadge";
 import { useGT, useMessages } from "gt-react-native";
 import { useAtomValue } from "@effect/atom-react";
 import { AuthOrchestrationOperateScope, EnvironmentId } from "@t3tools/contracts";
@@ -32,8 +30,6 @@ export function ThreadHeader(props: {
   readonly gitControls: ThreadGitControlsProps;
   readonly onReturnToThread?: () => void;
   readonly draft?: boolean;
-  /** Null until the server has the thread; reading detail earlier parks it as missing. */
-  readonly detailRef: ScopedThreadRef | null;
   readonly hasThreadCwd: boolean;
   readonly cwd: string | null;
   readonly inspectorMode: ThreadInspectorMode | null;
@@ -86,31 +82,23 @@ export function ThreadHeader(props: {
   const menus = [gitMenu, terminalMenu].filter((menu): menu is AppBarMenu => menu !== null);
 
   return (
-    <>
-      <AppBar
-        title={props.title}
-        subtitle={props.subtitle}
-        onBackToList={goBack}
-        onCompose={props.draft ? undefined : startNewTask}
-        backInSplitView={
-          props.onReturnToThread
-            ? {
-                accessibilityLabel: gt`Return to chat`,
-                icon: "chevron.left",
-                onPress: props.onReturnToThread,
-              }
-            : undefined
-        }
-        actions={actions}
-        menus={menus}
-        hideBottomBorder
-      />
-      {props.detailRef !== null && (
-        <AriProvenanceBadge
-          environmentId={props.detailRef.environmentId}
-          threadId={props.detailRef.threadId}
-        />
-      )}
-    </>
+    <AppBar
+      title={props.title}
+      subtitle={props.subtitle}
+      onBackToList={goBack}
+      onCompose={props.draft ? undefined : startNewTask}
+      backInSplitView={
+        props.onReturnToThread
+          ? {
+              accessibilityLabel: gt`Return to chat`,
+              icon: "chevron.left",
+              onPress: props.onReturnToThread,
+            }
+          : undefined
+      }
+      actions={actions}
+      menus={menus}
+      hideBottomBorder
+    />
   );
 }
