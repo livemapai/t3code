@@ -54,13 +54,27 @@ export interface ThreadFlagGroup<T> {
 export function groupThreadsByFlag<T>(
   threads: ReadonlyArray<T>,
   tagsOf: (thread: T) => ReadonlyArray<string> | undefined,
+  groupOf?: (thread: T) => string | undefined,
 ): ThreadFlagGroup<T>[] {
-  const byFlag = new Map<ThreadFlag | null, T[]>();
+  const blocks: T[][] = [];
+  const groups = new Map<string, T[]>();
   for (const thread of threads) {
-    const flag = threadFlagOf(tagsOf(thread));
-    const group = byFlag.get(flag);
-    if (group) group.push(thread);
-    else byFlag.set(flag, [thread]);
+    const id = groupOf?.(thread);
+    const existing = id === undefined ? undefined : groups.get(id);
+    if (existing) existing.push(thread);
+    else {
+      const block = [thread];
+      blocks.push(block);
+      if (id !== undefined) groups.set(id, block);
+    }
+  }
+  const byFlag = new Map<ThreadFlag | null, T[]>();
+  // An explicit group belongs to its first member's flag section, so its heading moves one block.
+  for (const block of blocks) {
+    const flag = threadFlagOf(tagsOf(block[0]!));
+    const section = byFlag.get(flag);
+    if (section) section.push(...block);
+    else byFlag.set(flag, [...block]);
   }
   return [...THREAD_FLAG_SECTION_ORDER, null].flatMap((flag) => {
     const group = byFlag.get(flag);
