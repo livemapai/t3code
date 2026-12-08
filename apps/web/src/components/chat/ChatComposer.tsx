@@ -177,8 +177,16 @@ import {
 } from "../../keybindings";
 import { isCommandPaletteOpen } from "../../commandPaletteBus";
 import { resolveVoiceAvailability, type VoiceThread } from "../../voice/voiceAvailability";
-import { toggleThreadVoice, useVoicePhaseFor, voiceMode } from "../../voice/voiceMode";
-import { ComposerVoiceButton, VoiceModeStrip } from "./VoiceModeStrip";
+import {
+  isAnyVoiceActive,
+  toggleThreadVoice,
+  toggleVoiceMuted,
+  useVoicePhaseFor,
+} from "../../voice/voiceMode";
+import { useHandsFreeVoiceActiveFor } from "../../voice/handsFreeVoice";
+import { useHandsFreeVoice } from "../../voice/useHandsFreeVoice";
+import type { ChatMessage } from "../../types";
+import { ComposerVoiceButton, HandsFreeVoiceStrip, VoiceModeStrip } from "./VoiceModeStrip";
 import {
   type TerminalContextDraft,
   type TerminalContextSelection,
@@ -455,6 +463,8 @@ export interface ChatComposerProps {
   activeThreadId: ThreadId | null;
   activeThread: Thread | undefined;
   activeThreadShell: VoiceThread | null;
+  /** The thread's latest assistant message, which hands-free voice reads aloud. */
+  latestAssistantMessage: Pick<ChatMessage, "id" | "text" | "streaming"> | null;
   activeThreadRuns: ReadonlyArray<OrchestrationV2Run>;
   readPromptHistory: () => ComposerPromptHistory;
   forceExpandedOnMobile: boolean;
@@ -1163,7 +1173,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     canOperateThread,
   });
   const voicePhase = useVoicePhaseFor(routeThreadRef);
-  const voiceEngaged = voicePhase !== "idle";
+  const handsFreeEngaged = useHandsFreeVoiceActiveFor(routeThreadRef);
+  const voiceEngaged = voicePhase !== "idle" || handsFreeEngaged;
   // A conversation stays stoppable here even if its provider stopped offering voice.
   const voiceSupported = voiceAvailability.kind !== "unsupported" || voiceEngaged;
   const toggleVoice = useStableCallback(() => toggleThreadVoice(routeThreadRef, voiceAvailability));
@@ -1336,10 +1347,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       });
       if (command === "voice.toggleMute") {
         // Muting is global: the microphone belongs to the one conversation.
-        if (voiceMode.getState().phase === "idle") return;
+        if (!isAnyVoiceActive()) return;
         event.preventDefault();
         event.stopPropagation();
-        if (!event.repeat) voiceMode.toggleMuted();
+        if (!event.repeat) toggleVoiceMuted();
         return;
       }
       if (command !== "voice.toggle" || !voiceSupported) return;
@@ -2513,8 +2524,23 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       dispatchMode?: ComposerDispatchMode,
       submissionIntent?: ComposerSubmissionIntent,
       options?: { readonly afterDictation?: boolean },
-    ) => void
-  >(() => {});
+    ) => boolean
+  >(() => false);
+  const latestAssistantMessage = props.latestAssistantMessage;
+  const handsFree = useHandsFreeVoice({
+    target: routeThreadRef,
+    speech: speechInput,
+    send: () => submitComposerRef.current(undefined, undefined, { afterDictation: true }),
+    busy: phase === "running" || phase === "connecting",
+    // The timeline's read-aloud id, so the reply highlights as it is read.
+    latestReply: latestAssistantMessage
+      ? {
+          id: `${scopedThreadKey(routeThreadRef)}:${latestAssistantMessage.id}`,
+          text: latestAssistantMessage.text,
+          streaming: latestAssistantMessage.streaming,
+        }
+      : null,
+  });
   const submitComposer = (
     event?: { preventDefault: () => void },
     dispatchMode?: ComposerDispatchMode,
@@ -4304,7 +4330,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       <ComposerBanner.Dock>
         <ComposerBanner.Column>
           <ComposerBannerStack items={shelfItems} />
-          {voiceEngaged ? (
+          {handsFree.phase !== "idle" ? (
+            <ComposerBanner.Attachment>
+              <HandsFreeVoiceStrip
+                phase={handsFree.phase}
+                onSendNow={handsFree.canSendNow ? handsFree.sendNow : null}
+              />
+            </ComposerBanner.Attachment>
+          ) : voiceEngaged ? (
             <ComposerBanner.Attachment>
               <VoiceModeStrip target={routeThreadRef} />
             </ComposerBanner.Attachment>

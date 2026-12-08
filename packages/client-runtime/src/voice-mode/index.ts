@@ -13,3 +13,9 @@ export {
   type VoiceSessionTarget,
 } from "./controller.ts";
 export { makeVoiceSessionOpener, makeVoiceSessionValidator } from "./session.ts";
+export {
+  createSpeechEndpoint,
+  resolveHandsFreeTurn,
+  type HandsFreeReply,
+  type HandsFreeTurnOutcome,
+} from "./handsFree.ts";

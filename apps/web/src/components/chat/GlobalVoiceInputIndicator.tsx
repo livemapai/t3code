@@ -6,6 +6,7 @@ import {
   useVoiceInputSessionSnapshot,
   useVoiceOwnerPresented,
 } from "../../speech/voiceInputSession";
+import { useHandsFreeVoiceState } from "../../voice/handsFreeVoice";
 import { Button } from "../ui/button";
 import { ComposerSpeechRecordingPill } from "./ComposerSpeechButton";
 
@@ -22,7 +23,10 @@ export function GlobalVoiceInputIndicator({ hidden = false }: { hidden?: boolean
     hidden || presented ? null : session,
     target?.ownerKey ?? null,
   );
-  if (hidden || !session || !target || state.phase === "idle" || presented) return null;
+  // A hands-free conversation's recording shows in the conversation's own indicator.
+  const handsFree = useHandsFreeVoiceState().phase !== "idle";
+  if (hidden || handsFree || !session || !target || state.phase === "idle" || presented)
+    return null;
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-3 z-100 flex justify-center px-4">

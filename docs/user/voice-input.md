@@ -23,6 +23,23 @@ In **Settings → Voice → Transcription**, filter by language, download a mode
 - Configure tap vs. hold behavior in **Settings → Voice → Dictation shortcut** (**Auto**, **Hold**, or **Toggle**), or remap the chord in [Keybindings](./keybindings.md).
 - Pressing **Send** (or Save/Comment/Submit) while recording finishes transcription and submits automatically.
 
+## Voice conversations without a realtime voice
+
+Codex threads hold a [realtime voice conversation](./providers-codex.md#voice-conversations).
+Claude and other providers that do not speak themselves get a hands-free conversation on web
+and desktop instead: start it with the waveform button in the composer, `/voice`, or `F8` on a
+thread that already has a message.
+
+T3 Code dictates what you say, sends it when you pause for about a second, and reads the final
+reply aloud once the turn finishes. Then it listens again. Nothing plays while the agent works,
+so long turns are quiet until they end. The strip above the composer shows whether it is
+listening, working, or speaking, with **Send now** if your pause isn't detected, **Skip** to cut
+a reply short, **Mute**, and **Stop**.
+
+It uses your dictation destination from **Settings → Voice** and your
+[Read aloud](./composer.md#read-replies-aloud) voice, or your system voice while Read aloud is off. Requests and
+replies are saved in the thread like typed messages. Switching threads ends the conversation.
+
 ## Improve recognition and cleanup
 
 - **Language & translation**: Pick a language or **Auto** (plus **Translate to English** where supported).

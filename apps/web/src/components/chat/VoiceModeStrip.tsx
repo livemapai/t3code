@@ -5,6 +5,12 @@ import { memo, useEffect, useRef, useState } from "react";
 
 import { useMediaQuery } from "~/hooks/useMediaQuery";
 import { cn } from "~/lib/utils";
+import { readAloudController } from "~/speech/readAloud";
+import {
+  handsFreeVoice,
+  useHandsFreeVoiceState,
+  type HandsFreePhase,
+} from "~/voice/handsFreeVoice";
 import { isVoiceTargetFor, useVoiceModeState, voiceMode } from "~/voice/voiceMode";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
@@ -173,6 +179,75 @@ export const VoiceModeStrip = memo(function VoiceModeStrip({
           ))}
         </ComposerBanner.Body>
       ) : null}
+    </ComposerBanner.Root>
+  );
+});
+
+/**
+ * Status for a hands-free conversation, where the provider has no voice of its own: listening
+ * for the request, waiting for the turn, or reading the reply aloud through the player below.
+ */
+export const HandsFreeVoiceStrip = memo(function HandsFreeVoiceStrip({
+  phase,
+  onSendNow,
+}: {
+  phase: Exclude<HandsFreePhase, "idle">;
+  /** Sends the request before the pause is heard; null until recording has started. */
+  onSendNow: (() => void) | null;
+}) {
+  const gt = useGT();
+  const { muted } = useHandsFreeVoiceState();
+  const status =
+    phase === "listening"
+      ? muted
+        ? gt`Muted`
+        : gt`Listening`
+      : phase === "speaking"
+        ? gt`Speaking`
+        : phase === "sending"
+          ? gt`Sending…`
+          : gt`Working…`;
+  return (
+    <ComposerBanner.Root data-chat-composer-voice-strip="true">
+      <ComposerBanner.Row>
+        <ComposerBanner.Icon>
+          {phase === "listening" ? (
+            muted ? (
+              <MicOffIcon />
+            ) : (
+              <MicIcon />
+            )
+          ) : phase === "speaking" ? (
+            <AudioLinesIcon />
+          ) : (
+            <Spinner />
+          )}
+        </ComposerBanner.Icon>
+        <ComposerBanner.Content>
+          <span className="whitespace-nowrap text-muted-foreground" role="status">
+            {status}
+          </span>
+        </ComposerBanner.Content>
+        <ComposerBanner.Actions>
+          {onSendNow && !muted ? (
+            <Button size="xs" variant="ghost" onClick={onSendNow}>
+              {gt`Send now`}
+            </Button>
+          ) : null}
+          {phase === "speaking" ? (
+            <Button size="xs" variant="ghost" onClick={() => readAloudController.stop()}>
+              {gt`Skip`}
+            </Button>
+          ) : null}
+          <Button size="xs" variant="ghost" onClick={() => handsFreeVoice.toggleMuted()}>
+            {muted ? gt`Unmute` : gt`Mute`}
+          </Button>
+          <Button size="xs" variant="ghost" onClick={() => handsFreeVoice.stop()}>
+            <SquareIcon className="size-3" aria-hidden />
+            {gt`Stop`}
+          </Button>
+        </ComposerBanner.Actions>
+      </ComposerBanner.Row>
     </ComposerBanner.Root>
   );
 });

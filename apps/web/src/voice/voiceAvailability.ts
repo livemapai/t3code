@@ -2,12 +2,13 @@ import type { ProviderInstanceId, ServerProvider } from "@t3tools/contracts";
 
 /**
  * Whether a thread can hold a voice conversation. `unsupported` hides every
- * voice entry point; `unavailable` shows them disabled with `reason`.
+ * voice entry point; `unavailable` shows them disabled with `reason`. A provider
+ * with a realtime voice model talks itself; any other is dictated to and read aloud.
  */
 export type VoiceAvailability =
   | { readonly kind: "unsupported" }
   | { readonly kind: "unavailable"; readonly reason: string }
-  | { readonly kind: "ready" };
+  | { readonly kind: "ready"; readonly mode: "realtime" | "handsFree" };
 
 const VOICE_UNSUPPORTED: VoiceAvailability = { kind: "unsupported" };
 
@@ -18,16 +19,17 @@ export function resolveVoiceAvailability(input: {
   readonly hasSession: boolean;
   readonly canOperateThread?: boolean;
 }): VoiceAvailability {
-  if (input.provider?.supportsVoice !== true) return VOICE_UNSUPPORTED;
+  if (!input.provider) return VOICE_UNSUPPORTED;
   if (input.canOperateThread === false) {
     return { kind: "unavailable", reason: "This connection cannot operate threads" };
   }
-  // The server hands voice requests to the thread's bound provider session,
-  // which only exists once a turn has been sent.
-  if (!input.hasMessages || !input.hasSession) {
+  const realtime = input.provider.supportsVoice === true;
+  // Realtime voice hands requests to the thread's bound provider session, which only exists
+  // once a turn has been sent. Hands-free voice needs the thread itself, so it outlives the send.
+  if (!input.hasMessages || (realtime && !input.hasSession)) {
     return { kind: "unavailable", reason: "Send a message before starting voice" };
   }
-  return { kind: "ready" };
+  return { kind: "ready", mode: realtime ? "realtime" : "handsFree" };
 }
 
 /** The thread fields voice availability reads (orchestrator V2 thread shells). */
