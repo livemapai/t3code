@@ -192,7 +192,8 @@ export const HandsFreeVoiceStrip = memo(function HandsFreeVoiceStrip({
   onSendNow,
 }: {
   phase: Exclude<HandsFreePhase, "idle">;
-  onSendNow: () => void;
+  /** Sends the request before the pause is heard; null until recording has started. */
+  onSendNow: (() => void) | null;
 }) {
   const gt = useGT();
   const { muted } = useHandsFreeVoiceState();
@@ -228,7 +229,7 @@ export const HandsFreeVoiceStrip = memo(function HandsFreeVoiceStrip({
           </span>
         </ComposerBanner.Content>
         <ComposerBanner.Actions>
-          {phase === "listening" && !muted ? (
+          {onSendNow && !muted ? (
             <Button size="xs" variant="ghost" onClick={onSendNow}>
               {gt`Send now`}
             </Button>

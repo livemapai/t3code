@@ -2524,8 +2524,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       dispatchMode?: ComposerDispatchMode,
       submissionIntent?: ComposerSubmissionIntent,
       options?: { readonly afterDictation?: boolean },
-    ) => void
-  >(() => {});
+    ) => boolean
+  >(() => false);
   const latestAssistantMessage = props.latestAssistantMessage;
   const handsFree = useHandsFreeVoice({
     target: routeThreadRef,
@@ -4332,7 +4332,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           <ComposerBannerStack items={shelfItems} />
           {handsFree.phase !== "idle" ? (
             <ComposerBanner.Attachment>
-              <HandsFreeVoiceStrip phase={handsFree.phase} onSendNow={handsFree.sendNow} />
+              <HandsFreeVoiceStrip
+                phase={handsFree.phase}
+                onSendNow={handsFree.canSendNow ? handsFree.sendNow : null}
+              />
             </ComposerBanner.Attachment>
           ) : voiceEngaged ? (
             <ComposerBanner.Attachment>

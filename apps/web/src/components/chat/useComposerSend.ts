@@ -986,7 +986,7 @@ export function useComposerSend(input: ComposerSendInput) {
         : null;
     if (parsedSlashCommand === "voice") {
       const voiceTarget = scopeThreadRef(environmentId, activeThread.id);
-      // Providers without voice receive "/voice" as a normal message.
+      // A thread whose provider is unknown receives "/voice" as a normal message.
       const voiceAvailability = resolveVoiceAvailability({
         provider: providerInstanceEntries.find(
           (entry) => entry.instanceId === activeThread.providerInstanceId,

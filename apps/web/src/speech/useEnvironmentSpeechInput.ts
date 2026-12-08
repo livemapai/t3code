@@ -384,7 +384,7 @@ export function useEnvironmentSpeechInput(input: HookInput) {
     },
   );
 
-  const start = useStableCallback(async () => {
+  const startSpeech = useStableCallback(async (onRecording: () => void) => {
     if (latestRef.current.input.disabled || (setup.open && setup.downloading)) return;
     if (!grantId) {
       if (destination.offerFirstRunSetup && latestRef.current.input.offerSetup !== false)
@@ -400,6 +400,7 @@ export function useEnvironmentSpeechInput(input: HookInput) {
         });
         return;
       }
+      onRecording();
       return session.start(createTarget(), onStatus);
     };
     const request = ++startRequestRef.current;
@@ -454,6 +455,17 @@ export function useEnvironmentSpeechInput(input: HookInput) {
     }
 
     await startRecording((latestStatus) => void handleStatus(latestStatus));
+  });
+  const start = useStableCallback(async () => {
+    await startSpeech(() => {});
+  });
+  /** Like `start`, resolving whether recording started rather than setup or nothing at all. */
+  const tryStart = useStableCallback(async () => {
+    let started = false;
+    await startSpeech(() => {
+      started = true;
+    });
+    return started;
   });
 
   const downloadSetupModel = useStableCallback(async () => {
@@ -577,12 +589,18 @@ export function useEnvironmentSpeechInput(input: HookInput) {
     blocksSubmission: voiceInputBlocksSubmission(state),
     freezesEditor: voiceInputBlocksSubmission(state),
     start,
+    tryStart,
     submitAfterDictation,
     stop: useStableCallback(() => (owns && session ? session.stop() : Promise.resolve())),
     cancel: useStableCallback(() => {
       startRequestRef.current += 1;
       setSetup(INITIAL_SETUP);
       if (owns) session?.cancel();
+    }),
+    ownerKey: input.ownerKey,
+    /** Cancels the recording `ownerKey` started, even after this editor moved to another draft. */
+    cancelOwner: useStableCallback((ownerKey: string) => {
+      if (session?.ownerKey === ownerKey) session.cancel();
     }),
     skipPostProcessing: useStableCallback(() => {
       if (owns) session?.skipPostProcessing();
