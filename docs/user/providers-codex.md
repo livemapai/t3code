@@ -72,6 +72,10 @@ listening or speaking, with buttons to mute your microphone and stop. The comman
 palette offers the same actions, and **Voice: Toggle Mute** can be bound in
 **Settings > Keybindings**.
 
+The conversation keeps running when you switch to another thread. Its thread shows a
+waveform in the sidebar, and a pill at the top of the window names it, with mute and
+stop, and takes you back when you click the thread name.
+
 Choose the voice in **Settings > Providers > Codex > Voice**. The change applies
 to your next conversation.
 

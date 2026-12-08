@@ -30,6 +30,7 @@ import {
 } from "@t3tools/client-runtime/state/models";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { useClientSettings } from "~/hooks/useSettings";
+import { useVoiceConversationOn } from "../../voice/voiceMode";
 import { THREAD_FLAG_LABELS, threadFlagOf } from "@t3tools/client-runtime/state/thread-flags";
 import { secondTick, toServerClock } from "@t3tools/client-runtime/clock";
 import {
@@ -47,6 +48,7 @@ import {
   AlarmClockOffIcon,
   ArrowDownUpIcon,
   ArrowRightLeftIcon,
+  AudioLinesIcon,
   BotIcon,
   CheckIcon,
   CircleAlertIcon,
@@ -1434,6 +1436,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         className={cn("size-3 shrink-0", FLAG_ICON_CLASSES[flag])}
       />
     );
+  const voiceIndicator = useVoiceConversationOn(threadRef) ? (
+    <AudioLinesIcon
+      role="img"
+      aria-label={gt`Voice conversation`}
+      data-testid="sidebar-voice"
+      className="size-3 shrink-0 text-primary"
+    />
+  ) : null;
   const relayIndicator = thread.source.tags?.includes(ARI_RELAY_THREAD_TAG) ? (
     <ArrowDownUpIcon
       role="img"
@@ -1832,6 +1842,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             {draftIndicator}
             {title}
             {multiline ? titleLineItems : null}
+            {voiceIndicator}
             {relayIndicator}
             <TeamThreadIndicator tags={thread.source.tags} />
             {flagIndicator}
@@ -2082,6 +2093,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               {renderLine("top", topTokens.slice(0, leadingTopTokens))}
               {/* Left of the status slot, the pin would slide when hover swaps the
                   label for the wider row controls. */}
+              {voiceIndicator}
               {relayIndicator}
               <TeamThreadIndicator tags={thread.source.tags} />
               {flagIndicator}

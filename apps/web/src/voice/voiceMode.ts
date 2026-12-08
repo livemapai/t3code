@@ -22,7 +22,11 @@ import { stackedThreadToast, toastManager } from "../components/ui/toast";
 import { connectionAtomRuntime } from "../connection/runtime";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { isDictationActive } from "../speech/voiceInputSession";
-import { handsFreeVoice, useHandsFreeVoiceState } from "./handsFreeVoice";
+import {
+  handsFreeVoice,
+  useHandsFreeVoiceActiveFor,
+  useHandsFreeVoiceState,
+} from "./handsFreeVoice";
 import type { VoiceAvailability } from "./voiceAvailability";
 
 function getMicrophone(): Promise<MediaStream> {
@@ -150,6 +154,45 @@ export function stopVoice(): void {
 export function toggleVoiceMuted(): void {
   if (voiceMode.getState().phase !== "idle") voiceMode.toggleMuted();
   else if (handsFreeVoice.getState().phase !== "idle") handsFreeVoice.toggleMuted();
+}
+
+export type VoiceConversationStatus =
+  | "connecting"
+  | "listening"
+  | "sending"
+  | "working"
+  | "speaking";
+
+export interface VoiceConversation {
+  readonly target: VoiceSessionTarget;
+  readonly status: VoiceConversationStatus;
+  readonly muted: boolean;
+}
+
+/** The conversation running anywhere, of either kind, for showing where it is. */
+export function useVoiceConversation(): VoiceConversation | null {
+  const realtime = useVoiceModeState();
+  const handsFree = useHandsFreeVoiceState();
+  if (realtime.phase !== "idle" && realtime.target !== null) {
+    return {
+      target: realtime.target,
+      status: realtime.phase === "connecting" ? "connecting" : "listening",
+      muted: realtime.muted,
+    };
+  }
+  if (handsFree.phase === "idle" || handsFree.target === null) return null;
+  return {
+    target: handsFree.target,
+    status: handsFree.phase === "thinking" ? "working" : handsFree.phase,
+    muted: handsFree.muted,
+  };
+}
+
+/** Whether a conversation of either kind is on `target`; re-renders only when that changes. */
+export function useVoiceConversationOn(target: VoiceSessionTarget): boolean {
+  const getRealtime = () => voiceMode.isActiveFor(target);
+  const realtime = useSyncExternalStore(voiceMode.subscribe, getRealtime, getRealtime);
+  return useHandsFreeVoiceActiveFor(target) || realtime;
 }
 
 /** Whether a conversation runs anywhere, and whether it is muted, for app-wide controls. */
