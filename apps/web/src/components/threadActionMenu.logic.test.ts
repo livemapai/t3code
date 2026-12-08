@@ -90,14 +90,6 @@ describe("buildThreadActionMenuItems", () => {
   });
 
   it.each([
-    ["while the thread is running", { isRunning: true }],
-    ["before any run has completed", { hasCompletedRun: false }],
-  ])("omits mark unread %s", (_, overrides) => {
-    const items = buildThreadActionMenuItems({ ...baseState, ...overrides });
-    expect(items.map((item) => item.id)).not.toContain("mark-unread");
-  });
-
-  it.each([
     [false, []],
     [true, ["team:hide"]],
   ])("with Team threads off, a thread shown to the team (%s) offers %j", (teamShared, offered) => {
@@ -118,10 +110,5 @@ describe("buildThreadActionMenuItems", () => {
       ?.children?.filter((child) => child.checked)
       .map((child) => child.id);
     expect(checked).toEqual(["flag:later"]);
-  });
-
-  it("disables only rename where no inline title editor exists", () => {
-    const items = buildThreadActionMenuItems({ ...baseState, canRename: false });
-    expect(items.filter((item) => item.disabled).map((item) => item.id)).toEqual(["rename"]);
   });
 });

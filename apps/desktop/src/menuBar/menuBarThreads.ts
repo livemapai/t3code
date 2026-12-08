@@ -1,3 +1,4 @@
+import { applyShellStreamThreadPatch } from "@t3tools/client-runtime/state/shell";
 import { presentThreadShell } from "@t3tools/client-runtime/state/models";
 import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 import {
@@ -58,6 +59,15 @@ export function applyShellItem(shell: MenuBarShell, item: OrchestrationV2ShellSt
       if (item.location !== "active") return shell.threads.delete(item.thread.id);
       shell.threads.set(item.thread.id, item.thread);
       return true;
+    case "thread.patched": {
+      if (item.location !== "active") return shell.threads.delete(item.threadId);
+      const existing = shell.threads.get(item.threadId);
+      if (existing === undefined) return false;
+      shell.threads.set(item.threadId, applyShellStreamThreadPatch(existing, item.patch));
+      return true;
+    }
+    case "cursor":
+      return false;
     case "thread.removed":
       return item.location === "active" && shell.threads.delete(item.threadId);
     case "synchronized":

@@ -102,7 +102,7 @@ const LEVEL_SAMPLE_INTERVAL_MS = 100;
 const MAX_CAPTIONS = 4;
 const MAX_CAPTION_CHARS = 1024;
 
-export const INITIAL_VOICE_MODE_STATE: VoiceModeState = {
+const INITIAL_VOICE_MODE_STATE: VoiceModeState = {
   phase: "idle",
   target: null,
   muted: false,
