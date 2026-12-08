@@ -32,3 +32,10 @@ of the interrupted turn. Captions are ephemeral and are not persisted.
 
 A thread needs an existing provider session binding before voice can start,
 because Codex attaches realtime to an existing provider thread.
+
+Providers without a realtime voice model, such as Claude, get a hands-free
+conversation instead, built only from client pieces: dictation, a pause detector,
+the ordinary send path, and read aloud. The thread's composer drives it
+([useHandsFreeVoice](../../apps/web/src/voice/useHandsFreeVoice.ts)) because
+dictation and sending belong to the composer, so the server sees ordinary turns
+and nothing crosses the wire that typed messages don't already send.

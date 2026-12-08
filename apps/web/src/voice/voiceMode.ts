@@ -22,6 +22,7 @@ import { stackedThreadToast, toastManager } from "../components/ui/toast";
 import { connectionAtomRuntime } from "../connection/runtime";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { isDictationActive } from "../speech/voiceInputSession";
+import { handsFreeVoice, useHandsFreeVoiceState } from "./handsFreeVoice";
 import type { VoiceAvailability } from "./voiceAvailability";
 
 function getMicrophone(): Promise<MediaStream> {
@@ -113,8 +114,8 @@ export function useVoicePhaseFor(target: VoiceSessionTarget | null): VoiceModePh
  * instead of failing on the server.
  */
 export function toggleThreadVoice(target: VoiceSessionTarget, availability: VoiceAvailability) {
-  if (voiceMode.isActiveFor(target)) {
-    voiceMode.stop();
+  if (isVoiceActiveFor(target)) {
+    stopVoice();
     return;
   }
   if (availability.kind === "unsupported") return;
@@ -126,7 +127,37 @@ export function toggleThreadVoice(target: VoiceSessionTarget, availability: Voic
     toastManager.add({ type: "info", title: m(msg("Another voice recording is already active.")) });
     return;
   }
-  void voiceMode.start(target);
+  // The microphone is exclusive, so one conversation replaces the other.
+  stopVoice();
+  if (availability.mode === "handsFree") handsFreeVoice.start(target);
+  else void voiceMode.start(target);
+}
+
+/** Whether either kind of voice conversation is on `target`. */
+export function isVoiceActiveFor(target: VoiceSessionTarget): boolean {
+  return voiceMode.isActiveFor(target) || handsFreeVoice.isActiveFor(target);
+}
+
+export function isAnyVoiceActive(): boolean {
+  return voiceMode.getState().phase !== "idle" || handsFreeVoice.getState().phase !== "idle";
+}
+
+export function stopVoice(): void {
+  voiceMode.stop();
+  handsFreeVoice.stop();
+}
+
+export function toggleVoiceMuted(): void {
+  if (voiceMode.getState().phase !== "idle") voiceMode.toggleMuted();
+  else if (handsFreeVoice.getState().phase !== "idle") handsFreeVoice.toggleMuted();
+}
+
+/** Whether a conversation runs anywhere, and whether it is muted, for app-wide controls. */
+export function useAnyVoiceState(): { readonly engaged: boolean; readonly muted: boolean } {
+  const realtime = useVoiceModeState();
+  const handsFree = useHandsFreeVoiceState();
+  if (realtime.phase !== "idle") return { engaged: true, muted: realtime.muted };
+  return { engaged: handsFree.phase !== "idle", muted: handsFree.muted };
 }
 
 // Errors and provider-side ends surface once as a toast on the conversation's

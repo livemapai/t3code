@@ -66,7 +66,7 @@ import {
   parseStandaloneComposerSlashCommand,
 } from "../../composer-logic";
 import { resolveVoiceAvailability } from "../../voice/voiceAvailability";
-import { toggleThreadVoice, voiceMode } from "../../voice/voiceMode";
+import { isVoiceActiveFor, toggleThreadVoice } from "../../voice/voiceMode";
 import { type ChatMessage, DEFAULT_INTERACTION_MODE } from "../../types";
 import { recordPromptSent } from "../GitHubStarPrompt";
 import { stackedThreadToast, toastManager } from "../ui/toast";
@@ -995,7 +995,7 @@ export function useComposerSend(input: ComposerSendInput) {
         hasSession: activeThread.activeProviderThreadId !== null,
       });
       // An active conversation always stops, even if the provider stopped offering voice.
-      if (voiceAvailability.kind !== "unsupported" || voiceMode.isActiveFor(voiceTarget)) {
+      if (voiceAvailability.kind !== "unsupported" || isVoiceActiveFor(voiceTarget)) {
         toggleThreadVoice(voiceTarget, voiceAvailability);
         promptRef.current = "";
         clearComposerDraftContent(composerDraftTarget);

@@ -11,6 +11,12 @@ Click **Set up** next to Claude Code on the Welcome page, or open Claude Code in
 - **Sign-in method**: Choose **Claude subscription** or **Anthropic Console**.
 - You can still run `claude auth login` yourself, or choose **Do it in a terminal instead**. See [provider setup](./install.md#providers).
 
+## Voice conversations
+
+Claude has no realtime voice of its own, so a Claude thread holds a
+[hands-free voice conversation](./voice-input.md#voice-conversations-without-a-realtime-voice):
+T3 Code dictates your request, sends it when you pause, and reads Claude's final reply aloud.
+
 ## Multiple accounts and presets
 
 Isolate separate Claude accounts or router presets with distinct `CLAUDE_CONFIG_DIR` directories:

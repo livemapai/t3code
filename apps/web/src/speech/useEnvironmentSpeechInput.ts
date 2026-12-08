@@ -564,6 +564,14 @@ export function useEnvironmentSpeechInput(input: HookInput) {
     preview:
       state.phase === "recording" || state.phase === "transcribing" ? activity.preview : null,
     level: activity.level,
+    /** Reports this editor's microphone level as it changes, without re-rendering. */
+    subscribeLevel: useStableCallback((listener: (level: number) => void) => {
+      if (!session) return () => {};
+      return session.subscribeActivity(() => {
+        if (session.ownerKey === latestRef.current.input.ownerKey)
+          listener(session.getActivity().level);
+      });
+    }),
     recordingStartedAt: owns ? snapshot.recordingStartedAt : null,
     preparing: state.phase === "preparing",
     blocksSubmission: voiceInputBlocksSubmission(state),

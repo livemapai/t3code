@@ -10,7 +10,13 @@ import { AudioLinesIcon, MicIcon, MicOffIcon } from "lucide-react";
 import { ITEM_ICON_CLASS, type CommandPaletteActionItem } from "../components/CommandPalette.logic";
 import { useEnvironmentScope } from "../state/session";
 import { resolveThreadVoiceAvailability, type VoiceThread } from "./voiceAvailability";
-import { toggleThreadVoice, useVoiceModeState, voiceMode } from "./voiceMode";
+import {
+  isVoiceActiveFor,
+  stopVoice,
+  toggleThreadVoice,
+  toggleVoiceMuted,
+  useAnyVoiceState,
+} from "./voiceMode";
 
 export function useVoicePaletteActions(
   activeThread:
@@ -19,17 +25,17 @@ export function useVoicePaletteActions(
   providers: ReadonlyArray<ServerProvider>,
 ): CommandPaletteActionItem[] {
   const gt = useGT();
-  const voiceState = useVoiceModeState();
+  const voiceState = useAnyVoiceState();
   const actionItems: CommandPaletteActionItem[] = [];
   const canStartVoice = useEnvironmentScope(
     activeThread?.environmentId ?? null,
     AuthOrchestrationOperateScope,
   );
-  const voiceEngaged = voiceState.phase !== "idle";
+  const voiceEngaged = voiceState.engaged;
   const voiceTarget = activeThread
     ? scopeThreadRef(activeThread.environmentId, activeThread.id)
     : null;
-  const voiceOnActiveThread = voiceTarget !== null && voiceMode.isActiveFor(voiceTarget);
+  const voiceOnActiveThread = voiceTarget !== null && isVoiceActiveFor(voiceTarget);
   if (activeThread !== null && voiceTarget !== null && !voiceOnActiveThread) {
     const voiceAvailability = resolveThreadVoiceAvailability(
       activeThread,
@@ -65,7 +71,7 @@ export function useVoicePaletteActions(
         // F8 toggles the current thread, so it only stops a conversation held here.
         ...(voiceOnActiveThread ? { shortcutCommand: "voice.toggle" as const } : {}),
         run: async () => {
-          voiceMode.stop();
+          stopVoice();
         },
       },
       {
@@ -80,7 +86,7 @@ export function useVoicePaletteActions(
         ),
         shortcutCommand: "voice.toggleMute",
         run: async () => {
-          voiceMode.toggleMuted();
+          toggleVoiceMuted();
         },
       },
     );
