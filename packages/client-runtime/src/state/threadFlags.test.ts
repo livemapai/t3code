@@ -36,6 +36,26 @@ describe("groupThreadsByFlag", () => {
     ]);
   });
 
+  it("keeps explicit groups together in their first member's flag section", () => {
+    const threads = [
+      { id: "first", group: "g", tags: ["flag:later"] },
+      { id: "urgent", group: undefined, tags: ["flag:urgent"] },
+      { id: "second", group: "g", tags: ["flag:urgent"] },
+      { id: "third", group: "h", tags: [] },
+      { id: "fourth", group: "h", tags: ["flag:later"] },
+    ];
+    const groups = groupThreadsByFlag(
+      threads,
+      (thread) => thread.tags,
+      (thread) => thread.group,
+    );
+    expect(groups.map((group) => [group.flag, group.threads.map((thread) => thread.id)])).toEqual([
+      ["urgent", ["urgent"]],
+      ["later", ["first", "second"]],
+      [null, ["third", "fourth"]],
+    ]);
+  });
+
   it("leaves out empty sections", () => {
     const groups = groupThreadsByFlag([{ tags: [] }], (thread) => thread.tags);
     expect(groups.map((group) => group.flag)).toEqual([null]);
