@@ -18,7 +18,7 @@ Click a message, in the menu or its notification, to open the thread it was deli
 
 ## Thread flags
 
-Right-click a thread in the sidebar and flag it as urgent, later, or working; a flagged thread shows the flag's icon. In the web and desktop apps, flagged threads in the active list are grouped under Urgent, In progress and Later headers, above the unflagged ones under Other, and each flagged row carries a rail in the flag's colour. The headers show only while an active thread is flagged, and order within a group stays as it was. Pinned threads and threads in the Working section keep their place and show only the rail. Folders keep their own grouping and show no flag headers. Settings → Ari → Flag sections turns the grouping and the rail off and leaves the icon; Settings → Ari → Thread flags turns flags off altogether.
+Right-click a thread in the sidebar and flag it as urgent, later, or working; a flagged thread shows the flag's icon. In the web and desktop apps, threads in the active list are grouped under Urgent, In progress, Other (unflagged) and Later headers, in that order, so Later sits last, and each flagged row carries a rail in the flag's colour. The headers show only while an active thread is flagged, and order within a group stays as it was. Click a header to fold its group; the open thread stays visible, and the browser remembers what you folded. Pinned threads and threads in the Working section keep their place and show only the rail. Folders keep their own grouping and show no flag headers. Settings → Ari → Flag sections turns the grouping and the rail off and leaves the icon; Settings → Ari → Thread flags turns flags off altogether.
 
 ## Sharing a thread and handing one over
 
