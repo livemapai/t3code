@@ -27,12 +27,13 @@ export function matchesThreadFlagFilter(
   return filter === "any" ? flag !== null : flag === filter;
 }
 
-/** Sidebar order of the flag sections. Unflagged threads come after them. */
+/** Sidebar order of the flag sections; `null` is unflagged. Later sits last so it doesn't pull focus. */
 const THREAD_FLAG_SECTION_ORDER = [
   "urgent",
   "working",
+  null,
   "later",
-] as const satisfies ReadonlyArray<ThreadFlag>;
+] as const satisfies ReadonlyArray<ThreadFlag | null>;
 
 /** Section headers. "In progress" because the sidebar's "Working" shelf means an agent is running. */
 export const THREAD_FLAG_SECTION_LABELS: Record<ThreadFlag | "none", string> = {
@@ -76,7 +77,7 @@ export function groupThreadsByFlag<T>(
     if (section) section.push(...block);
     else byFlag.set(flag, [...block]);
   }
-  return [...THREAD_FLAG_SECTION_ORDER, null].flatMap((flag) => {
+  return THREAD_FLAG_SECTION_ORDER.flatMap((flag) => {
     const group = byFlag.get(flag);
     return group ? [{ flag, threads: group }] : [];
   });
