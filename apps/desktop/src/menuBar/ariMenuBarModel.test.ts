@@ -15,7 +15,7 @@ import {
   initialMenuBarModel,
   MenuBarMemory,
   type MenuBarModel,
-  menuBarIconFile,
+  menuBarTitle,
   menuBarIndicator,
   relayPageUrl,
   sendFailureUrl,
@@ -247,19 +247,11 @@ describe("listener problems", () => {
 });
 
 describe("presentation", () => {
-  it("picks a template icon at rest and a coloured one for the menu bar's appearance", () => {
-    expect(menuBarIconFile("idle", true)).toEqual({
-      fileName: "menuBar/ari-idleTemplate.png",
-      template: true,
-    });
-    expect(menuBarIconFile("newMessages", false)).toEqual({
-      fileName: "menuBar/ari-newMessages-light.png",
-      template: false,
-    });
-    expect(menuBarIconFile("error", true)).toEqual({
-      fileName: "menuBar/ari-error-dark.png",
-      template: false,
-    });
+  it("colours only the dot beside the wordmark, never the wordmark", () => {
+    expect(menuBarTitle("idle")).toBe("");
+    // Electron's ANSI palette: bold yellow is #cdcd00, red is #ff0000.
+    expect(menuBarTitle("newMessages")).toBe("\u001b[1;33m●");
+    expect(menuBarTitle("error")).toBe("\u001b[31m●");
   });
 
   it("links messages to their place on the Ari relay site", () => {

@@ -173,15 +173,26 @@ export function menuBarIndicator(model: MenuBarModel): MenuBarIndicator {
   return model.memory.unseen.length > 0 ? "newMessages" : "idle";
 }
 
-/** A resource path under apps/desktop/resources, made by scripts/export-ari-tray-icons.ts. */
-export function menuBarIconFile(
-  indicator: MenuBarIndicator,
-  dark: boolean,
-): { readonly fileName: string; readonly template: boolean } {
-  // macOS tints a template itself, but then the dot cannot keep its colour.
-  return indicator === "idle"
-    ? { fileName: "menuBar/ari-idleTemplate.png", template: true }
-    : { fileName: `menuBar/ari-${indicator}-${dark ? "dark" : "light"}.png`, template: false };
+/**
+ * A template image under apps/desktop/resources, made by scripts/export-ari-tray-icons.ts. macOS
+ * tints it for the menu bar's actual appearance, which follows the wallpaper and can differ from
+ * both the app's and the system's light or dark setting.
+ */
+export const MENU_BAR_ICON_FILE = "menuBar/ari-wordmarkTemplate.png";
+
+/**
+ * The status item title beside the wordmark. Electron parses ANSI colours in tray titles, the only
+ * way to keep colour next to a template image; bold yellow is its darker yellow, for light menu bars.
+ */
+export function menuBarTitle(indicator: MenuBarIndicator): string {
+  switch (indicator) {
+    case "idle":
+      return "";
+    case "newMessages":
+      return "\u001b[1;33m●";
+    case "error":
+      return "\u001b[31m●";
+  }
 }
 
 const ARI_RELAY_PAGE = "https://www.myari.app/en/relay";
