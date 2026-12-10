@@ -1,3 +1,5 @@
+import { ChevronDownIcon } from "lucide-react";
+
 import {
   THREAD_FLAG_SECTION_LABELS,
   type ThreadFlag,
@@ -24,9 +26,14 @@ export const flagRailClassName = (flag: ThreadFlag): string =>
 export const sidebarFlagSectionMarker = (flag: ThreadFlag | null): SidebarFlagSectionMarker =>
   `flag-${flag ?? "none"}-header`;
 
-/** A static header over one flag group inside the active section. */
-export function SidebarFlagSectionHeader(props: { flag: ThreadFlag | null; count: number }) {
-  const { flag, count } = props;
+/** A header over one flag group inside the active section; it folds the group's rows. */
+export function SidebarFlagSectionHeader(props: {
+  flag: ThreadFlag | null;
+  count: number;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  const { flag, count, expanded, onToggle } = props;
   const marker = sidebarFlagSectionMarker(flag);
   const Icon = flag === null ? null : FLAG_ICONS[flag];
   const tone = flag === null ? "text-sidebar-muted-foreground" : FLAG_ICON_CLASSES[flag];
@@ -36,7 +43,13 @@ export function SidebarFlagSectionHeader(props: { flag: ThreadFlag | null; count
       data-testid={`sidebar-${marker}`}
       className="relative mx-0.5 h-7"
     >
-      <div className="flex h-7 items-center gap-1.5 px-2 text-xs font-medium">
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={onToggle}
+        data-testid={`${marker}-toggle`}
+        className="flex h-7 w-full cursor-pointer items-center gap-1.5 rounded-md px-2 text-left text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
+      >
         {Icon ? (
           <Icon aria-hidden className={cn("size-3 shrink-0", tone)} fill="currentColor" />
         ) : null}
@@ -47,7 +60,14 @@ export function SidebarFlagSectionHeader(props: { flag: ThreadFlag | null; count
         <span className="shrink-0 font-normal tabular-nums text-sidebar-muted-foreground">
           {count}
         </span>
-      </div>
+        <ChevronDownIcon
+          aria-hidden
+          className={cn(
+            "size-3 shrink-0 text-sidebar-muted-foreground transition-transform",
+            !expanded && "-rotate-90",
+          )}
+        />
+      </button>
     </SortableSidebarMarker>
   );
 }

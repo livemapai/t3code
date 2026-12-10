@@ -39,6 +39,7 @@ import {
   groupThreadsByFlag,
   matchesThreadFlagFilter,
   threadFlagOf,
+  type ThreadFlag,
   type ThreadFlagFilter,
 } from "@t3tools/client-runtime/state/thread-flags";
 import {
@@ -409,6 +410,9 @@ const SETTLED_SHELF_EXPANDED_KEY = "t3code:sidebar:settled-expanded";
 const SNOOZED_SHELF_EXPANDED_KEY = "t3code:sidebar:snoozed-expanded";
 const WORKING_SHELF_EXPANDED_KEY = "t3code:sidebar:working-expanded";
 const RELAY_SHELF_EXPANDED_KEY = "t3code:sidebar:relay-expanded";
+const COLLAPSED_FLAG_SECTIONS_KEY = "t3code:sidebar:collapsed-flag-sections";
+const NO_COLLAPSED_FLAG_SECTIONS: ReadonlyArray<ThreadFlag | "none"> = [];
+const CollapsedFlagSectionsSchema = Schema.Array(Schema.Literals([...THREAD_FLAGS, "none"]));
 
 const inboxReturns = createInboxReturnTracker();
 
@@ -543,6 +547,11 @@ function useSidebarThreads(input: {
     false,
     Schema.Boolean,
   );
+  const [collapsedFlagSections, setCollapsedFlagSections] = useLocalStorage(
+    COLLAPSED_FLAG_SECTIONS_KEY,
+    NO_COLLAPSED_FLAG_SECTIONS,
+    CollapsedFlagSectionsSchema,
+  );
   // Shared with the old per-project sidebar, so folders keep their open state.
   const projectExpandedById = useUiStateStore((store) => store.projectExpandedById);
   const setProjectExpanded = useUiStateStore((store) => store.setProjectExpanded);
@@ -643,10 +652,35 @@ function useSidebarThreads(input: {
             canShowLess: showAll && hidden.length > 0,
           };
         });
+  const flagGroups =
+    flagSectionsEnabled && folderGroups === null
+      ? groupThreadsByFlag(
+          activeThreads,
+          (thread) => thread.source.tags,
+          (thread) => thread.group?.id,
+        )
+      : [];
+  // Headers show only when some thread is flagged; without them nothing can fold.
+  const flagSections = flagGroups.some((group) => group.flag !== null)
+    ? flagGroups.map((group) => {
+        const collapsed = collapsedFlagSections.includes(group.flag ?? "none");
+        return {
+          ...group,
+          collapsed,
+          visibleThreads: collapsed
+            ? routeThreadOnly(group.threads, routeRowThreadKey)
+            : group.threads,
+        };
+      })
+    : null;
+  const visibleActiveThreads =
+    flagSections === null
+      ? activeThreads
+      : flagSections.flatMap((section) => section.visibleThreads);
   const orderedThreads = [
     ...pinnedThreads,
     ...(projectFolders === null
-      ? activeThreads
+      ? visibleActiveThreads
       : projectFolders.flatMap((folder) => folder.threads)),
     ...visibleWorkingThreads,
     ...visibleRelayThreads,
@@ -692,6 +726,16 @@ function useSidebarThreads(input: {
     toggleWorkingShelf: () => setWorkingShelfExpanded((value) => !value),
     relayShelfExpanded,
     toggleRelayShelf: () => setRelayShelfExpanded((value) => !value),
+    flagSections,
+    visibleActiveThreads,
+    toggleFlagSection: (flag: ThreadFlag | null) => {
+      const section = flag ?? "none";
+      setCollapsedFlagSections((current) =>
+        current.includes(section)
+          ? current.filter((candidate) => candidate !== section)
+          : [...current, section],
+      );
+    },
     projectFolders,
     toggleProjectFolder: (group: SidebarProjectSnapshot) => {
       const keys = sidebarFolderExpansionKeys(group);
@@ -1502,6 +1546,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     toggleWorkingShelf,
     relayShelfExpanded,
     toggleRelayShelf,
+    flagSections,
+    visibleActiveThreads,
+    toggleFlagSection,
     projectFolders,
     toggleProjectFolder,
     toggleProjectFolderShowAll,
@@ -1552,7 +1599,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     useSidebarOutlines({
       sections: [
         ["pinned", pinnedThreads],
-        ["active", projectFolders === null ? activeThreads : []],
+        ["active", projectFolders === null ? visibleActiveThreads : []],
         ["working", workingShelfExpanded ? visibleWorkingThreads : []],
         ["snoozed", snoozedShelfExpanded ? visibleSnoozedThreads : []],
         ["settled", settledShelfExpanded ? renderedSettledThreads : []],
@@ -2296,16 +2343,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     });
   };
   const hasProjectFolders = projectFolders !== null && projectFolders.length > 0;
-  // Project folders already group the active rows, so flag headers show only in the flat list.
-  const activeFlagGroups =
-    flagSectionsEnabled && projectFolders === null
-      ? groupThreadsByFlag(
-          activeThreads,
-          (thread) => thread.source.tags,
-          (thread) => thread.group?.id,
-        )
-      : [];
-  const showFlagSections = activeFlagGroups.some((group) => group.flag !== null);
   // Subscribe to draft content only when an otherwise empty sidebar could toggle its empty state.
   const canShowEmptyState =
     !isSearchingThreads &&
@@ -2364,10 +2401,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     items.push(...pinnedRows);
     items.push({ kind: "marker", marker: "pinned-divider" });
     items.push({ kind: "marker", marker: "active-placeholder" });
-    if (showFlagSections) {
-      for (const group of activeFlagGroups) {
-        items.push({ kind: "marker", marker: sidebarFlagSectionMarker(group.flag) });
-        items.push(...rowsOf(group.threads, "active"));
+    if (flagSections !== null) {
+      for (const section of flagSections) {
+        items.push({ kind: "marker", marker: sidebarFlagSectionMarker(section.flag) });
+        items.push(...rowsOf(section.visibleThreads, "active"));
       }
     } else {
       items.push(...rowsOf(activeThreads, "active"));
@@ -4391,15 +4428,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         case "flag-working-header":
                         case "flag-later-header":
                         case "flag-none-header": {
-                          const group = activeFlagGroups.find(
+                          const section = flagSections?.find(
                             (candidate) => sidebarFlagSectionMarker(candidate.flag) === item.marker,
                           );
-                          if (group) {
+                          if (section) {
                             items.push(
                               <SidebarFlagSectionHeader
                                 key={item.marker}
-                                flag={group.flag}
-                                count={group.threads.length}
+                                flag={section.flag}
+                                count={section.threads.length}
+                                expanded={!section.collapsed}
+                                onToggle={() => toggleFlagSection(section.flag)}
                               />,
                             );
                           }

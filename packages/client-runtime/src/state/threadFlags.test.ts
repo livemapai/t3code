@@ -18,7 +18,7 @@ describe("matchesThreadFlagFilter", () => {
 });
 
 describe("groupThreadsByFlag", () => {
-  it("orders sections urgent, working, later, unflagged and keeps order within each", () => {
+  it("orders sections urgent, working, unflagged, later and keeps order within each", () => {
     const threads = [
       { id: "a", tags: ["flag:later"] },
       { id: "b", tags: [] },
@@ -31,8 +31,8 @@ describe("groupThreadsByFlag", () => {
     expect(groups.map((group) => [group.flag, group.threads.map((thread) => thread.id)])).toEqual([
       ["urgent", ["c"]],
       ["working", ["f"]],
-      ["later", ["a", "d"]],
       [null, ["b", "e"]],
+      ["later", ["a", "d"]],
     ]);
   });
 
@@ -51,8 +51,8 @@ describe("groupThreadsByFlag", () => {
     );
     expect(groups.map((group) => [group.flag, group.threads.map((thread) => thread.id)])).toEqual([
       ["urgent", ["urgent"]],
-      ["later", ["first", "second"]],
       [null, ["third", "fourth"]],
+      ["later", ["first", "second"]],
     ]);
   });
 
