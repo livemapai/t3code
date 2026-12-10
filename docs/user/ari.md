@@ -8,7 +8,7 @@ Threads containing an Ari relay marker show the sender in a badge. In the web an
 
 ## Menu bar (macOS)
 
-The desktop app on macOS shows Ari in the menu bar while it runs, also with its window closed. The dot of the "i" turns yellow when relay messages arrive and red when relay delivery on this Mac needs attention; opening the menu clears new messages. Each new message, failed send and delivery problem also shows a notification.
+The desktop app on macOS shows Ari in the menu bar while it runs, also with its window closed. A yellow dot appears next to it when relay messages arrive, and a red dot when relay delivery on this Mac needs attention; opening the menu clears new messages. Each new message, failed send and delivery problem also shows a notification.
 
 The menu starts with this Mac's unsettled threads, grouped by project. It shows up to 5 per project and 20 in all, with threads waiting on you first. The dot is amber for a pending approval or question, red for an unseen failure, green for an unseen completion, and blue while the thread is working. Snoozed threads stay hidden until they wake. Click a thread to open it and bring the app forward. The list shows threads from this Mac.
 

@@ -26,6 +26,7 @@ import { beforeEach, type Mock, vi } from "vite-plus/test";
 const native = vi.hoisted(() => ({
   trays: [] as Array<{
     image: { path: string | null; template: boolean };
+    title: string;
     destroy: Mock;
   }>,
   register: vi.fn((_accelerator: string, _callback: () => void) => true),
@@ -49,8 +50,9 @@ vi.mock("electron", () => {
   });
   class Tray {
     image: { path: string | null; template: boolean };
-    setImage(next: { path: string | null; template: boolean }) {
-      this.image = next;
+    title = "";
+    setTitle(next: string) {
+      this.title = next;
     }
     setToolTip = vi.fn();
     setContextMenu = () => native.rendered.resolve();
@@ -99,7 +101,6 @@ import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import * as DesktopWebLinks from "../app/DesktopWebLinks.ts";
 import * as ElectronApp from "../electron/ElectronApp.ts";
 import * as ElectronShell from "../electron/ElectronShell.ts";
-import * as ElectronTheme from "../electron/ElectronTheme.ts";
 import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
 import * as DesktopWindow from "../window/DesktopWindow.ts";
 import * as DesktopMenuBarFeed from "./DesktopMenuBarFeed.ts";
@@ -180,14 +181,6 @@ const layerTest = (input: {
             resolveResourcePath: (fileName) => Effect.succeedSome(`/resources/${fileName}`),
           }),
         ),
-        Layer.succeed(
-          ElectronTheme.ElectronTheme,
-          ElectronTheme.ElectronTheme.of({
-            shouldUseDarkColors: Effect.succeed(true),
-            setSource: () => Effect.void,
-            onUpdated: () => Effect.void,
-          }),
-        ),
         Layer.succeed(DesktopWindow.DesktopWindow, {
           activate: Effect.sync(() => input.onActivate?.()),
           dispatchMenuAction: () => Effect.void,
@@ -223,9 +216,10 @@ it.effect("shows the tray and thread search hotkey only while the menu bar is on
     yield* menuBar.start;
     expect(native.trays).toHaveLength(1);
     expect(native.trays[0]!.image).toMatchObject({
-      path: "/resources/menuBar/ari-idleTemplate.png",
+      path: "/resources/menuBar/ari-wordmarkTemplate.png",
       template: true,
     });
+    expect(native.trays[0]!.title).toBe("");
     expect(native.register).toHaveBeenCalledWith(
       DesktopMenuBar.THREAD_SEARCH_ACCELERATOR,
       expect.any(Function),
@@ -289,9 +283,10 @@ it.effect(
           { title: "Claudio", subtitle: "Ari relay", body: "Can you look at the tiles?" },
         ]);
         expect(native.trays[0]!.image).toMatchObject({
-          path: "/resources/menuBar/ari-newMessages-dark.png",
-          template: false,
+          path: "/resources/menuBar/ari-wordmarkTemplate.png",
+          template: true,
         });
+        expect(native.trays[0]!.title).toBe("\u001b[1;33m●");
         native.rendered = Promise.withResolvers<void>();
         yield* Queue.offer(updates, { _tag: "ari", environmentId, state: relayState([message]) });
         yield* Effect.promise(() => native.rendered.promise);

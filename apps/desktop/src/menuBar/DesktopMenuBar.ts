@@ -31,7 +31,6 @@ import * as DesktopWebLinks from "../app/DesktopWebLinks.ts";
 import * as ElectronApp from "../electron/ElectronApp.ts";
 import { getDesktopScheme } from "../electron/ElectronProtocol.ts";
 import * as ElectronShell from "../electron/ElectronShell.ts";
-import * as ElectronTheme from "../electron/ElectronTheme.ts";
 import { m, onLocaleChange } from "../i18n/messages.ts";
 import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
 import * as DesktopWindow from "../window/DesktopWindow.ts";
@@ -42,10 +41,11 @@ import {
   inboxItemUrl,
   initialMenuBarModel,
   type ListenerProblem,
+  MENU_BAR_ICON_FILE,
   MenuBarMemory,
   type MenuBarEvent,
-  menuBarIconFile,
   menuBarIndicator,
+  menuBarTitle,
   relayPageUrl,
   sendFailureUrl,
 } from "./ariMenuBarModel.ts";
@@ -79,13 +79,6 @@ const STATUS_DOT_RGB: Record<MenuBarThreadStatus, readonly [number, number, numb
 // A 12pt square drawn at 2x holding an 8pt dot.
 const DOT_IMAGE_PX = 24;
 const DOT_RADIUS_PX = 8;
-const MENU_BAR_ICON_FILES = [
-  menuBarIconFile("idle", false),
-  menuBarIconFile("newMessages", true),
-  menuBarIconFile("newMessages", false),
-  menuBarIconFile("error", true),
-  menuBarIconFile("error", false),
-];
 
 const MenuBarMemoryJson = Schema.fromJsonString(MenuBarMemory);
 const decodeMemory = Schema.decodeEffect(MenuBarMemoryJson);
@@ -260,7 +253,6 @@ const make = Effect.gen(function* () {
   const clientSettings = yield* DesktopClientSettings.DesktopClientSettings;
   const feed = yield* DesktopMenuBarFeed.DesktopMenuBarFeed;
   const assets = yield* DesktopAssets.DesktopAssets;
-  const theme = yield* ElectronTheme.ElectronTheme;
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const context = yield* Effect.context<MenuBarActionServices>();
@@ -330,17 +322,14 @@ const make = Effect.gen(function* () {
     let shellEnvironmentId: EnvironmentId | null = null;
     let threadGroups: ReadonlyArray<MenuBarThreadGroup> = [];
     let snoozeWake: { readonly at: number; readonly fiber: Fiber.Fiber<void> } | null = null;
-    let dark = yield* theme.shouldUseDarkColors;
     const shown = new Set<Electron.Notification>();
     yield* Effect.addFinalizer(() => Effect.sync(() => shown.clear()));
 
-    const iconPaths = new Map<string, string>();
-    for (const { fileName } of MENU_BAR_ICON_FILES) {
-      const resolved = yield* assets
-        .resolveResourcePath(fileName)
-        .pipe(Effect.catchCause(() => Effect.succeedNone));
-      if (Option.isSome(resolved)) iconPaths.set(fileName, resolved.value);
-      else yield* logWarning("menu bar icon missing", { fileName });
+    const iconPath = yield* assets
+      .resolveResourcePath(MENU_BAR_ICON_FILE)
+      .pipe(Effect.catchCause(() => Effect.succeedNone));
+    if (Option.isNone(iconPath)) {
+      yield* logWarning("menu bar icon missing", { fileName: MENU_BAR_ICON_FILE });
     }
     const statusDots = new Map<MenuBarThreadStatus, Electron.NativeImage>();
     const statusDot = (status: MenuBarThreadStatus) => {
@@ -351,20 +340,17 @@ const make = Effect.gen(function* () {
       }
       return image;
     };
-    const icon = () => {
-      const { fileName, template } = menuBarIconFile(menuBarIndicator(model), dark);
-      const iconPath = iconPaths.get(fileName);
-      // Loads the @2x file next to it as well.
-      const image =
-        iconPath === undefined
-          ? Electron.nativeImage.createEmpty()
-          : Electron.nativeImage.createFromPath(iconPath);
-      image.setTemplateImage(template);
-      return image;
-    };
 
     const tray = yield* Effect.acquireRelease(
-      Effect.sync(() => new Electron.Tray(icon())),
+      Effect.sync(() => {
+        // Loads the @2x file next to it as well.
+        const icon = Option.match(iconPath, {
+          onNone: () => Electron.nativeImage.createEmpty(),
+          onSome: (file) => Electron.nativeImage.createFromPath(file),
+        });
+        icon.setTemplateImage(true);
+        return new Electron.Tray(icon);
+      }),
       (tray) => Effect.sync(() => tray.destroy()),
     );
 
@@ -497,7 +483,7 @@ const make = Effect.gen(function* () {
     );
 
     const render = Effect.sync(() => {
-      tray.setImage(icon());
+      tray.setTitle(menuBarTitle(menuBarIndicator(model)));
       tray.setToolTip(toolTip());
       const menu = Electron.Menu.buildFromTemplate(menuTemplate());
       // The ● marks stay while the menu is open and clear once it closes.
@@ -634,15 +620,6 @@ const make = Effect.gen(function* () {
         }),
       );
 
-    yield* theme.onUpdated(() => {
-      runFork(
-        Effect.flatMap(theme.shouldUseDarkColors, (next) => {
-          if (next === dark) return Effect.void;
-          dark = next;
-          return Effect.sync(() => tray.setImage(icon()));
-        }),
-      );
-    });
     yield* Effect.acquireRelease(
       Effect.sync(() => onLocaleChange(() => runFork(render))),
       (stop) => Effect.sync(stop),
