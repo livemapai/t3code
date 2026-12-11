@@ -65,7 +65,7 @@ import {
   collapseExpandedComposerCursor,
   parseStandaloneComposerSlashCommand,
 } from "../../composer-logic";
-import { resolveVoiceAvailability } from "../../voice/voiceAvailability";
+import { composerVoiceThread, resolveVoiceAvailability } from "../../voice/voiceAvailability";
 import { isVoiceActiveFor, toggleThreadVoice } from "../../voice/voiceMode";
 import { type ChatMessage, DEFAULT_INTERACTION_MODE } from "../../types";
 import { recordPromptSent } from "../GitHubStarPrompt";
@@ -988,12 +988,16 @@ export function useComposerSend(input: ComposerSendInput) {
     if (parsedSlashCommand === "voice") {
       const voiceTarget = scopeThreadRef(environmentId, activeThread.id);
       // A thread whose provider is unknown receives "/voice" as a normal message.
+      const voiceThread = composerVoiceThread(
+        isServerThread ? activeThread : null,
+        ctxSelectedModelSelection.instanceId,
+      );
       const voiceAvailability = resolveVoiceAvailability({
         provider: providerInstanceEntries.find(
-          (entry) => entry.instanceId === activeThread.providerInstanceId,
+          (entry) => entry.instanceId === voiceThread.providerInstanceId,
         )?.snapshot,
-        hasMessages: activeThread.latestUserMessageAt !== null,
-        hasSession: activeThread.activeProviderThreadId !== null,
+        hasMessages: voiceThread.latestUserMessageAt !== null,
+        hasSession: voiceThread.activeProviderThreadId !== null,
       });
       // An active conversation always stops, even if the provider stopped offering voice.
       if (voiceAvailability.kind !== "unsupported" || isVoiceActiveFor(voiceTarget)) {

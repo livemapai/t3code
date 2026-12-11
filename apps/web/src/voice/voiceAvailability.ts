@@ -39,6 +39,23 @@ export interface VoiceThread {
   readonly activeProviderThreadId: string | null;
 }
 
+/**
+ * The thread voice reads in a composer. A draft has no server thread yet, so it
+ * follows the composer's provider selection and waits for its first message.
+ */
+export function composerVoiceThread(
+  serverThread: VoiceThread | null,
+  selectedInstanceId: ProviderInstanceId,
+): VoiceThread {
+  return (
+    serverThread ?? {
+      providerInstanceId: selectedInstanceId,
+      latestUserMessageAt: null,
+      activeProviderThreadId: null,
+    }
+  );
+}
+
 /** Voice follows the provider instance that owns the thread. */
 export function resolveThreadVoiceAvailability(
   thread: VoiceThread,
