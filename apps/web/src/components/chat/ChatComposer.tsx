@@ -179,7 +179,11 @@ import {
   type ShortcutMatchContext,
 } from "../../keybindings";
 import { isCommandPaletteOpen } from "../../commandPaletteBus";
-import { resolveVoiceAvailability, type VoiceThread } from "../../voice/voiceAvailability";
+import {
+  composerVoiceThread,
+  resolveThreadVoiceAvailability,
+  type VoiceThread,
+} from "../../voice/voiceAvailability";
 import {
   isAnyVoiceActive,
   toggleThreadVoice,
@@ -1181,16 +1185,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         (multipleModelSelections === null ? providerSendBlockReason : null)));
   const isSendDisabled = sendDisabledReason !== null;
   const selectedProviderStatus = selectedProviderEntry?.snapshot ?? null;
-  // Voice follows the provider that owns the thread; a draft without a thread
-  // shell follows the composer's selection and waits for its first message.
-  const voiceThread = activeThread ?? props.activeThreadShell ?? null;
-  const voiceProviderInstanceId = voiceThread?.providerInstanceId ?? selectedInstanceId;
-  const voiceAvailability = resolveVoiceAvailability({
-    provider: providerStatuses.find((provider) => provider.instanceId === voiceProviderInstanceId),
-    hasMessages: voiceThread?.latestUserMessageAt != null,
-    hasSession: voiceThread?.activeProviderThreadId != null,
+  const voiceAvailability = resolveThreadVoiceAvailability(
+    composerVoiceThread(props.activeThreadShell, selectedInstanceId),
+    providerStatuses,
     canOperateThread,
-  });
+  );
   const voicePhase = useVoicePhaseFor(routeThreadRef);
   const handsFreeEngaged = useHandsFreeVoiceActiveFor(routeThreadRef);
   const voiceEngaged = voicePhase !== "idle" || handsFreeEngaged;

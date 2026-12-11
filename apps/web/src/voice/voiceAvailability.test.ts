@@ -1,7 +1,7 @@
 import { ProviderInstanceId, type ServerProvider } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { resolveThreadVoiceAvailability } from "./voiceAvailability";
+import { composerVoiceThread, resolveThreadVoiceAvailability } from "./voiceAvailability";
 
 const codex = ProviderInstanceId.make("codex");
 const claude = ProviderInstanceId.make("claudeAgent");
@@ -33,6 +33,12 @@ describe("resolveThreadVoiceAvailability", () => {
   it("explains that a new thread needs a first message", () => {
     for (const provider of [codex, claude]) {
       expect(resolveThreadVoiceAvailability(thread({ provider }), providers)).toEqual({
+        kind: "unavailable",
+        reason: "Send a message before starting voice",
+      });
+      expect(
+        resolveThreadVoiceAvailability(composerVoiceThread(null, provider), providers),
+      ).toEqual({
         kind: "unavailable",
         reason: "Send a message before starting voice",
       });
