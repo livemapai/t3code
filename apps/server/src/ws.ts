@@ -4435,6 +4435,7 @@ export const layerWsRpc = (
           ),
         [WS_METHODS.ariUninvite]: (input) => ariInvites.uninvite(input),
         [WS_METHODS.ariBilliardsRun]: (input) => ariBilliards.run(input),
+        [WS_METHODS.ariBilliardsBoard]: () => ariBilliards.board,
         [WS_METHODS.subscribeServerConfig]: (input) =>
           Stream.unwrap(
             Effect.gen(function* () {

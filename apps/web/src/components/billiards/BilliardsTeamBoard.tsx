@@ -1,14 +1,16 @@
 import { useAtomValue } from "@effect/atom-react";
 import {
   ARI_BILLIARDS_MAX_MS,
+  AuthAriReadScope,
   type AriBilliardsBoard,
   type EnvironmentId,
 } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 import { useEffect, useState } from "react";
 
-import { ariBilliardsEnvironment } from "../../state/ari";
+import { ariBilliardsEnvironment, useAriBilliardsBoard } from "../../state/ari";
 import { usePrimaryEnvironmentId } from "../../state/environments";
+import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { formatClock } from "./billiardsHud";
 import type { BilliardsRun } from "./billiardsRecords";
@@ -18,10 +20,32 @@ const SHOWN_ROWS = 5;
 const posted = new Map<string, Promise<AriBilliardsBoard>>();
 const CHALK_DIM = "rgba(236, 233, 222, 0.55)";
 const CHALK_YELLOW = "#ffe08a";
+const UNREACHABLE: AriBilliardsBoard = { state: "unreachable", rank: null, entries: [] };
 
 /** The run's id for the board: its finish time, so posting the same run again counts once. */
 function billiardsRunId(run: BilliardsRun): string {
   return Date.parse(run.finishedAt).toString(36);
+}
+
+/** Whether this connection may use `ari` for the team board, so the game offers it at all. */
+export function useBilliardsBoardAllowed(): boolean {
+  return useEnvironmentScope(usePrimaryEnvironmentId(), AuthAriReadScope);
+}
+
+/**
+ * The team board as it stands, before the break: the times to beat. It only reads; a run is
+ * posted when its table is cleared.
+ */
+export function BilliardsBoardPeek() {
+  const gt = useGT();
+  const { data, error } = useAriBilliardsBoard(usePrimaryEnvironmentId());
+  return (
+    <BoardBody
+      board={error === null ? data : UNREACHABLE}
+      pendingText={gt`Reading the board…`}
+      emptyText={gt`No times yet. Clear a table to be the first.`}
+    />
+  );
 }
 
 /**
@@ -42,10 +66,6 @@ function PermittedBoard(props: {
   return allowed ? <PostedBoard key={props.run.finishedAt} {...props} /> : null;
 }
 
-type BoardState =
-  | { readonly status: "posting" }
-  | { readonly status: "done"; readonly board: AriBilliardsBoard };
-
 function PostedBoard({
   environmentId,
   run,
@@ -55,45 +75,64 @@ function PostedBoard({
 }) {
   const gt = useGT();
   const post = useAtomCommand(ariBilliardsEnvironment.run, { reportFailure: false });
-  const [state, setState] = useState<BoardState>({ status: "posting" });
+  const [board, setBoard] = useState<AriBilliardsBoard | null>(null);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- posts this cleared table to the team board once, through `ari`
   useEffect(() => {
     let live = true;
     const runId = billiardsRunId(run);
-    let board = posted.get(runId);
-    if (board === undefined) {
-      board = post({
+    let answer = posted.get(runId);
+    if (answer === undefined) {
+      answer = post({
         environmentId,
         input: { elapsedMs: Math.round(run.totalMs), runId },
       }).then((result): AriBilliardsBoard =>
-        result._tag === "Success"
-          ? result.value
-          : { state: "unreachable", rank: null, entries: [] },
+        result._tag === "Success" ? result.value : UNREACHABLE,
       );
-      posted.set(runId, board);
+      posted.set(runId, answer);
       // A post that did not land is asked again the next time the board shows.
-      void board.then((value) => {
+      void answer.then((value) => {
         if (value.state !== "ok") posted.delete(runId);
       });
     }
-    void board.then((value) => {
-      if (live) setState({ status: "done", board: value });
+    void answer.then((value) => {
+      if (live) setBoard(value);
     });
     return () => {
       live = false;
     };
   }, [environmentId, run, post]);
 
+  return (
+    <div className="mt-4 pt-3 text-left" style={{ borderTop: "1px dashed rgba(236,233,222,0.3)" }}>
+      <BoardBody
+        board={board}
+        pendingText={gt`Posting your time…`}
+        emptyText={gt`Your time is in. The board will show it soon.`}
+      />
+    </div>
+  );
+}
+
+/** The board's heading, its rows (top five plus the player's own) or a note on why there are none. */
+function BoardBody({
+  board,
+  pendingText,
+  emptyText,
+}: {
+  readonly board: AriBilliardsBoard | null;
+  readonly pendingText: string;
+  readonly emptyText: string;
+}) {
+  const gt = useGT();
   const note = (text: string) => (
     <p className="mt-1.5 text-xs" style={{ color: CHALK_DIM }}>
       {text}
     </p>
   );
-  const board = state.status === "done" ? state.board : null;
 
   return (
-    <div className="mt-4 pt-3 text-left" style={{ borderTop: "1px dashed rgba(236,233,222,0.3)" }}>
+    <>
       <p
         className="flex items-baseline justify-between text-xs font-semibold"
         style={{ color: CHALK_DIM }}
@@ -104,7 +143,7 @@ function PostedBoard({
         ) : null}
       </p>
       {board === null
-        ? note(gt`Posting your time…`)
+        ? note(pendingText)
         : board.state === "signedOut"
           ? note(gt`Sign in to Ari to join the team board.`)
           : board.state === "unavailable"
@@ -114,7 +153,7 @@ function PostedBoard({
               : board.state !== "ok"
                 ? note(gt`The team board is not open yet. Update Ari and try again later.`)
                 : board.entries.length === 0
-                  ? note(gt`Your time is in. The board will show it soon.`)
+                  ? note(emptyText)
                   : null}
       {board && board.entries.length > 0 ? (
         <ol className="mt-1.5 space-y-0.5 font-mono text-xs tabular-nums">
@@ -137,6 +176,6 @@ function PostedBoard({
             ))}
         </ol>
       ) : null}
-    </div>
+    </>
   );
 }

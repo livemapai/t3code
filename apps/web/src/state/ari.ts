@@ -40,3 +40,13 @@ export function useAriPeople(environmentId: EnvironmentId | null) {
 
 /** The billiards table's team board, posted to through the person's own `ari` login. */
 export const ariBilliardsEnvironment = createAriBilliardsEnvironmentAtoms(connectionAtomRuntime);
+
+/** The team board as it stands, read without posting; pass null to stop reading. */
+export function useAriBilliardsBoard(environmentId: EnvironmentId | null) {
+  const allowed = useEnvironmentScope(environmentId, AuthAriReadScope);
+  return useEnvironmentQuery(
+    allowed && environmentId !== null
+      ? ariBilliardsEnvironment.board({ environmentId, input: null })
+      : null,
+  );
+}

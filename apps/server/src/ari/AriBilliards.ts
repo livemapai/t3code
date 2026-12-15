@@ -86,6 +86,8 @@ export function billiardsPlayerName(fullName: string | undefined): string | null
 export class AriBilliards extends Context.Service<
   AriBilliards,
   {
+    /** Reads the team board without posting anything, for a look before the break. */
+    readonly board: Effect.Effect<AriBilliardsBoard>;
     /** Posts a cleared table to the team board, then reads the board with this run on it. */
     readonly run: (input: AriBilliardsRunInput) => Effect.Effect<AriBilliardsBoard>;
   }
@@ -94,6 +96,21 @@ export class AriBilliards extends Context.Service<
 const make = Effect.gen(function* () {
   const client = yield* AriClient.AriClient;
   const team = yield* AriTeam.AriTeam;
+
+  const board = client.run(["games", "show", BILLIARDS_GAME_ID, `--board=${BOARD_ROWS}`]).pipe(
+    Effect.map((text): AriBilliardsBoard => {
+      const read = decodeBilliardsBoard(text);
+      // An answer without a board is an `ari` or an API that does not know this game yet.
+      return read === null
+        ? { state: "unsupported", rank: null, entries: [] }
+        : { state: "ok", ...read };
+    }),
+    Effect.catchTags({
+      AriReadError: (error) =>
+        Effect.succeed<AriBilliardsBoard>({ state: error.state, rank: null, entries: [] }),
+    }),
+    Effect.withSpan("AriBilliards.board"),
+  );
 
   const run = Effect.fn("AriBilliards.run")(function* (input: AriBilliardsRunInput) {
     const people = yield* team.read;
@@ -124,20 +141,15 @@ const make = Effect.gen(function* () {
     }
     const { rank } = submitted;
     // The run is in; a board that cannot be read still leaves its rank to show.
-    const board = yield* client
-      .run(["games", "show", BILLIARDS_GAME_ID, `--board=${BOARD_ROWS}`])
-      .pipe(
-        Effect.map(decodeBilliardsBoard),
-        Effect.orElseSucceed(() => null),
-      );
+    const read = yield* board;
     return {
       state: "ok",
-      rank: board?.rank ?? rank,
-      entries: board?.entries ?? [],
+      rank: read.rank ?? rank,
+      entries: read.entries,
     } satisfies AriBilliardsBoard;
   });
 
-  return AriBilliards.of({ run });
+  return AriBilliards.of({ board, run });
 });
 
 export const layer = Layer.effect(AriBilliards, make);
