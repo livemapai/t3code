@@ -49,11 +49,16 @@ export function createAriTeamEnvironmentAtoms<R, E>(
   };
 }
 
-/** Posts a cleared billiards table to the team board; its answer is the board with the run on it. */
+/** The billiards team board: `board` only reads it, `run` posts a cleared table and answers the board with the run on it. */
 export function createAriBilliardsEnvironmentAtoms<R, E>(
   runtime: Atom.AtomRuntime<EnvironmentRegistry | R, E>,
 ) {
   return {
+    board: createEnvironmentQueryAtomFamily(runtime, {
+      label: "environment-data:ari:billiards-board",
+      idleTtlMs: 0,
+      execute: (_input: null) => request(WS_METHODS.ariBilliardsBoard, {}),
+    }),
     run: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:ari:billiards-run",
       tag: WS_METHODS.ariBilliardsRun,

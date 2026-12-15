@@ -48,6 +48,7 @@ export const RPC_REQUIRED_SCOPES = {
   // A read the Team section runs as a query; commands are what the client guards.
   [WS_METHODS.ariTeam]: AuthAriReadScope,
   [WS_METHODS.ariPeople]: AuthAriReadScope,
+  [WS_METHODS.ariBilliardsBoard]: AuthAriReadScope,
   [ORCHESTRATION_V2_WS_METHODS.dispatchCommand]: AuthOrchestrationOperateScope,
   [ORCHESTRATION_V2_WS_METHODS.getWorkflowScript]: AuthOrchestrationReadScope,
   [ORCHESTRATION_V2_WS_METHODS.getNativeChildWork]: AuthOrchestrationReadScope,

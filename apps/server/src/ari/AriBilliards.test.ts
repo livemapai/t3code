@@ -167,3 +167,43 @@ it.effect("keeps the post's rank when the board cannot be read", () =>
     ),
   ),
 );
+
+it.effect("reads the board without posting, for a look before the break", () => {
+  const asked: Array<string> = [];
+  return Effect.gen(function* () {
+    const billiards = yield* AriBilliards.AriBilliards;
+    assert.deepEqual(yield* billiards.board, {
+      state: "ok",
+      rank: null,
+      entries: [{ rank: 1, name: "Anna", elapsedMs: 65_488, isOwn: false }],
+    });
+    assert.deepEqual(asked, ["games show"]);
+  }).pipe(
+    Effect.provide(
+      withAri((command) => {
+        asked.push(command);
+        return command === "games show"
+          ? answer(
+              0,
+              JSON.stringify({
+                board: {
+                  rows: [{ rank: 1, playerName: "Anna", score: 3_534_512, isOwn: false }],
+                  own: null,
+                },
+              }),
+            )
+          : answer(1, "");
+      }),
+    ),
+  );
+});
+
+it.effect.each([
+  { code: 2, expected: "signedOut" },
+  { code: 4, expected: "unreachable" },
+] as const)("answers exit $code from the board read as $expected", ({ code, expected }) =>
+  Effect.gen(function* () {
+    const billiards = yield* AriBilliards.AriBilliards;
+    assert.deepEqual(yield* billiards.board, { state: expected, rank: null, entries: [] });
+  }).pipe(Effect.provide(withAri(() => answer(code, "")))),
+);

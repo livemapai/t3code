@@ -804,6 +804,7 @@ export const WS_METHODS = {
   ariInvite: "ari.invite",
   ariUninvite: "ari.uninvite",
   ariBilliardsRun: "ari.billiardsRun",
+  ariBilliardsBoard: "ari.billiardsBoard",
   subscribeServerConfig: "subscribeServerConfig",
   subscribeServerLifecycle: "subscribeServerLifecycle",
   subscribeAuthAccess: "subscribeAuthAccess",
@@ -2548,6 +2549,12 @@ const WsAriBilliardsRunRpc = Rpc.make(WS_METHODS.ariBilliardsRun, {
   error: EnvironmentAuthorizationError,
 });
 
+const WsAriBilliardsBoardRpc = Rpc.make(WS_METHODS.ariBilliardsBoard, {
+  payload: Schema.Struct({}),
+  success: AriBilliardsBoard,
+  error: EnvironmentAuthorizationError,
+});
+
 export const WsSubscribeServerConfigRpc = Rpc.make(WS_METHODS.subscribeServerConfig, {
   payload: Schema.Struct({
     /** Skip keybinding rules and updates for clients without a keybinding UI. */
@@ -3005,6 +3012,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsAriPeopleRpc,
   WsAriInviteRpc,
   WsAriBilliardsRunRpc,
+  WsAriBilliardsBoardRpc,
   WsAriUninviteRpc,
   WsSubscribeServerConfigRpc,
   WsSubscribeServerLifecycleRpc,

@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
-import { GiftIcon, LockIcon, MedalIcon, PaletteIcon, XIcon } from "lucide-react";
+import { GiftIcon, LockIcon, MedalIcon, PaletteIcon, TrophyIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 
@@ -11,7 +11,11 @@ import { medalFor, nextMedal, type Medal } from "./billiardsRecords";
 import { GLOW_BALLS, GOLDEN_SHOTS } from "./billiardsRules";
 import { BilliardsSession, type BilliardsHud } from "./billiardsSession";
 import { SKINS, type Skin, type SkinId } from "./billiardsSkins";
-import { BilliardsTeamBoard } from "./BilliardsTeamBoard";
+import {
+  BilliardsBoardPeek,
+  BilliardsTeamBoard,
+  useBilliardsBoardAllowed,
+} from "./BilliardsTeamBoard";
 import { snapshotThreads, threadAlerts, type ThreadAlert } from "./billiardsThreadAlerts";
 
 const MAX_ALERTS = 3;
@@ -81,6 +85,9 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
   const [baseline] = useState(() => snapshotThreads(threads));
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
   const [pickerOpen, setPickerOpen] = useState(false);
+  // "auto" shows the team board before each break, so the times to beat are known before playing.
+  const [boardView, setBoardView] = useState<"auto" | "open" | "closed">("auto");
+  const boardAllowed = useBilliardsBoardAllowed();
   const alerts = threadAlerts(baseline, threads)
     .filter((alert) => !dismissed.has(alertId(alert)))
     .slice(0, MAX_ALERTS);
@@ -193,6 +200,12 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
   };
 
   const result = hud?.phase === "cleared" ? hud.result : null;
+  const boardOpen =
+    boardAllowed &&
+    !pickerOpen &&
+    hud !== null &&
+    hud.phase !== "cleared" &&
+    (boardView === "open" || (boardView === "auto" && hud.shots === 0));
 
   return createPortal(
     <div
@@ -208,6 +221,21 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
         <canvas ref={canvasRef} className="absolute inset-0 size-full touch-none" />
 
         <div className="absolute top-2.5 right-2.5 flex gap-1.5">
+          {boardAllowed ? (
+            <button
+              type="button"
+              aria-label={gt`Team board`}
+              aria-expanded={boardOpen}
+              onClick={() => {
+                setBoardView(boardOpen ? "closed" : "open");
+                setPickerOpen(false);
+              }}
+              className="flex size-7 items-center justify-center rounded-full transition-transform hover:scale-110 active:scale-95"
+              style={BRASS_KNOB}
+            >
+              <TrophyIcon className="size-3.5" />
+            </button>
+          ) : null}
           <button
             type="button"
             aria-label={gt`Choose a stick`}
@@ -228,6 +256,15 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
             <XIcon className="size-3.5" />
           </button>
         </div>
+
+        {boardOpen ? (
+          <div
+            className="absolute top-12 right-2.5 w-56 rounded-xl px-3 py-2.5"
+            style={{ ...WOOD_DRAWER, color: CHALK }}
+          >
+            <BilliardsBoardPeek />
+          </div>
+        ) : null}
 
         {pickerOpen && hud ? (
           <div
