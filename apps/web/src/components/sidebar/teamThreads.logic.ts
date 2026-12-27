@@ -1,4 +1,4 @@
-import type { AriTeam, AriTeamInvite, AriTeamPerson, AriTeamThread } from "@t3tools/contracts";
+import type { AriTeam, AriTeamInvite, AriTeamPerson, AriTeamThread } from "@t3tools/contracts/ari";
 
 import { guestJoinHash, inviteShareId } from "../guest/guestStream.logic";
 

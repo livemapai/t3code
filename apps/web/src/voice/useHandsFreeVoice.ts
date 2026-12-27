@@ -4,14 +4,13 @@ import {
   type HandsFreeReply,
   type VoiceSessionTarget,
 } from "@t3tools/client-runtime/voice-mode";
-import type { ReadAloudSettings } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import type { ReadAloudSettings } from "@t3tools/contracts/readAloud";
+import { msg, useMessages } from "gt-react";
 import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { toastManager } from "../components/ui/toast";
 import { useClientSettings } from "../hooks/useSettings";
 import { useStableCallback } from "../hooks/useStableCallback";
-import { m } from "../i18n/messages";
 import { readAloudController } from "../speech/readAloud";
 import type { useEnvironmentSpeechInput } from "../speech/useEnvironmentSpeechInput";
 import { handsFreeVoice, useHandsFreeVoiceState, type HandsFreePhase } from "./handsFreeVoice";
@@ -73,10 +72,12 @@ export function useHandsFreeVoice(input: {
       : speech.state.phase;
   const readAloudSettings = useClientSettings((settings) => settings.readAloud);
 
-  const latestRef = useRef({ ...input, readAloudSettings });
+  const m = useMessages();
+
+  const latestRef = useRef({ ...input, readAloudSettings, m });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes committed props to the dictation and playback callbacks
   useLayoutEffect(() => {
-    latestRef.current = { ...input, readAloudSettings };
+    latestRef.current = { ...input, readAloudSettings, m };
   });
   // The draft whose recording the conversation started. The composer can move to another
   // thread's draft, so the recording is cancelled by this owner, not the composer's current one.
@@ -217,7 +218,7 @@ export function useHandsFreeVoice(input: {
         if (result.id === speaking.id && result.status === "error")
           toastManager.add({
             type: "error",
-            title: m(msg("Could not read the reply aloud")),
+            title: latestRef.current.m(msg("Could not read the reply aloud")),
             description: result.error,
           });
         handsFreeVoice.advance(target, "speaking", { phase: "listening" });

@@ -1,4 +1,4 @@
-import type { ClientSettings } from "@t3tools/contracts";
+import type { ClientSettings } from "@t3tools/contracts/settings";
 
 import bomboclaatUrl from "../../assets/bomboclaat.mp3?url";
 import chimeUrl from "../../assets/chime.mp3?url";

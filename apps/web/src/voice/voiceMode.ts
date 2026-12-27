@@ -1,6 +1,5 @@
-import { msg } from "gt-react";
-import { m } from "../i18n/messages";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { getLocale, getMessages, type M, mSource, msg, onLocaleChange } from "gt-react";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
   VoiceModeController,
@@ -15,7 +14,7 @@ import {
   type VoiceSessionTarget,
 } from "@t3tools/client-runtime/voice-mode";
 import * as Effect from "effect/Effect";
-import { AtomRegistry } from "effect/reactivity";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { useSyncExternalStore } from "react";
 
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
@@ -71,6 +70,17 @@ const runOnConnectionRuntime = (
       ),
     ).pipe(Effect.orDie),
   );
+
+// Voice errors are resolved synchronously, so the active locale's messages are kept here once loaded.
+let loadedMessages: M = mSource;
+const refreshMessages = async () => {
+  const locale = getLocale();
+  const next = await getMessages();
+  if (locale === getLocale()) loadedMessages = next;
+};
+void refreshMessages();
+onLocaleChange(() => void refreshMessages());
+const m = ((message, values) => loadedMessages(message, values)) as M;
 
 const openSession = makeVoiceSessionOpener(runOnConnectionRuntime, m);
 

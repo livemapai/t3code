@@ -1,4 +1,5 @@
-import { EnvironmentId, ThreadId, type AriState as Snapshot } from "@t3tools/contracts";
+import type { AriState as Snapshot } from "@t3tools/contracts/ari";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";

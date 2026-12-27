@@ -1,14 +1,13 @@
 import { resolveRemoteWebSocketConnectionUrl } from "@t3tools/client-runtime/authorization";
 import { appendOrchestrationProtocol } from "@t3tools/client-runtime/connection";
 import { fetchRemoteEnvironmentDescriptor } from "@t3tools/client-runtime/environment";
+import type { AriState } from "@t3tools/contracts/ari";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  type AriState,
-  type EnvironmentId,
   ORCHESTRATION_V2_WS_METHODS,
   type OrchestrationV2ShellStreamItem,
-  WS_METHODS,
-  WsRpcGroup,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { WS_METHODS, WsRpcGroup } from "@t3tools/contracts/rpc";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";

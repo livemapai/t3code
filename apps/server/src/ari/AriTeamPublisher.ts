@@ -1,12 +1,10 @@
+import { ARI_TEAM_THREAD_TAG, AriTeamThread } from "@t3tools/contracts/ari";
+import type { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  ARI_TEAM_THREAD_TAG,
-  AriTeamThread,
-  isListedThreadLineage,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2ThreadShell,
-  type ProjectId,
-  type ThreadId,
-} from "@t3tools/contracts";
+  isListedThreadLineage,
+} from "@t3tools/contracts/orchestrationV2";
 import { makeDrainableWorker } from "@t3tools/shared/DrainableWorker";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";

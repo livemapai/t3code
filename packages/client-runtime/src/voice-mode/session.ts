@@ -1,10 +1,7 @@
-import { mFallback, msg, type M } from "gt-i18n";
-import {
-  EnvironmentId,
-  ThreadId,
-  WS_METHODS,
-  ORCHESTRATION_V2_WS_METHODS,
-} from "@t3tools/contracts";
+import { mSource, msg, type M } from "gt-i18n";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts/orchestrationV2";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -39,7 +36,7 @@ function failureMessage(cause: Cause.Cause<unknown>, resolveMessage: M): string 
  */
 export function makeVoiceSessionOpener(
   runFork: (effect: Effect.Effect<void, never, EnvironmentRegistry>) => Fiber.Fiber<void>,
-  resolveMessage: M = mFallback,
+  resolveMessage: M = mSource,
 ): VoiceModePlatform["openSession"] {
   return ({ environmentId, threadId, offerSdp }, handlers) => {
     const fiber = runFork(
@@ -76,7 +73,7 @@ export function makeVoiceSessionOpener(
 /** Refreshes the bound provider session before requesting microphone access. */
 export function makeVoiceSessionValidator(
   runFork: (effect: Effect.Effect<void, never, EnvironmentRegistry>) => Fiber.Fiber<void>,
-  resolveMessage: M = mFallback,
+  resolveMessage: M = mSource,
 ): NonNullable<VoiceModePlatform["validateTarget"]> {
   return ({ environmentId, threadId }) =>
     new Promise((resolve, reject) => {

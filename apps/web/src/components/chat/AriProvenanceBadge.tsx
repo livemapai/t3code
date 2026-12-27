@@ -1,6 +1,7 @@
 import { Tooltip, TooltipTrigger, TooltipPopup } from "../ui/tooltip";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { ARI_TEAM_THREAD_TAG, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
+import { ARI_TEAM_THREAD_TAG } from "@t3tools/contracts/ari";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Option from "effect/Option";
 import { useQuietThreadShell } from "../../state/entities";
 import { useEnvironmentThread } from "../../state/threads";

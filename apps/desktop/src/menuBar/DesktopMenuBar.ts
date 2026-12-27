@@ -1,10 +1,6 @@
-import {
-  type AriRelayInboxItem,
-  type ClientSettings,
-  DEFAULT_CLIENT_SETTINGS,
-  type EnvironmentId,
-  type ThreadId,
-} from "@t3tools/contracts";
+import type { AriRelayInboxItem } from "@t3tools/contracts/ari";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { type ClientSettings, DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import { promptLinkDeepLink } from "@t3tools/shared/promptLinks";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";

@@ -1,7 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
-import { ARI_TEAM_THREAD_TAG, type AriTeamInvite, type AriTeamThread } from "@t3tools/contracts";
+import {
+  ARI_TEAM_THREAD_TAG,
+  type AriTeamInvite,
+  type AriTeamThread,
+} from "@t3tools/contracts/ari";
 import { UsersIcon } from "lucide-react";
-import { Schema } from "effect";
+import * as Schema from "effect/Schema";
 import { useEffect, useState } from "react";
 
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";

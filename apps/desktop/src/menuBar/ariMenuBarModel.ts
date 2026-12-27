@@ -1,4 +1,4 @@
-import { AriRelaySendFailure, type AriRelayInboxItem, type AriState } from "@t3tools/contracts";
+import { type AriRelayInboxItem, AriRelaySendFailure, type AriState } from "@t3tools/contracts/ari";
 import * as Schema from "effect/Schema";
 
 type MenuBarIndicator = "idle" | "newMessages" | "error";

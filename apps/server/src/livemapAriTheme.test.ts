@@ -1,4 +1,4 @@
-import { EnvironmentThemeFile, environmentThemeFileHasColors } from "@t3tools/contracts";
+import { EnvironmentThemeFile, environmentThemeFileHasColors } from "@t3tools/contracts/server";
 import { THEME_COLOR_ROLES } from "@t3tools/shared/themePalettes";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";

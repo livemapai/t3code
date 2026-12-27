@@ -1,8 +1,9 @@
 import { T, Var, useGT } from "gt-react";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { useSearch } from "@tanstack/react-router";
-import { AriMergeShout, type EnvironmentId } from "@t3tools/contracts";
-import { Schema } from "effect";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { AriMergeShout } from "@t3tools/contracts/settings";
+import * as Schema from "effect/Schema";
 import { isElectron } from "../../env";
 import { isMacPlatform } from "../../lib/utils";
 import { useEnvironments } from "../../state/environments";
