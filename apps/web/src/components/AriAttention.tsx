@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ariAttentionTarget, type EnvironmentId } from "@t3tools/contracts";
+import { ariAttentionTarget } from "@t3tools/contracts/ari";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useAriState } from "../state/ari";
 import { useEnvironments, usePrimaryEnvironmentId } from "../state/environments";
 

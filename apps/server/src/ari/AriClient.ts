@@ -1,6 +1,6 @@
 import * as NodeOS from "node:os";
 import * as Path from "effect/Path";
-import type { AriGroupState } from "@t3tools/contracts";
+import type { AriGroupState } from "@t3tools/contracts/ari";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

@@ -1,9 +1,5 @@
-import {
-  type AriRelayInboxItem,
-  type AriRelaySendFailure,
-  type AriState,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { AriRelayInboxItem, AriRelaySendFailure, AriState } from "@t3tools/contracts/ari";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "@effect/vitest";
 import * as Schema from "effect/Schema";
 

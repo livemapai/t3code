@@ -1,4 +1,4 @@
-// @effect-diagnostics globalTimers:off - This browser and WebView transport runs without an Effect runtime.
+// oxlint-disable effecttsgo/global-timers -- This browser and WebView transport runs without an Effect runtime.
 
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

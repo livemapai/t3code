@@ -1,12 +1,9 @@
 import { useId, useState } from "react";
 import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";
-import {
-  AuthSettingsWriteScope,
-  type EnvironmentId,
-  type LimrunDeviceHostConfig,
-  type LimrunJurisdiction,
-} from "@t3tools/contracts";
+import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { LimrunDeviceHostConfig, LimrunJurisdiction } from "@t3tools/contracts/device";
 import { CloudIcon, PlusIcon, XIcon } from "lucide-react";
 
 import { randomUUID } from "../../lib/utils";

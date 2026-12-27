@@ -5,16 +5,14 @@ import {
   pendingSubagentRequestsByThread,
   type RolledUpRequest,
 } from "@t3tools/client-runtime/state/threads";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationProjectShell } from "@t3tools/contracts/orchestrationProject";
 import {
-  isListedThreadLineage,
-  type EnvironmentId,
-  type OrchestrationProjectShell,
   type OrchestrationV2ShellStreamItem,
   type OrchestrationV2ShellThreadStatus,
   type OrchestrationV2ThreadShell,
-  type ProjectId,
-  type ThreadId,
-} from "@t3tools/contracts";
+  isListedThreadLineage,
+} from "@t3tools/contracts/orchestrationV2";
 import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import * as DateTime from "effect/DateTime";
 

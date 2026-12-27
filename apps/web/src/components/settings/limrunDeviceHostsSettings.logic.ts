@@ -1,7 +1,7 @@
 import {
   LimrunDeviceHostConfig,
   type LimrunDeviceHostConfig as LimrunDeviceHostConfigType,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/device";
 import * as Schema from "effect/Schema";
 
 export const parseLimrunDeviceHostDraft = Schema.decodeUnknownOption(LimrunDeviceHostConfig);

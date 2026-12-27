@@ -3,7 +3,8 @@ import {
   createAriEnvironmentAtoms,
   createAriTeamEnvironmentAtoms,
 } from "@t3tools/client-runtime/state/ari";
-import { type EnvironmentId, AuthAriReadScope } from "@t3tools/contracts";
+import { AuthAriReadScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { connectionAtomRuntime } from "../connection/runtime";
 import { useEnvironmentQuery } from "./query";
 import { useEnvironmentScope } from "./session";

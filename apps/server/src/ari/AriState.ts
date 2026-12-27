@@ -4,7 +4,7 @@ import type {
   AriRelayInboxItem,
   AriRelaySendFailure,
   AriState as Snapshot,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/ari";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

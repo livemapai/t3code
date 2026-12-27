@@ -1,11 +1,11 @@
 import {
-  AriPerson,
-  AriTeamInvite,
-  AriTeamThread,
   type AriPeople,
+  AriPerson,
   type AriTeam as Snapshot,
+  AriTeamInvite,
   type AriTeamPerson,
-} from "@t3tools/contracts";
+  AriTeamThread,
+} from "@t3tools/contracts/ari";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

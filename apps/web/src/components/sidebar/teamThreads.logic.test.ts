@@ -1,4 +1,4 @@
-import type { AriTeamPerson, AriTeamThread } from "@t3tools/contracts";
+import type { AriTeamPerson, AriTeamThread } from "@t3tools/contracts/ari";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

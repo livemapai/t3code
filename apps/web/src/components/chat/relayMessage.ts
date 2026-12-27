@@ -1,4 +1,4 @@
-import { ariMessageMarker } from "@t3tools/contracts";
+import { ariMessageMarker } from "@t3tools/contracts/ari";
 export interface RelayMessage {
   readonly kind: "question" | "answer" | "handoff";
   /** The teammate who sent it, or this person's own name for a message from another of their threads. */

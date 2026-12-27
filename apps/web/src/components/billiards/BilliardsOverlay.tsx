@@ -1,11 +1,12 @@
 import { useNavigate } from "@tanstack/react-router";
+import { useAtomValue } from "@effect/atom-react";
 import { useGT } from "gt-react";
 import { GiftIcon, LockIcon, MedalIcon, PaletteIcon, TrophyIcon, XIcon } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "../../lib/utils";
-import { useThreadShells } from "../../state/entities";
+import { environmentThreadShells } from "../../state/threads";
 import { formatClock, type BilliardsLabels } from "./billiardsHud";
 import { medalFor, nextMedal, type Medal } from "./billiardsRecords";
 import { GLOW_BALLS, GOLDEN_SHOTS } from "./billiardsRules";
@@ -81,7 +82,7 @@ export default function BilliardsOverlay({ onClose }: { onClose: () => void }) {
   const sessionRef = useRef<BilliardsSession | null>(null);
   const chimedRef = useRef<ReadonlySet<string>>(new Set());
   const [hud, setHud] = useState<BilliardsHud | null>(null);
-  const threads = useThreadShells();
+  const threads = useAtomValue(environmentThreadShells.threadShellsAtom);
   const [baseline] = useState(() => snapshotThreads(threads));
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
   const [pickerOpen, setPickerOpen] = useState(false);

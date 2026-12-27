@@ -1,10 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import {
-  ARI_BILLIARDS_MAX_MS,
-  AuthAriReadScope,
-  type AriBilliardsBoard,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+import { ARI_BILLIARDS_MAX_MS, type AriBilliardsBoard } from "@t3tools/contracts/ari";
+import { AuthAriReadScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useGT } from "gt-react";
 import { useEffect, useState } from "react";
 

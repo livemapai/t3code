@@ -81,6 +81,28 @@ export function restrictBelowSidebarLabel(
   return transform.y < minimumY ? { ...transform, y: minimumY } : transform;
 }
 
+/**
+ * Keeps the rows a lifted group heading carries above the end of the scroll content, measured at
+ * pickup. Carried rows past it grow the scroll range, and autoscroll then chases them without end.
+ */
+export function restrictCarriedRowsToScrollContent(
+  {
+    transform,
+    draggingNodeRect,
+    scrollableAncestors,
+    scrollableAncestorRects,
+  }: Parameters<Modifier>[0],
+  carried: { height: number; contentHeight: number } | null,
+) {
+  const scroller = scrollableAncestors[0];
+  const bounds = scrollableAncestorRects[0];
+  if (!carried || !scroller || !bounds || !draggingNodeRect) return transform;
+  // Modifiers see the on-screen offset; dnd-kit adds the scroll delta afterwards.
+  const contentBottom = bounds.top + carried.contentHeight - scroller.scrollTop;
+  const maximumY = contentBottom - carried.height - draggingNodeRect.bottom;
+  return transform.y > maximumY ? { ...transform, y: maximumY } : transform;
+}
+
 export function createSidebarCollisionDetection(
   isValidTarget: (id: string) => boolean,
   options: {
@@ -94,6 +116,7 @@ export function createSidebarCollisionDetection(
   const divider = items?.findIndex((item) => sidebarListItemId(item) === dividerId) ?? -1;
   const shelf = items?.findIndex(isShelfHeader) ?? -1;
   const shelfId = items && shelf >= 0 ? sidebarListItemId(items[shelf]!) : null;
+  const settledId = sidebarMarkerId("settled-header");
   let previousY = activationY;
   let previousTop: number | undefined;
   let section: "pinned" | "active" | undefined;
@@ -107,6 +130,10 @@ export function createSidebarCollisionDetection(
       ?.node.current?.querySelector(".sidebar-drag-boundary-label")
       ?.getBoundingClientRect();
     let nearest: string | number | undefined;
+    const liveTop = (id: string) =>
+      args.droppableContainers
+        .find((container) => container.id === id)
+        ?.node.current?.getBoundingClientRect().top;
     const valid = (id: string) => {
       const known = validity.get(id) ?? isValidTarget(id);
       validity.set(id, known);
@@ -124,12 +151,7 @@ export function createSidebarCollisionDetection(
       if (delta < 0 && pointer.y <= boundary.bottom) section = "pinned";
       else if (delta > 0 && pointer.y >= boundary.top) section = "active";
 
-      const shelfTop =
-        shelfId === null
-          ? undefined
-          : args.droppableContainers
-              .find((container) => container.id === shelfId)
-              ?.node.current?.getBoundingClientRect().top;
+      const shelfTop = shelfId === null ? undefined : liveTop(shelfId);
       // The divider itself is a slot on the far side of the source.
       const firstActive = divider + (source.section === "pinned" ? 0 : 1);
       const from = section === "pinned" ? 0 : firstActive;
@@ -151,8 +173,18 @@ export function createSidebarCollisionDetection(
     }
     nearest ??= closestCenter(args)[0]?.id;
     if (nearest === undefined) return [];
-    if (nearest === active.id) return [{ id: nearest }];
-    return [{ id: valid(String(nearest)) ? nearest : active.id }];
+    if (nearest === active.id || valid(String(nearest))) return [{ id: nearest }];
+    // In a short list the card stops at the list's end with its middle still nearer to the shelf
+    // above Settled, which takes no drops. The pointer reaches Settled where the card cannot.
+    // Settled moves up into the row's own place while it is the target, so that place is left out.
+    if (pointer && source && source.section !== "settled" && valid(settledId)) {
+      const settledTop = liveTop(settledId);
+      const home = rects.get(active.id);
+      const atHome = home !== undefined && pointer.y >= home.top && pointer.y <= home.bottom;
+      if (settledTop !== undefined && pointer.y >= settledTop && !atHome)
+        return [{ id: settledId }];
+    }
+    return [{ id: active.id }];
   };
 }
 
@@ -224,7 +256,7 @@ export function createSidebarSortingStrategy(input: {
         active.kind === "thread" &&
         active.group === item.group &&
         active.section === item.section &&
-        target.group !== item.group &&
+        (target.section !== item.section || target.group !== item.group) &&
         !items.some(
           (other) =>
             other.kind === "thread" &&
@@ -320,16 +352,20 @@ export function createSidebarSortingStrategy(input: {
         // Each boundary cancels the list's 1px gap with a negative margin.
         return (rect?.height ?? 0) - 1;
       }
+      // A group drag shows no drop hints, so its placeholders keep their empty height.
       return item.kind === "marker" && item.marker.endsWith("placeholder")
-        ? slimHeight
+        ? active.kind === "group"
+          ? (rect?.height ?? 0)
+          : slimHeight
         : moved
           ? fallback
           : (rect?.height ?? fallback);
     });
     const firstShelf = items.findIndex(isShelfHeader);
     const shelfRect = rects[firstShelf];
-    const beforeShelf = rects[firstShelf - 1];
-    const lastRect = rects.at(-1);
+    // Collapsed group members mount no row, so their rects are holes.
+    const beforeShelf = rects.slice(0, firstShelf).findLast(Boolean);
+    const lastRect = rects.findLast(Boolean);
     let shelfSpace =
       shelfRect && beforeShelf && lastRect && shelfRect.top > beforeShelf.bottom + 1
         ? Math.max(
